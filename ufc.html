@@ -84,6 +84,12 @@ td.r,th.r{text-align:right}
 .lean{display:inline-block;font-weight:800;font-size:12.5px;padding:2px 8px;border-radius:8px;color:#08121d}
 .lean.o{background:var(--over)} .lean.u{background:var(--under)}
 .pt td{vertical-align:top}
+.sg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+.sg div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 6px;text-align:center;min-width:0}
+.sg small{display:block;color:var(--muted);font-size:10.5px;letter-spacing:.04em;text-transform:uppercase}
+.sg b{font-family:var(--cond);font-size:19px;font-weight:800}
+.sg .g3{background:rgba(46,229,157,.28)} .sg .g2{background:rgba(46,229,157,.13)} .sg .r2{background:rgba(255,92,122,.13)} .sg .r3{background:rgba(255,92,122,.28)}
+.why{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -178,15 +184,39 @@ function renderLines(){
     pp(r).forEach(([b, x]) => { if (x.p_over == null) return; const sides = x.mod ? 'o' : (x.s || 'ou');
       [['over', x.p_over], ['under', 1 - x.p_over]].forEach(([sd, p]) => { if (p >= .58 && sides.includes(sd[0]) && (!best || (!x.mod && best.mod) || p > best.p)) best = {book: b.split('~')[0], line: x.line, side: sd, p, mod: x.mod || ''}; }); });
     return best; };
+  const heat = (v, lo2, lo3, hi2, hi3) => v == null ? '' : v >= hi3 ? 'g3' : v >= hi2 ? 'g2' : v <= lo3 ? 'r3' : v <= lo2 ? 'r2' : '';
   box.innerHTML = `<div class="props">${shown.map(r => { const ln = leanOf(r);
-    const chips = Object.entries(r.books).filter(([b]) => !ppOnly || b.startsWith('prizepicks')).sort((a, b) => a[1].line - b[1].line).map(([b, x]) => `<span class="chip ${x.mod === 'goblin' ? 'gob' : x.mod === 'demon' ? 'dem' : ''}">${esc(bkn(b))} ${x.line}${x.mod ? ' ' + x.mod : ''}${x.p_over != null ? ` · over ${Math.round(x.p_over*100)}%` : ''}</span>`).join('');
-    const main = Object.values(r.books).find(x => !x.mod), line = main ? main.line : null;
-    const last = (r.last || []).slice(0, 8).map(v => `<b class="${line == null ? '' : v > line ? 'pos' : 'neg'}">${v}</b>`).join(' ');
-    return `<div class="lf"><div class="lf-h"><span>${esc(r.fighter)} <span class="meta" style="font-weight:600">${esc(r.market)}</span></span>${ln ? `<span class="lean ${ln.side === 'over' ? 'o' : 'u'}">${ln.side === 'over' ? 'OVER' : 'UNDER'} ${ln.line} · ${pct(ln.p)}</span>` : '<span class="meta">no lean</span>'}</div>
+    const books = Object.entries(r.books).filter(([b]) => !ppOnly || b.startsWith('prizepicks'));
+    const chips = books.sort((a, b) => a[1].line - b[1].line).map(([b, x]) => `<span class="chip ${x.mod === 'goblin' ? 'gob' : x.mod === 'demon' ? 'dem' : ''}">${esc(bkn(b))} ${x.line}${x.mod ? ' ' + x.mod : ''}${x.p_over != null ? ` · over ${Math.round(x.p_over*100)}%` : ''}</span>`).join('');
+    // the line the boxes are about: the lean's line, else the first standard line
+    const ref = ln ? books.find(([b, x]) => x.line === ln.line && b.split('~')[0] === ln.book) : (books.find(([, x]) => !x.mod) || books[0]);
+    const line = ref ? ref[1].line : null, side = ln ? ln.side : 'over', isO = side === 'over';
+    const last = r.last || [], hitv = v => isO ? v > line : v < line;
+    const rate = n => { const xs = last.slice(0, n); return xs.length ? [xs.filter(hitv).length, xs.length] : null; };
+    const L5 = rate(5), L10 = rate(10), ALL = rate(99);
+    let st = 0; for (const v of last) { const o = v > line, u = v < line; if (!o && !u) break; if (st === 0) st = o ? 1 : -1; else if ((st > 0) === o) st += st > 0 ? 1 : -1; else break; }
+    const ai = ref && ref[1].p_over != null ? (isO ? ref[1].p_over : 1 - ref[1].p_over) : null;
+    const avg5 = last.length ? last.slice(0, 5).reduce((a, b) => a + b, 0) / Math.min(5, last.length) : null;
+    const diff = r.proj != null && line != null ? r.proj - line : null;
+    const box2 = (lab, val, cls) => `<div class="${cls || ''}"><small>${lab}</small><b>${val}</b></div>`;
+    const fr = x => x ? `${x[0]}/${x[1]}` : '—', frh = x => x ? heat(x[0]/x[1], .4, .25, .6, .75) : '';
+    const grid = line == null ? '' : `<div class="sg">
+      ${box2(`AI ${isO ? 'over' : 'under'}`, ai != null ? Math.round(ai*100) + '%' : '—', heat(ai, .45, .38, .58, .66))}
+      ${box2('Proj', r.proj != null ? r.proj : '—')}
+      ${box2('Diff', diff != null ? (diff >= 0 ? '+' : '') + diff.toFixed(1) : '—', diff == null ? '' : heat(isO ? diff : -diff, -.01, -line*.15, .01, line*.15))}
+      ${box2('Avg L5', avg5 != null ? avg5.toFixed(1) : '—')}
+      ${box2('L5', fr(L5), frh(L5))}${box2('L10', fr(L10), frh(L10))}${box2('All', fr(ALL), frh(ALL))}
+      ${box2('Streak', st ? `${st > 0 ? 'O' : 'U'}${Math.abs(st)}` : '—', st ? ((st > 0) === isO ? (Math.abs(st) >= 3 ? 'g3' : 'g2') : (Math.abs(st) >= 3 ? 'r3' : 'r2')) : '')}</div>`;
+    const lastHtml = last.slice(0, 10).map((v, i) => `<b class="${line == null ? '' : v > line ? 'pos' : v < line ? 'neg' : ''}" title="vs ${esc((r.last_opp || [])[i] || '')}">${v}</b>`).join(' ');
+    const unit = r.market === 'Takedowns' ? 'takedowns' : 'sig. strikes';
+    const why = r.proj == null ? `Not enough UFC fights on record for a projection${r.n_fights != null ? ` (${r.n_fights})` : ''}.`
+      : `Why: he lands ${r.rate.toFixed(2)} ${unit}/min (UFC average ${r.league != null ? r.league.toFixed(2) : '?'})${r.opp_allowed != null ? `; ${esc(r.opp)} allows ${r.opp_allowed.toFixed(2)}/min, so ×${r.mult}` : ''}; expected fight length ${r.mins} min${r.sched >= 25 ? ' (5 rounds)' : ''} → ${r.proj}. The AI % blends that with how often he cleared ${line} in his last fights${r.n_fights < 5 ? `, pulled toward 50% because he has only ${r.n_fights} UFC fights` : ''}.`;
+    return `<div class="lf"><div class="lf-h"><span>${esc(r.fighter)} <span class="meta" style="font-weight:600">${esc(r.market)}</span></span>${ln ? `<span class="lean ${isO ? 'o' : 'u'}">${isO ? 'OVER' : 'UNDER'} ${ln.line} · ${pct(ln.p)}</span>` : '<span class="meta">no lean</span>'}</div>
       <div class="meta" style="font-size:12px">vs ${esc(r.opp)} · ${esc(fmtDate(r.start.slice(0, 10)))}${r.sched >= 25 ? ' · 5 rounds' : ''}${ln ? ` · lean on ${esc(bkn(ln.book))}${ln.mod ? ' ' + esc(ln.mod) : ''}` : ''}</div>
-      <div style="margin-top:6px">${chips}</div>
-      <div class="meta" style="font-size:13px;margin-top:4px">Proj <b style="color:var(--ink)">${r.proj != null ? r.proj : '—'}</b>${r.mins ? ` (${r.mins} min)` : ''} · last fights ${last || '—'}</div></div>`; }).join('')}</div>
-    <p class="meta" style="font-size:12px;margin-top:8px">Proj = his strikes or takedowns per minute in recent fights, adjusted for what this opponent usually allows, times the expected fight length. Lean = a 58%+ chance on a side that app actually offers (goblins and demons are over only). Green numbers cleared the main line.</p>`;
+      <div style="margin-top:6px">${chips}</div>${grid}
+      <div class="meta" style="font-size:13px;margin-top:6px">Last fights (newest first): ${lastHtml || '—'}</div>
+      <div class="why">${why}</div></div>`; }).join('')}</div>
+    <p class="meta" style="font-size:12px;margin-top:8px">AI % = the model's chance for that side at that line. L5 / L10 / All = how often he cleared it in his last 5, 10 and all fights on record (UFC only). Streak = how many fights in a row he's gone over (O) or under (U) it. Lean = 58%+ on a side the app actually offers; goblins and demons are over only; 3+ UFC fights needed.</p>`;
 }
 const pctx = v => v == null ? '\u2014' : Math.round(v*100) + '%';
 function fighterLine(name){
