@@ -4013,61 +4013,126 @@ function siSlant(c, x, y, w, h, k){ c.beginPath(); c.moveTo(x + k, y); c.lineTo(
 function siFit(c, txt, max, font, size){ let s = size; do { c.font = font.replace('{s}', s); s -= 2; } while (c.measureText(txt).width > max && s > 14); }
 async function siDraw(){
   const n = +$('#siN').value, by = $('#siBy').value, list = siPick(n, by), side = S.pj.side;
-  const W = 1080, RH = 236, TOP = 300, H = TOP + list.length * (RH + 22) + 210;
+  // always a 4:5 post (1080 x 1350); rows shrink, and go to two columns past 5 picks, so everything fits
+  const W = 1080, H = 1350, BH = 250;                // one row is drawn at 1000 x 250, then scaled into its slot
   const A = '#3DDCFF', OV = '#2EE59D', UN = '#FF5C7A', PANEL = '#0E1116', PANEL2 = '#141820', LINEC = '#232a35', INK = '#F3F6FA', MUTED = '#9AA6B8';
-  const G = side === 'over' ? OV : UN;          // pick color follows the side, like the app
+  const G = side === 'over' ? OV : UN, GS = side === 'over' ? 'rgba(46,229,157,.14)' : 'rgba(255,92,122,.14)';
   const cv = $('#siCv'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
   try { await document.fonts.load('800 40px "Barlow Condensed"'); } catch(e) {}
   const F = (w, s, it) => `${it ? 'italic ' : ''}${w} ${s}px "Barlow Condensed", Impact, Arial Narrow, sans-serif`;
-  // background: dark with green glow
   c.fillStyle = '#05070A'; c.fillRect(0, 0, W, H);
   [[W*.1, 120, 420], [W*.92, H*.5, 460], [W*.2, H - 150, 420]].forEach(([x, y, r]) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(61,220,255,.16)'); g.addColorStop(1, 'rgba(61,220,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); });
   c.strokeStyle = A; c.lineWidth = 5; c.shadowColor = A; c.shadowBlur = 22; siRound(c, 14, 14, W - 28, H - 28, 26); c.stroke(); c.shadowBlur = 0;
-  // Prop Lab wordmark, like the app header
-  c.textAlign = 'left'; c.font = F(800, 40); c.fillStyle = INK; c.fillText('Prop', 44, 66); const pw0 = c.measureText('Prop').width; c.fillStyle = A; c.fillText('Lab', 44 + pw0, 66);
-  // title
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.font = F(800, 38); c.fillStyle = INK; c.fillText('Prop', 44, 64); const pw0 = c.measureText('Prop').width; c.fillStyle = A; c.fillText('Lab', 44 + pw0, 64);
+  // title + subtitle
   const title = ($('#siTitle').value || '').toUpperCase(), words = title.split(' '), lastW = words.pop();
-  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-  siFit(c, title, W - 120, F(800, '{s}', true), 118);
+  siFit(c, title, W - 120, F(800, '{s}', true), 104);
   const tw = c.measureText(title).width, sp = c.measureText(words.join(' ') + ' ').width;
-  c.fillStyle = INK; c.textAlign = 'left'; c.fillText(words.join(' ') + (words.length ? ' ' : ''), (W - tw)/2, 160);
-  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 18; c.fillText(lastW, (W - tw)/2 + (words.length ? sp : 0), 160); c.shadowBlur = 0;
+  c.fillStyle = INK; c.fillText(words.join(' ') + (words.length ? ' ' : ''), (W - tw)/2, 148);
+  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 18; c.fillText(lastW, (W - tw)/2 + (words.length ? sp : 0), 148); c.shadowBlur = 0;
   const day = (() => { const d = S.data && S.data.generated ? new Date(S.data.generated) : new Date(); return d.toLocaleDateString([], {month: 'short', day: 'numeric'}); })();
-  c.textAlign = 'center'; c.font = F(700, 46); c.fillStyle = MUTED;
-  const sub = `${by === 'ai' ? 'Highest AI chance' : 'Best recent hit rates'}  •  ${day}`; c.fillText(sub, W/2, 222);
-  const sw = c.measureText(sub).width; c.strokeStyle = A; c.lineWidth = 4; [[W/2 - sw/2 - 150, W/2 - sw/2 - 24], [W/2 + sw/2 + 24, W/2 + sw/2 + 150]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a, 207); c.lineTo(b, 207); c.stroke(); });
-  // rows
+  const q = (S.pj.q || '').trim();
+  const sub = `${q ? q : by === 'ai' ? 'Highest AI chance' : 'Best recent hit rates'}  •  ${day}`;
+  c.textAlign = 'center'; siFit(c, sub, W - 360, F(700, '{s}'), 42); c.fillStyle = MUTED; c.fillText(sub, W/2, 206);
+  const sw = c.measureText(sub).width; c.strokeStyle = A; c.lineWidth = 4; [[W/2 - sw/2 - 140, W/2 - sw/2 - 24], [W/2 + sw/2 + 24, W/2 + sw/2 + 140]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a, 193); c.lineTo(b, 193); c.stroke(); });
+  // layout
+  const compact = list.length > 14, HEAD = compact ? 34 : 0;
+  const TOP = 240 + HEAD, FOOT = 168, cols = list.length > 5 ? 2 : 1, per = Math.ceil(list.length / cols) || 1, GAP = compact ? 8 : cols === 2 ? 14 : 18;
+  const colW = (W - 80 - (cols - 1) * 16) / cols, slotH = (H - TOP - FOOT - 20 - (per - 1) * GAP) / per;
+  if (compact) return siCompact(c, list, {W, TOP, FOOT, HEAD, per, GAP, colW, slotH, A, G, GS, PANEL, PANEL2, LINEC, INK, MUTED, F, side, q, by});
+  // scale to the slot's height, then widen the row to fill the column (narrow minimum so 2 columns stay readable)
+  const sc = Math.min(colW / (cols === 2 ? 800 : 1000), slotH / BH, 1), BW = colW / sc, rw = colW, rh = BH * sc;
+  const frac = (r, m) => { if (!isFinite(r) || !m) return '—'; return `${Math.round(r * m)}/${m}`; };
   list.forEach((x, i) => {
-    const y = TOP + i * (RH + 22), X = 40, RW = W - 80, team = x.p.team || '', col = TEAMCOL[team] || '#1d4d2c', n = x.p.next;
-    c.save(); siRound(c, X, y, RW, RH, 22); c.clip();
-    const bg = c.createLinearGradient(X, 0, X + RW, 0); bg.addColorStop(0, col); bg.addColorStop(.36, PANEL2); bg.addColorStop(1, PANEL); c.fillStyle = bg; c.fillRect(X, y, RW, RH);
-    c.fillStyle = G; c.fillRect(X, y, 8, RH);          // side stripe, like the app's pick cards
-    c.globalAlpha = .9; c.font = F(800, 150, true); c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.92)'; siFit(c, team, 280, F(800, '{s}', true), 140); c.fillText(team, X + 165, y + RH/2 + 50); c.globalAlpha = 1;
+    const col = cols === 2 ? Math.floor(i / per) : 0, row = cols === 2 ? i % per : i;
+    const ox = 40 + col * (colW + 16) + (colW - rw) / 2, oy = TOP + row * (slotH + GAP) + (slotH - rh) / 2;
+    c.save(); c.translate(ox, oy); c.scale(sc, sc);
+    const team = x.p.team || '', tcol = TEAMCOL[team] || '#1b2a3a', nx = x.p.next;
+    // card
+    c.save(); siRound(c, 0, 0, BW, BH, 22); c.clip();
+    const bg = c.createLinearGradient(0, 0, BW, 0); bg.addColorStop(0, tcol); bg.addColorStop(.34, PANEL2); bg.addColorStop(1, PANEL); c.fillStyle = bg; c.fillRect(0, 0, BW, BH);
+    c.fillStyle = G; c.fillRect(0, 0, 9, BH);
+    c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.92)'; siFit(c, team, 260, F(800, '{s}', true), 140); c.fillText(team, 155, BH/2 + 48);
     c.restore();
-    c.strokeStyle = LINEC; c.lineWidth = 3; siRound(c, X, y, RW, RH, 22); c.stroke();
-    const tx = X + 345, maxW = RW - 345 - 30;
-    c.textAlign = 'left'; c.fillStyle = INK; siFit(c, x.p.name.toUpperCase(), maxW, F(800, '{s}', true), 60); c.fillText(x.p.name.toUpperCase(), tx, y + 62);
-    c.font = F(600, 34); c.fillStyle = MUTED; c.fillText(n ? `${n.home ? 'vs' : 'at'} ${n.opp}` : '', tx, y + 102);
+    c.strokeStyle = LINEC; c.lineWidth = 3; siRound(c, 0, 0, BW, BH, 22); c.stroke();
+    const tx = 320, right = BW - 24;
+    // price (top right): best price, or the AI chance when there's no sportsbook price
+    const hasPx = x.price != null && isFinite(x.price), price = hasPx ? (x.price > 0 ? '+' : '') + Math.round(x.price) : (isFinite(x.ai) ? Math.round(x.ai*100) + '%' : '');
+    let pxw = 0;
+    if (price) { c.font = F(800, 46, true); pxw = Math.max(140, c.measureText(price).width + 36);
+      c.strokeStyle = A; c.lineWidth = 4; siRound(c, right - pxw, 18, pxw, 58, 12); c.stroke(); c.fillStyle = A; c.textAlign = 'center'; c.fillText(price, right - pxw/2, 63);
+      c.font = F(700, 20); c.fillStyle = MUTED; c.fillText(hasPx ? 'BEST PRICE' : 'AI CHANCE', right - pxw/2, 96); }
+    c.textAlign = 'left'; c.fillStyle = INK; siFit(c, x.p.name.toUpperCase(), right - pxw - 24 - tx, F(800, '{s}', true), 56); c.fillText(x.p.name.toUpperCase(), tx, 60);
+    c.font = F(600, 30); c.fillStyle = MUTED; c.fillText(nx ? `${nx.home ? 'vs' : 'at'} ${nx.opp}` : '', tx, 96);
     const pick = `${side === 'over' ? 'OVER' : 'UNDER'} ${x.line} ${String(statWord(x.k) || STATS[x.k].n || x.k).toUpperCase()}${x.mod === 'dn' ? ' • GOBLIN' : x.mod === 'up' ? ' • DEMON' : ''}`;
-    c.fillStyle = G; siSlant(c, tx - 14, y + 116, Math.min(maxW + 14, 560), 56, 16); c.fill();
-    c.fillStyle = '#08121d'; siFit(c, pick, Math.min(maxW, 520) - 30, F(800, '{s}', true), 46); c.fillText(pick, tx + 14, y + 160);
-    const fr = v => { const k = v.n; return k; };
-    const pills = [[x.l5, 5, 'LAST 5'], [x.l10, 10, 'LAST 10']].map(([r, m, lab]) => [`${Math.round(r*Math.min(m, x.p.games.length))}/${Math.min(m, x.p.games.length)}`, lab]);
-    let px = tx; pills.forEach(([a, lab]) => { c.font = F(800, 40, true); const aw = c.measureText(a).width; c.font = F(700, 30); const lw = c.measureText(' ' + lab).width; const pw = aw + lw + 30;
-      c.strokeStyle = G; c.lineWidth = 3; siRound(c, px, y + 184, pw, 44, 10); c.stroke(); c.fillStyle = side === 'over' ? 'rgba(46,229,157,.14)' : 'rgba(255,92,122,.14)'; c.fill();
-      c.fillStyle = G; c.font = F(800, 40, true); c.fillText(a, px + 14, y + 220); c.fillStyle = INK; c.font = F(700, 30); c.fillText(' ' + lab, px + 14 + aw, y + 218); px += pw + 14; });
-    const price = x.price != null && isFinite(x.price) ? (x.price > 0 ? '+' : '') + Math.round(x.price) : (x.ai && isFinite(x.ai) ? Math.round(x.ai*100) + '%' : '');
-    if (price) { c.font = F(800, 48, true); const bw = Math.max(150, c.measureText(price).width + 40), bx = X + RW - bw - 24;
-      if (bx > px + 10) { c.strokeStyle = A; c.lineWidth = 4; siRound(c, bx, y + 178, bw, 52, 12); c.stroke(); c.fillStyle = A; c.textAlign = 'center'; c.fillText(price, bx + bw/2, y + 220); c.textAlign = 'left';
-        if (!(x.price != null && isFinite(x.price))) { c.font = F(600, 22); c.fillStyle = MUTED; c.textAlign = 'center'; c.fillText('AI CHANCE', bx + bw/2, y + 30); c.textAlign = 'left'; } } }
+    const pbw = right - tx + 14;
+    c.fillStyle = G; siSlant(c, tx - 14, 110, pbw, 54, 16); c.fill();
+    c.fillStyle = '#08121d'; siFit(c, pick, pbw - 50, F(800, '{s}', true), 44); c.fillText(pick, tx + 12, 152);
+    // stat boxes, same as the app's line: L5, L10, H2H, streak (AI % too when the price box shows a price)
+    const g = Math.min(5, x.p.games.length), g10 = Math.min(10, x.p.games.length);
+    const boxes = [[frac(x.l5, g), 'LAST 5'], [frac(x.l10, g10), 'LAST 10'], [x.h2hN ? frac(x.h2h, x.h2hN) : '—', `H2H${nx ? ' ' + nx.opp : ''}`], [x.streak ? String(x.streak) : '0', 'STREAK']];
+    if (hasPx && isFinite(x.ai)) boxes.push([Math.round(x.ai*100) + '%', 'AI']);
+    const bgap = 10, bw = (right - tx - bgap * (boxes.length - 1)) / boxes.length;
+    boxes.forEach(([v, lab], j) => { const bx = tx + j * (bw + bgap), by = 176;
+      const hot = lab === 'STREAK' ? +v >= 3 : /\//.test(v) && (() => { const [a, b] = v.split('/').map(Number); return b && a / b >= .7; })();
+      c.fillStyle = hot ? GS : 'rgba(255,255,255,.03)'; siRound(c, bx, by, bw, 62, 10); c.fill(); c.strokeStyle = hot ? G : LINEC; c.lineWidth = 3; c.stroke();
+      c.textAlign = 'center'; c.fillStyle = hot ? G : INK; siFit(c, v, bw - 14, F(800, '{s}', true), 36); c.fillText(v, bx + bw/2, by + 36);
+      c.fillStyle = MUTED; siFit(c, lab, bw - 10, F(700, '{s}'), 18); c.fillText(lab, bx + bw/2, by + 56); });
+    c.restore();
   });
+  if (!list.length) { c.textAlign = 'center'; c.font = F(700, 44); c.fillStyle = MUTED; c.fillText('No lines match your search and filters', W/2, H/2); }
   // footer banner
-  const fy = H - 180, foot = ($('#siFoot').value || '').toUpperCase();
-  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 20; siSlant(c, 50, fy, W - 100, 100, 30); c.fill(); c.shadowBlur = 0;
-  c.fillStyle = '#04121a'; c.textAlign = 'center'; siFit(c, foot, W - 220, F(800, '{s}', true), 70); c.fillText(foot, W/2, fy + 74);
-  c.font = F(600, 36); c.fillStyle = MUTED; c.fillText($('#siSub').value || '', W/2, fy + 150);
+  const fy = H - FOOT, foot = ($('#siFoot').value || '').toUpperCase();
+  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 20; siSlant(c, 50, fy, W - 100, 92, 30); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = '#04121a'; c.textAlign = 'center'; siFit(c, foot, W - 220, F(800, '{s}', true), 66); c.fillText(foot, W/2, fy + 68);
+  c.font = F(600, 34); c.fillStyle = MUTED; c.fillText($('#siSub').value || '', W/2, fy + 134);
   $('#siPrev').src = cv.toDataURL('image/png');
-  $('#siInfo').textContent = list.length ? `${list.length} picks from your search and filters (${PJ_LAST.length} lines)${(S.pj.q || '').trim() ? `, search \u201c${esc(S.pj.q.trim())}\u201d` : ''}, ${by === 'table' ? 'in the same order as your list' : `ranked by ${by === 'ai' ? 'AI %' : by === 'l10' ? 'L10 then L5' : 'L5 then L10 then streak'}`}.` : 'Nothing matches your filters with enough games. Loosen the filters and try again.';
+  $('#siInfo').textContent = list.length ? `${list.length} picks from your search and filters (${PJ_LAST.length} lines)${q ? `, search “${q}”` : ''}, ${by === 'table' ? 'in the same order as your list' : `ranked by ${by === 'ai' ? 'AI %' : by === 'l10' ? 'L10 then L5' : 'L5 then L10 then streak'}`}. 4:5 post size (1080 × 1350).` : 'Nothing matches your search and filters with enough games. Loosen them and try again.';
+}
+// 11-20 picks: one-line rows (name, pick, then L5 / L10 / H2H / streak / price) with a header over each column
+function siCompact(c, list, o){
+  const {W, TOP, FOOT, HEAD, per, GAP, colW, slotH, A, G, GS, PANEL, PANEL2, LINEC, INK, MUTED, F, side, q, by} = o, BH = 170;
+  const sc = Math.min(colW / 760, slotH / BH), BW = colW / sc, rh = BH * sc, H = c.canvas.height;
+  const frac = (r, m) => !isFinite(r) || !m ? '—' : `${Math.round(r * m)}/${m}`;
+  const BOXW = 82, BG = 7, NB = 5, statsX = BW - 20 - (NB * BOXW + (NB - 1) * BG);
+  const labs = ['L5', 'L10', 'H2H', 'STRK', 'PRICE'];
+  for (let col = 0; col < 2; col++) {
+    if (!list[col * per]) continue;
+    const ox = 40 + col * (colW + 16);
+    c.save(); c.translate(ox, TOP - HEAD); c.scale(sc, sc);
+    c.textAlign = 'center'; c.fillStyle = MUTED; c.font = F(700, Math.min(26, HEAD / sc * .7));
+    labs.forEach((l, j) => c.fillText(l, statsX + j * (BOXW + BG) + BOXW/2, HEAD / sc * .8));
+    c.textAlign = 'left'; c.fillText('PLAYER / PICK', 26, HEAD / sc * .8);
+    c.restore();
+  }
+  list.forEach((x, i) => {
+    const col = Math.floor(i / per), row = i % per, ox = 40 + col * (colW + 16), oy = TOP + row * (slotH + GAP) + (slotH - rh) / 2;
+    c.save(); c.translate(ox, oy); c.scale(sc, sc);
+    const team = x.p.team || '', tcol = TEAMCOL[team] || '#1b2a3a', nx = x.p.next;
+    c.save(); siRound(c, 0, 0, BW, BH, 18); c.clip();
+    const bg = c.createLinearGradient(0, 0, BW, 0); bg.addColorStop(0, tcol); bg.addColorStop(.18, PANEL2); bg.addColorStop(1, PANEL); c.fillStyle = bg; c.fillRect(0, 0, BW, BH);
+    c.fillStyle = G; c.fillRect(0, 0, 9, BH);
+    c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.92)'; siFit(c, team, 112, F(800, '{s}', true), 76); c.fillText(team, 74, BH/2 + 27);
+    c.restore();
+    c.strokeStyle = LINEC; c.lineWidth = 3; siRound(c, 0, 0, BW, BH, 18); c.stroke();
+    const tx = 150, nameW = statsX - tx - 14;
+    c.textAlign = 'left'; c.fillStyle = INK; siFit(c, x.p.name.toUpperCase(), nameW, F(800, '{s}', true), 54); c.fillText(x.p.name.toUpperCase(), tx, 66);
+    const pick = `${side === 'over' ? 'O' : 'U'} ${x.line} ${x.k}${x.mod === 'dn' ? ' GOBLIN' : x.mod === 'up' ? ' DEMON' : ''}${nx ? `  ${nx.home ? 'vs' : '@'} ${nx.opp}` : ''}`;
+    c.fillStyle = G; siFit(c, pick, nameW, F(800, '{s}', true), 46); c.fillText(pick, tx, 132);
+    const hasPx = x.price != null && isFinite(x.price), g5 = Math.min(5, x.p.games.length), g10 = Math.min(10, x.p.games.length);
+    const vals = [frac(x.l5, g5), frac(x.l10, g10), x.h2hN ? frac(x.h2h, x.h2hN) : '—', String(x.streak || 0), hasPx ? (x.price > 0 ? '+' : '') + Math.round(x.price) : (isFinite(x.ai) ? Math.round(x.ai*100) + '%' : '—')];
+    vals.forEach((v, j) => { const bx = statsX + j * (BOXW + BG), by = 26, bh = BH - 52;
+      const hot = j === 3 ? +v >= 3 : j < 3 && /\//.test(v) && (() => { const [a, b] = v.split('/').map(Number); return b && a / b >= .7; })();
+      c.fillStyle = hot ? GS : 'rgba(255,255,255,.03)'; siRound(c, bx, by, BOXW, bh, 10); c.fill(); c.strokeStyle = j === 4 ? A : hot ? G : LINEC; c.lineWidth = 3; c.stroke();
+      c.textAlign = 'center'; c.fillStyle = j === 4 ? A : hot ? G : INK; siFit(c, v, BOXW - 10, F(800, '{s}', true), 42); c.fillText(v, bx + BOXW/2, by + bh/2 + 15); });
+    c.restore();
+  });
+  const fy = H - FOOT, foot = ($('#siFoot').value || '').toUpperCase();
+  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 20; siSlant(c, 50, fy, W - 100, 92, 30); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = '#04121a'; c.textAlign = 'center'; siFit(c, foot, W - 220, F(800, '{s}', true), 66); c.fillText(foot, W/2, fy + 68);
+  c.font = F(600, 34); c.fillStyle = MUTED; c.fillText($('#siSub').value || '', W/2, fy + 134);
+  $('#siPrev').src = c.canvas.toDataURL('image/png');
+  $('#siInfo').textContent = `${list.length} picks from your search and filters (${PJ_LAST.length} lines)${q ? `, search “${q}”` : ''}, ${by === 'table' ? 'in the same order as your list' : `ranked by ${by === 'ai' ? 'AI %' : by === 'l10' ? 'L10 then L5' : 'L5 then L10 then streak'}`}. Compact rows past 14 picks. 4:5 post size (1080 × 1350).`;
 }
 function siOpen(){
   let w = $('#siWrap');
@@ -4075,7 +4140,7 @@ function siOpen(){
     const g = k => { try { return localStorage.getItem(LSP + k); } catch(e) { return null; } };
     w.innerHTML = `<div class="si-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Make an image</b><button class="ghost" id="siX" style="width:auto;padding:4px 10px">Close</button></div>
       <p class="meta" style="font-size:12.5px;margin:6px 0">Uses your Projections search and filters (player/team search, game, stat, app, line type, odds, over/under). Search one player to make an image of just his lines.</p>
-      <div class="si-row"><label>Picks<select id="siN">${[3,4,5,6,8,10].map(v => `<option ${v === 5 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <div class="si-row"><label>Picks<select id="siN">${[3,4,5,6,8,10,12,14,15,18,20].map(v => `<option ${v === 5 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <label>Rank by<select id="siBy"><option value="table">Same as my list (filters + sort)</option><option value="l5">Hot streak (L5, then L10)</option><option value="l10">L10 hit rate</option><option value="ai">AI %</option></select></label></div>
       <div class="si-row"><label>Title<input id="siTitle" value="${esc(g('siTitle') || `Top ${SPORT.toUpperCase()} props tonight`)}"></label></div>
       <div class="si-row"><label>Banner<input id="siFoot" value="${esc(g('siFoot') || 'Prop Lab picks')}"></label><label>Under the banner<input id="siSub" value="${esc(g('siSub') || 'Daily props • Hit rates • Streaks')}"></label></div>
