@@ -75,6 +75,15 @@ td.r,th.r{text-align:right}
 #gate h1{font-size:40px;margin:0 0 10px}
 #gate p{color:#9AA6B8;font-size:15px;line-height:1.5;margin:0 0 18px}
 #gate button{font:inherit;font-weight:700;font-size:16px;padding:12px 18px;border-radius:12px;border:0;background:#3DDCFF;color:#001A22;cursor:pointer;width:100%}
+.lf{background:var(--panel2);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.lf-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700}
+.lf-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;margin-top:6px;font-size:14px}
+.lf-r .px{font-family:var(--cond);font-size:20px;font-weight:800;text-align:right}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel);border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap}
+.chip.gob{color:var(--over);border-color:rgba(46,229,157,.4)} .chip.dem{color:var(--under);border-color:rgba(255,92,122,.4)}
+.lean{display:inline-block;font-weight:800;font-size:12.5px;padding:2px 8px;border-radius:8px;color:#08121d}
+.lean.o{background:var(--over)} .lean.u{background:var(--under)}
+.pt td{vertical-align:top}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -84,6 +93,13 @@ td.r,th.r{text-align:right}
 <body>
 <header><div class="hd"><h1>Prop<span>Lab</span></h1><nav class="league" aria-label="Sport"><a href="nba.html">NBA</a><a href="nfl.html">NFL</a><a href="nhl.html">NHL</a><a href="mlb.html">MLB</a><span class="on">UFC</span></nav></div></header>
 <main>
+  <div class="panel">
+    <h2>Fight lines &amp; props</h2>
+    <p class="sub" id="lnSub">Every upcoming fight's best moneyline (books you can bet), the sharp market's chance, and fighter props from PrizePicks, Underdog and Sleeper with a projection for each. Refreshed every 2 hours.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" id="lnSeg"><button data-v="fights" aria-pressed="true">Fights</button><button data-v="props" aria-pressed="false">Props</button></div>
+      <label class="meta" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="ppOnly"> PrizePicks only</label></div>
+    <div id="lines"><div class="empty">Loading… (appears after your next UFC lines run)</div></div>
+  </div>
   <div class="panel">
     <h2>UFC picks</h2>
     <p class="sub" id="sub">Moneyline picks from your UFC model, with its tier, the model's chance vs the market's, and the edge.</p>
@@ -131,7 +147,47 @@ const tierInfo = t => TIERS.find(x => x[0] === t) || [t, 'REVIEW', String(t || '
 const am = n => n == null || !isFinite(+n) ? '\u2014' : (+n > 0 ? '+' : '') + Math.round(+n);
 const pct = v => v == null || !isFinite(+v) ? '\u2014' : Math.round(+v * 100) + '%';
 const fmtDate = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString([], {weekday:'short', month:'short', day:'numeric'}); };
-let PICKS = [], tierView = 'all', MODEL = null, STY = null;
+let PICKS = [], tierView = 'all', MODEL = null, STY = null, LINES = null, lnView = 'fights';
+let ppOnly = false; try { ppOnly = localStorage.getItem('ufclab:pp') === '1'; } catch(e){}
+const BK = {prizepicks:'PrizePicks', underdog:'Underdog', sleeper:'Sleeper', draftkings:'DraftKings', fanduel:'FanDuel', betmgm:'BetMGM', fanatics:'Fanatics', hardrock:'Hard Rock', bovada:'Bovada', fliff:'Fliff', thescorebet:'theScore', kalshi:'Kalshi', novig:'Novig', prophetx:'ProphetX', polymarket_us:'Polymarket', courtside:'Courtside', pinnacle:'Pinnacle'};
+const bkn = b => BK[String(b).split('~')[0]] || String(b).split('~')[0];
+const sameF = (a, b) => { const x = String(a||'').toLowerCase().split(/\s+/), y = String(b||'').toLowerCase().split(/\s+/); return x.join(' ') === y.join(' ') || (x.length && y.length && x[x.length-1] === y[y.length-1] && x[0][0] === y[0][0]); };
+/* ---------- lines & props ---------- */
+function renderLines(){
+  const box = $('#lines'); if (!box) return;
+  $('#ppOnly').checked = ppOnly;
+  const L = LINES && LINES.lines, P = LINES && LINES.props;
+  if (!L || !L.fights || !L.fights.length) { box.innerHTML = '<div class="empty">No UFC lines yet. They appear after the \u201cUFC lines\u201d task runs on your PC.</div>'; return; }
+  $('#lnSub').textContent = `Updated ${new Date(L.generated).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'})}. Best moneyline at books you can bet, the sharp market's chance, and fighter props with a projection for each.${P && P.record && (P.record.hit + P.record.miss) ? ` Prop leans so far: ${P.record.hit}-${P.record.miss}.` : ''}`;
+  if (lnView === 'fights') {
+    const byDay = {}; L.fights.forEach(f => (byDay[f.start.slice(0, 10)] = byDay[f.start.slice(0, 10)] || []).push(f));
+    box.innerHTML = Object.entries(byDay).map(([d, fs]) => `<div class="ev"><div class="ev-h"><span>${esc(fmtDate(d))}</span><span class="meta">${fs.length} fights</span></div>${fs.map(f => {
+      const pick = PICKS.find(r => r.status === 'pending' && ((sameF(r.fighter, f.f1) && sameF(r.opponent, f.f2)) || (sameF(r.fighter, f.f2) && sameF(r.opponent, f.f1))));
+      const side = (nm, best, p) => `<div><b>${esc(nm)}</b>${pick && sameF(pick.fighter, nm) ? ` <span class="tier ${tierInfo(pick.tier)[1]}">${esc(tierInfo(pick.tier)[2])}</span>` : ''}${STY ? `<div class="meta" style="font-size:12px">${(() => { const x = STY.fighters[nm]; return x ? `${esc(x.style)} \u00b7 ${esc(x.rec)}${x.tags.length ? ' \u00b7 ' + x.tags.map(esc).join(', ') : ''}` : 'UFC debut or no record'; })()}</div>` : ''}</div>
+        <div class="meta" style="text-align:right">${p != null ? `sharp ${pct(p)}` : ''}<div style="font-size:11.5px">${best ? esc(bkn(best.book)) : ''}</div></div><div class="px">${best ? esc(am(best.price)) : '\u2014'}</div>`;
+      return `<div class="lf"><div class="lf-r">${side(f.f1, f.best1, f.market_p1)}${side(f.f2, f.best2, f.market_p1 != null ? 1 - f.market_p1 : null)}</div>
+        ${pick && pick.support_note ? `<div class="meta" style="font-size:12px;margin-top:6px">${esc(pick.support_note)}</div>` : ''}</div>`; }).join('')}</div>`).join('');
+    return;
+  }
+  // props
+  const rows = []; (P && P.fights || []).forEach(f => f.rows.forEach(r => rows.push({...r, start: f.start, sched: f.sched})));
+  if (!rows.length) { box.innerHTML = '<div class="empty">No fighter props posted yet. Apps usually post them a few days before the card.</div>'; return; }
+  const pp = r => Object.entries(r.books).filter(([b]) => b.startsWith('prizepicks'));
+  const shown = ppOnly ? rows.filter(r => pp(r).length) : rows;
+  const leanOf = r => { if (!ppOnly) return r.lean; let best = null;
+    pp(r).forEach(([b, x]) => { if (x.p_over == null) return; const sides = x.mod ? 'o' : (x.s || 'ou');
+      [['over', x.p_over], ['under', 1 - x.p_over]].forEach(([sd, p]) => { if (p >= .58 && sides.includes(sd[0]) && (!best || (!x.mod && best.mod) || p > best.p)) best = {book: b.split('~')[0], line: x.line, side: sd, p, mod: x.mod || ''}; }); });
+    return best; };
+  box.innerHTML = `<div class="props">${shown.map(r => { const ln = leanOf(r);
+    const chips = Object.entries(r.books).filter(([b]) => !ppOnly || b.startsWith('prizepicks')).sort((a, b) => a[1].line - b[1].line).map(([b, x]) => `<span class="chip ${x.mod === 'goblin' ? 'gob' : x.mod === 'demon' ? 'dem' : ''}">${esc(bkn(b))} ${x.line}${x.mod ? ' ' + x.mod : ''}${x.p_over != null ? ` · over ${Math.round(x.p_over*100)}%` : ''}</span>`).join('');
+    const main = Object.values(r.books).find(x => !x.mod), line = main ? main.line : null;
+    const last = (r.last || []).slice(0, 8).map(v => `<b class="${line == null ? '' : v > line ? 'pos' : 'neg'}">${v}</b>`).join(' ');
+    return `<div class="lf"><div class="lf-h"><span>${esc(r.fighter)} <span class="meta" style="font-weight:600">${esc(r.market)}</span></span>${ln ? `<span class="lean ${ln.side === 'over' ? 'o' : 'u'}">${ln.side === 'over' ? 'OVER' : 'UNDER'} ${ln.line} · ${pct(ln.p)}</span>` : '<span class="meta">no lean</span>'}</div>
+      <div class="meta" style="font-size:12px">vs ${esc(r.opp)} · ${esc(fmtDate(r.start.slice(0, 10)))}${r.sched >= 25 ? ' · 5 rounds' : ''}${ln ? ` · lean on ${esc(bkn(ln.book))}${ln.mod ? ' ' + esc(ln.mod) : ''}` : ''}</div>
+      <div style="margin-top:6px">${chips}</div>
+      <div class="meta" style="font-size:13px;margin-top:4px">Proj <b style="color:var(--ink)">${r.proj != null ? r.proj : '—'}</b>${r.mins ? ` (${r.mins} min)` : ''} · last fights ${last || '—'}</div></div>`; }).join('')}</div>
+    <p class="meta" style="font-size:12px;margin-top:8px">Proj = his strikes or takedowns per minute in recent fights, adjusted for what this opponent usually allows, times the expected fight length. Lean = a 58%+ chance on a side that app actually offers (goblins and demons are over only). Green numbers cleared the main line.</p>`;
+}
 const pctx = v => v == null ? '\u2014' : Math.round(v*100) + '%';
 function fighterLine(name){
   const f = STY && STY.fighters && STY.fighters[name]; if (!f) return '';
@@ -207,6 +263,7 @@ function tally(list){
 }
 const rec = t => `${t.w}\u2013${t.l}${t.p ? `\u2013${t.p}` : ''}`;
 function render(){
+  try { renderLines(); } catch(e) { console.error(e); }
   try { trainAI(); } catch(e){}
   renderStyles();
   renderAI();
@@ -244,9 +301,12 @@ function card(r){
   return `<div class="pk ${cls}"><div class="who"><span class="tier ${cls}">${esc(label)}</span>${esc(r.fighter)} <small>vs ${esc(r.opponent)}</small>${res ? `<span class="res ${res}">${res === 'win' ? 'W' : res === 'loss' ? 'L' : (r.result || '').toUpperCase()}</span>` : ''}</div>
     <div class="odds">${esc(am(r.moneyline))}</div>
     ${STY ? `<div class="sty">${fighterLine(r.fighter)}${fighterLine(r.opponent)}</div>` : ''}
+    ${r.support_note ? `<div class="meta" style="grid-column:1/-1;font-size:12px">${esc(r.support_note)}</div>` : ''}
     <div class="row2">${(() => { const c = aiChance(r); if (c == null) return ''; const v = c*dec(r.moneyline) - 1; return `<span style="font-weight:700;color:${v > 0 ? 'var(--over)' : 'var(--under)'}">AI ${Math.round(c*100)}%, ${v >= 0 ? '+' : ''}${(v*100).toFixed(0)}% value</span>`; })()}${blocked(r) ? '<span style="color:var(--warn);font-weight:700">Longshot limit: pass</span>' : ''}<span>Model ${pct(model)}</span><span>Market ${pct(r.market_fair_prob)}</span><span class="${(r.edge||0) >= 0 ? 'pos' : 'neg'}">Edge ${r.edge != null ? ((r.edge >= 0 ? '+' : '') + (r.edge * 100).toFixed(1) + '%') : '\u2014'}</span>${r.bookmaker ? `<span>${esc(r.bookmaker)}</span>` : ''}${res ? `<span class="${(+r.units||0) >= 0 ? 'pos' : 'neg'}">${(+r.units||0) >= 0 ? '+' : ''}${(+r.units||0).toFixed(2)}u</span>` : ''}</div></div>`;
 }
 document.querySelector('#fq').addEventListener('input', findFighters);
+document.querySelector('#lnSeg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; lnView = b.dataset.v; document.querySelectorAll('#lnSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderLines(); });
+document.querySelector('#ppOnly').addEventListener('change', e => { ppOnly = e.target.checked; try { localStorage.setItem('ufclab:pp', ppOnly ? '1' : '0'); } catch(x){} renderLines(); });
 document.querySelector('#tierFilter').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; tierView = b.dataset.t; document.querySelectorAll('#tierFilter button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); });
 async function ungz(b64){ const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const ds = new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip')); return await new Response(ds).text(); }
 (function(){
@@ -266,7 +326,8 @@ async function ungz(b64){ const bin = Uint8Array.from(atob(b64), c => c.charCode
     const load = async () => { try { const s = await fs.doc('sports/ufc/public/picks').get(); if (!s.exists) { if (!PICKS.length) $('#upcoming').innerHTML = '<div class="empty">No UFC data yet. Run the UFC upload on your PC.</div>'; return; }
       const m = s.data(); PICKS = JSON.parse(m.gz ? await ungz(m.s) : m.s); localStorage.setItem('ufclab:picks', JSON.stringify(PICKS)); render(); } catch(e){} };
     const loadModel = async () => { try { const s = await fs.doc('sports/ufc/public/model').get(); if (s.exists) { MODEL = s.data(); renderAI(); } } catch(e){}
-      try { const s = await fs.doc('sports/ufc/public/styles').get(); if (s.exists) { const m = s.data(); STY = JSON.parse(m.gz ? await ungz(m.s) : m.s); render(); } } catch(e){} };
+      try { const s = await fs.doc('sports/ufc/public/styles').get(); if (s.exists) { const m = s.data(); STY = JSON.parse(m.gz ? await ungz(m.s) : m.s); render(); } } catch(e){}
+      try { const s = await fs.doc('sports/ufc/public/lines').get(); if (s.exists) { const m = s.data(); LINES = JSON.parse(m.gz ? await ungz(m.s) : m.s); renderLines(); } } catch(e){} };
     load(); loadModel(); setInterval(() => { load(); loadModel(); }, 120000);
   });
 })();
