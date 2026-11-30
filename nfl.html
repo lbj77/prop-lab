@@ -888,6 +888,14 @@ main{padding-bottom:90px}
 .mu-t td,.mu-t th{white-space:nowrap}
 .mu-t tr.out td{opacity:.5}
 .mu-t tr.tot td{border-top:1px solid var(--line);font-weight:700}
+.si-btn{margin-left:auto;font-weight:800;border-radius:10px;padding:6px 12px;background:var(--ball);color:#04121a;border:0;cursor:pointer;font:inherit;font-weight:800}
+#siWrap{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.78);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+#siWrap[hidden]{display:none}
+.si-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;width:min(560px,100%)}
+.si-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.si-row label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px}
+.si-row input,.si-row select{font:inherit;font-size:15px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+#siPrev{width:100%;height:auto;border-radius:12px;margin-top:10px;display:block}
 .sc-fix{margin-top:10px;padding:12px;border-radius:12px;background:var(--over-soft);font-size:16px;line-height:1.45}
 
 .an-chart{margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1197,7 +1205,7 @@ details.inj{margin-top:22px!important}
   <!-- ALERTS -->
   <section class="view" id="view-proj">
     <div class="panel">
-      <div class="pj-top"><h2>Projections</h2><span class="pj-upd" id="pjUpd"></span><div class="seg side" id="pjSide"><button data-v="over" aria-pressed="true">Over</button><button data-v="under" aria-pressed="false">Under</button></div><span class="meta" id="pjCount"></span></div>
+      <div class="pj-top"><h2>Projections</h2><span class="pj-upd" id="pjUpd"></span><div class="seg side" id="pjSide"><button data-v="over" aria-pressed="true">Over</button><button data-v="under" aria-pressed="false">Under</button></div><span class="meta" id="pjCount"></span><button class="si-btn" id="siOpen" type="button">📸 Make image</button></div>
       <div id="pjPicks"></div>
       <div class="pj-f">
         <input class="inp" id="pjQ" placeholder="Search for a player or team..." autocomplete="off" enterkeyhint="search">
@@ -2359,7 +2367,7 @@ function renderProj(){
   rows.sort((a, b) => { const pv = x => x.price == null ? NaN : amToDec(x.price), va = key === 'name' ? a.p.name : key === 'line' ? a.line : key === 'price' ? pv(a) : a[key], vb = key === 'name' ? b.p.name : key === 'line' ? b.line : key === 'price' ? pv(b) : b[key];
     if (key === 'name') return dir * String(va).localeCompare(String(vb));
     const na = isFinite(va) ? va : -1e9, nb = isFinite(vb) ? vb : -1e9; return dir * (na - nb) || (b.l10 || 0) - (a.l10 || 0); });
-  $('#pjCount').textContent = `${rows.length} lines`;
+  $('#pjCount').textContent = `${rows.length} lines`; PJ_LAST = rows;
   const cols = [['name','Player','l'], ['line','Line'], [null,'App(s)'], ['price','Best price'], ['ai','AI %'], ['a10','Avg L10'], ['diff','Diff'], ['l5','L5'], ['l10','L10'], ['l15','L15'], ['h2h','H2H'], ['streak','Streak']];
   const hc = v => !isFinite(v) ? 'hc-n' : v >= .7 ? 'hc-g3' : v > .5 ? 'hc-g2' : v === .5 ? 'hc-n' : v > .3 ? 'hc-r2' : 'hc-r3';
   const inSlip = x => S.slip.some(l => mine(l) && l.pid === x.p.id && l.stat === x.k && l.side === P.side && l.line === x.line);
@@ -3979,6 +3987,109 @@ function schedSplitsHtml(p){
   return `<div class="pf-h3"><b>${esc(p.name)} by schedule spot</b><span class="meta">Tonight: ${esc(tnTxt)}</span></div>
     <p class="meta" style="font-size:12px;margin:0 0 8px">His average in each spot, and how that compares to his usual that season (green = 6%+ better, red = 6%+ worse). Last column: how often he went ${S.side} ${S.line} ${esc(S.stat)} in those games. Highlighted rows are the spots he’s in tonight. Fewer than 5 games is a small sample.</p>
     <div class="ss-wrap"><table class="pft ss-t"><thead><tr><th>Spot</th><th class="r">G</th>${SHOWMIN ? '<th class="r">Min</th>' : ''}${cols.map(k => `<th class="r">${esc(k)}</th>`).join('')}<th class="r">${S.side === 'over' ? 'O' : 'U'} ${S.line}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+/* ---------- share image: top streaks from the current Projections filters, as a ready-to-post graphic ---------- */
+let PJ_LAST = [];
+const TEAMCOL = (() => { const m = {}, set = (s) => s.split(' ').forEach(x => { const [k, c] = x.split(':'); m[k] = '#' + c; });
+  if (SPORT === 'nba') set('ATL:C8102E BOS:007A33 BKN:000000 CHA:1D1160 CHI:CE1141 CLE:860038 DAL:00538C DEN:0E2240 DET:C8102E GSW:1D428A HOU:CE1141 IND:002D62 LAC:C8102E LAL:552583 MEM:5D76A9 MIA:98002E MIL:00471B MIN:0C2340 NOP:0C2340 NYK:006BB6 OKC:007AC1 ORL:0077C0 PHI:006BB6 PHX:1D1160 POR:E03A3E SAC:5A2D81 SAS:8A8D8F TOR:CE1141 UTA:002B5C WAS:002B5C');
+  if (SPORT === 'nfl') set('ARI:97233F ATL:A71930 BAL:241773 BUF:00338D CAR:0085CA CHI:0B162A CIN:FB4F14 CLE:311D00 DAL:041E42 DEN:FB4F14 DET:0076B6 GB:203731 HOU:03202F IND:002C5F JAX:006778 KC:E31837 LV:000000 LAC:0080C6 LAR:003594 MIA:008E97 MIN:4F2683 NE:002244 NO:D3BC8D NYG:0B2265 NYJ:125740 PHI:004C54 PIT:FFB612 SF:AA0000 SEA:002244 TB:D50A0A TEN:4B92DB WAS:5A1414 WSH:5A1414');
+  if (SPORT === 'nhl') set('ANA:F47A38 BOS:FFB81C BUF:003087 CGY:C8102E CAR:CC0000 CHI:CF0A2C COL:6F263D CBJ:002654 DAL:006847 DET:CE1126 EDM:041E42 FLA:C8102E LAK:111111 MIN:154734 MTL:AF1E2D NSH:FFB81C NJD:CE1126 NYI:00539B NYR:0038A8 OTT:C52032 PHI:F74902 PIT:FCB514 SJS:006D75 SEA:001628 STL:002F87 TBL:002868 TOR:00205B UTA:69B3E7 VAN:00205B VGK:B4975A WSH:C8102E WPG:041E42');
+  if (SPORT === 'mlb') set('ARI:A71930 AZ:A71930 ATL:CE1141 BAL:DF4601 BOS:BD3039 CHC:0E3386 CWS:27251F CIN:C6011F CLE:00385D COL:333366 DET:0C2340 HOU:EB6E1F KC:004687 LAA:BA0021 LAD:005A9C MIA:00A3E0 MIL:12284B MIN:002B5C NYM:002D72 NYY:0C2340 OAK:003831 ATH:003831 PHI:E81828 PIT:FDB827 SD:2F241D SF:FD5A1E SEA:0C2C56 STL:C41E3A TB:092C5C TEX:003278 TOR:134A8E WSH:AB0003');
+  return m; })();
+function siPick(n, by){
+  const searched = !!(S.pj.q || '').trim(), onePlayer = new Set(PJ_LAST.map(x => x.p.id)).size === 1;
+  if (by === 'table') { const out = [], seen = new Set();
+    for (const x of PJ_LAST) { if (!searched && !onePlayer && seen.has(x.p.id)) continue; seen.add(x.p.id); out.push(x); if (out.length === n) break; }
+    return out; }
+  const best = {}, score = x => by === 'ai' ? [x.ai || 0, x.l10 || 0] : by === 'l10' ? [x.l10 || 0, x.l5 || 0, x.streak || 0] : [x.l5 || 0, x.l10 || 0, x.streak || 0, x.ai || 0];
+  const cmp = (a, b) => { const sa = score(a), sb = score(b); for (let i = 0; i < sa.length; i++) if (sb[i] !== sa[i]) return sb[i] - sa[i]; return 0; };
+  const pool = PJ_LAST.filter(x => isFinite(x.l5) && isFinite(x.l10));
+  if (searched || onePlayer) return pool.sort(cmp).slice(0, n);         // searching a player: show his best lines
+  pool.forEach(x => { const c = best[x.p.id]; if (!c || cmp(x, c) < 0) best[x.p.id] = x; });   // otherwise one line per player
+  return Object.values(best).sort(cmp).slice(0, n);
+}
+function siRound(c, x, y, w, h, r){ c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function siSlant(c, x, y, w, h, k){ c.beginPath(); c.moveTo(x + k, y); c.lineTo(x + w, y); c.lineTo(x + w - k, y + h); c.lineTo(x, y + h); c.closePath(); }
+function siFit(c, txt, max, font, size){ let s = size; do { c.font = font.replace('{s}', s); s -= 2; } while (c.measureText(txt).width > max && s > 14); }
+async function siDraw(){
+  const n = +$('#siN').value, by = $('#siBy').value, list = siPick(n, by), side = S.pj.side;
+  const W = 1080, RH = 236, TOP = 300, H = TOP + list.length * (RH + 22) + 210;
+  const A = '#3DDCFF', OV = '#2EE59D', UN = '#FF5C7A', PANEL = '#0E1116', PANEL2 = '#141820', LINEC = '#232a35', INK = '#F3F6FA', MUTED = '#9AA6B8';
+  const G = side === 'over' ? OV : UN;          // pick color follows the side, like the app
+  const cv = $('#siCv'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  try { await document.fonts.load('800 40px "Barlow Condensed"'); } catch(e) {}
+  const F = (w, s, it) => `${it ? 'italic ' : ''}${w} ${s}px "Barlow Condensed", Impact, Arial Narrow, sans-serif`;
+  // background: dark with green glow
+  c.fillStyle = '#05070A'; c.fillRect(0, 0, W, H);
+  [[W*.1, 120, 420], [W*.92, H*.5, 460], [W*.2, H - 150, 420]].forEach(([x, y, r]) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(61,220,255,.16)'); g.addColorStop(1, 'rgba(61,220,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); });
+  c.strokeStyle = A; c.lineWidth = 5; c.shadowColor = A; c.shadowBlur = 22; siRound(c, 14, 14, W - 28, H - 28, 26); c.stroke(); c.shadowBlur = 0;
+  // Prop Lab wordmark, like the app header
+  c.textAlign = 'left'; c.font = F(800, 40); c.fillStyle = INK; c.fillText('Prop', 44, 66); const pw0 = c.measureText('Prop').width; c.fillStyle = A; c.fillText('Lab', 44 + pw0, 66);
+  // title
+  const title = ($('#siTitle').value || '').toUpperCase(), words = title.split(' '), lastW = words.pop();
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  siFit(c, title, W - 120, F(800, '{s}', true), 118);
+  const tw = c.measureText(title).width, sp = c.measureText(words.join(' ') + ' ').width;
+  c.fillStyle = INK; c.textAlign = 'left'; c.fillText(words.join(' ') + (words.length ? ' ' : ''), (W - tw)/2, 160);
+  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 18; c.fillText(lastW, (W - tw)/2 + (words.length ? sp : 0), 160); c.shadowBlur = 0;
+  const day = (() => { const d = S.data && S.data.generated ? new Date(S.data.generated) : new Date(); return d.toLocaleDateString([], {month: 'short', day: 'numeric'}); })();
+  c.textAlign = 'center'; c.font = F(700, 46); c.fillStyle = MUTED;
+  const sub = `${by === 'ai' ? 'Highest AI chance' : 'Best recent hit rates'}  •  ${day}`; c.fillText(sub, W/2, 222);
+  const sw = c.measureText(sub).width; c.strokeStyle = A; c.lineWidth = 4; [[W/2 - sw/2 - 150, W/2 - sw/2 - 24], [W/2 + sw/2 + 24, W/2 + sw/2 + 150]].forEach(([a, b]) => { c.beginPath(); c.moveTo(a, 207); c.lineTo(b, 207); c.stroke(); });
+  // rows
+  list.forEach((x, i) => {
+    const y = TOP + i * (RH + 22), X = 40, RW = W - 80, team = x.p.team || '', col = TEAMCOL[team] || '#1d4d2c', n = x.p.next;
+    c.save(); siRound(c, X, y, RW, RH, 22); c.clip();
+    const bg = c.createLinearGradient(X, 0, X + RW, 0); bg.addColorStop(0, col); bg.addColorStop(.36, PANEL2); bg.addColorStop(1, PANEL); c.fillStyle = bg; c.fillRect(X, y, RW, RH);
+    c.fillStyle = G; c.fillRect(X, y, 8, RH);          // side stripe, like the app's pick cards
+    c.globalAlpha = .9; c.font = F(800, 150, true); c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.92)'; siFit(c, team, 280, F(800, '{s}', true), 140); c.fillText(team, X + 165, y + RH/2 + 50); c.globalAlpha = 1;
+    c.restore();
+    c.strokeStyle = LINEC; c.lineWidth = 3; siRound(c, X, y, RW, RH, 22); c.stroke();
+    const tx = X + 345, maxW = RW - 345 - 30;
+    c.textAlign = 'left'; c.fillStyle = INK; siFit(c, x.p.name.toUpperCase(), maxW, F(800, '{s}', true), 60); c.fillText(x.p.name.toUpperCase(), tx, y + 62);
+    c.font = F(600, 34); c.fillStyle = MUTED; c.fillText(n ? `${n.home ? 'vs' : 'at'} ${n.opp}` : '', tx, y + 102);
+    const pick = `${side === 'over' ? 'OVER' : 'UNDER'} ${x.line} ${String(statWord(x.k) || STATS[x.k].n || x.k).toUpperCase()}${x.mod === 'dn' ? ' • GOBLIN' : x.mod === 'up' ? ' • DEMON' : ''}`;
+    c.fillStyle = G; siSlant(c, tx - 14, y + 116, Math.min(maxW + 14, 560), 56, 16); c.fill();
+    c.fillStyle = '#08121d'; siFit(c, pick, Math.min(maxW, 520) - 30, F(800, '{s}', true), 46); c.fillText(pick, tx + 14, y + 160);
+    const fr = v => { const k = v.n; return k; };
+    const pills = [[x.l5, 5, 'LAST 5'], [x.l10, 10, 'LAST 10']].map(([r, m, lab]) => [`${Math.round(r*Math.min(m, x.p.games.length))}/${Math.min(m, x.p.games.length)}`, lab]);
+    let px = tx; pills.forEach(([a, lab]) => { c.font = F(800, 40, true); const aw = c.measureText(a).width; c.font = F(700, 30); const lw = c.measureText(' ' + lab).width; const pw = aw + lw + 30;
+      c.strokeStyle = G; c.lineWidth = 3; siRound(c, px, y + 184, pw, 44, 10); c.stroke(); c.fillStyle = side === 'over' ? 'rgba(46,229,157,.14)' : 'rgba(255,92,122,.14)'; c.fill();
+      c.fillStyle = G; c.font = F(800, 40, true); c.fillText(a, px + 14, y + 220); c.fillStyle = INK; c.font = F(700, 30); c.fillText(' ' + lab, px + 14 + aw, y + 218); px += pw + 14; });
+    const price = x.price != null && isFinite(x.price) ? (x.price > 0 ? '+' : '') + Math.round(x.price) : (x.ai && isFinite(x.ai) ? Math.round(x.ai*100) + '%' : '');
+    if (price) { c.font = F(800, 48, true); const bw = Math.max(150, c.measureText(price).width + 40), bx = X + RW - bw - 24;
+      if (bx > px + 10) { c.strokeStyle = A; c.lineWidth = 4; siRound(c, bx, y + 178, bw, 52, 12); c.stroke(); c.fillStyle = A; c.textAlign = 'center'; c.fillText(price, bx + bw/2, y + 220); c.textAlign = 'left';
+        if (!(x.price != null && isFinite(x.price))) { c.font = F(600, 22); c.fillStyle = MUTED; c.textAlign = 'center'; c.fillText('AI CHANCE', bx + bw/2, y + 30); c.textAlign = 'left'; } } }
+  });
+  // footer banner
+  const fy = H - 180, foot = ($('#siFoot').value || '').toUpperCase();
+  c.fillStyle = A; c.shadowColor = A; c.shadowBlur = 20; siSlant(c, 50, fy, W - 100, 100, 30); c.fill(); c.shadowBlur = 0;
+  c.fillStyle = '#04121a'; c.textAlign = 'center'; siFit(c, foot, W - 220, F(800, '{s}', true), 70); c.fillText(foot, W/2, fy + 74);
+  c.font = F(600, 36); c.fillStyle = MUTED; c.fillText($('#siSub').value || '', W/2, fy + 150);
+  $('#siPrev').src = cv.toDataURL('image/png');
+  $('#siInfo').textContent = list.length ? `${list.length} picks from your search and filters (${PJ_LAST.length} lines)${(S.pj.q || '').trim() ? `, search \u201c${esc(S.pj.q.trim())}\u201d` : ''}, ${by === 'table' ? 'in the same order as your list' : `ranked by ${by === 'ai' ? 'AI %' : by === 'l10' ? 'L10 then L5' : 'L5 then L10 then streak'}`}.` : 'Nothing matches your filters with enough games. Loosen the filters and try again.';
+}
+function siOpen(){
+  let w = $('#siWrap');
+  if (!w) { w = document.createElement('div'); w.id = 'siWrap'; w.hidden = true; document.body.appendChild(w);
+    const g = k => { try { return localStorage.getItem(LSP + k); } catch(e) { return null; } };
+    w.innerHTML = `<div class="si-box"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Make an image</b><button class="ghost" id="siX" style="width:auto;padding:4px 10px">Close</button></div>
+      <p class="meta" style="font-size:12.5px;margin:6px 0">Uses your Projections search and filters (player/team search, game, stat, app, line type, odds, over/under). Search one player to make an image of just his lines.</p>
+      <div class="si-row"><label>Picks<select id="siN">${[3,4,5,6,8,10].map(v => `<option ${v === 5 ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+        <label>Rank by<select id="siBy"><option value="table">Same as my list (filters + sort)</option><option value="l5">Hot streak (L5, then L10)</option><option value="l10">L10 hit rate</option><option value="ai">AI %</option></select></label></div>
+      <div class="si-row"><label>Title<input id="siTitle" value="${esc(g('siTitle') || `Top ${SPORT.toUpperCase()} props tonight`)}"></label></div>
+      <div class="si-row"><label>Banner<input id="siFoot" value="${esc(g('siFoot') || 'Prop Lab picks')}"></label><label>Under the banner<input id="siSub" value="${esc(g('siSub') || 'Daily props • Hit rates • Streaks')}"></label></div>
+      <div class="si-row"><button class="btn" id="siGo" style="width:auto;padding:8px 14px">Update image</button><button class="btn" id="siSave" style="width:auto;padding:8px 14px">Save / share</button></div>
+      <div class="meta" id="siInfo" style="font-size:12.5px"></div><canvas id="siCv" hidden></canvas><img id="siPrev" alt="Generated props image"></div>`;
+    w.addEventListener('click', e => { if (e.target === w || e.target.id === 'siX') w.hidden = true; });
+    ['siTitle', 'siFoot', 'siSub'].forEach(id => $('#' + id).addEventListener('change', e => { try { localStorage.setItem(LSP + id, e.target.value); } catch(x) {} siDraw(); }));
+    ['siN', 'siBy'].forEach(id => $('#' + id).addEventListener('change', siDraw));
+    $('#siGo').addEventListener('click', siDraw);
+    $('#siSave').addEventListener('click', () => $('#siCv').toBlob(async b => { const name = `proplab-${SPORT}-${new Date().toISOString().slice(0, 10)}.png`, file = new File([b], name, {type: 'image/png'});
+      try { if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); return; } } catch(e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); }, 'image/png'));
+  }
+  w.hidden = false; siDraw();
 }
 // The owner's lab is also published to a shared spot, so everyone with the link sees the same strategy stats
 const LAB_PUBLIC = 'public/labmeta/days';
@@ -5639,6 +5750,7 @@ $('#pfHr').addEventListener('click', e => { const b = e.target.closest('[data-pf
   else if (a === 'h2h' && p && p.next) { S.opp = S.opp === p.next.opp ? 'ALL' : p.next.opp; S.win = 0; }
   renderAnalyzer(); });
 $('#pfTop').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; S.pfTop = b.dataset.pt; renderPfTop(S.byId[S.pid]); });
+$('#siOpen').addEventListener('click', () => { try { siOpen(); } catch(e) { console.error(e); toast('Couldn\u2019t make the image.'); } });
 $('#pfCt').addEventListener('click', e => { const b = e.target.closest('[data-pc]'); if (!b) return; S.pfTab = b.dataset.pc; lsSet(LSP+'pfTab', S.pfTab); renderPfCt(S.byId[S.pid]); });
 $('#pfCtBody').addEventListener('change', e => { if (e.target.id === 'simPos' || e.target.id === 'dvPos') { S.simPos = e.target.value; renderPfCt(S.byId[S.pid]); } });
 $('#pfCtBody').addEventListener('click', e => { const b = e.target.closest('[data-dvyr]'); if (b) { S.dvYr = +b.dataset.dvyr; renderPfCt(S.byId[S.pid]); } });
