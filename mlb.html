@@ -896,6 +896,7 @@ main{padding-bottom:90px}
 .si-row label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px;flex:1;min-width:130px}
 .si-row input,.si-row select{font:inherit;font-size:15px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
 #siPrev{width:100%;height:auto;border-radius:12px;margin-top:10px;display:block}
+.pp-tag{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;border-radius:6px;margin-left:4px;white-space:nowrap}.pp-tag.ok{color:var(--over);background:rgba(46,229,157,.12)}.pp-tag.no{color:var(--under);background:rgba(255,92,122,.12)}
 .sc-fix{margin-top:10px;padding:12px;border-radius:12px;background:var(--over-soft);font-size:16px;line-height:1.45}
 
 .an-chart{margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
@@ -2324,9 +2325,9 @@ function pjRows(){
     if (!onDay(p) || !p.lines || isOut(p.id)) return;
     Object.keys(p.lines).forEach(k => {
       if (!STATS[k]) return; const L = p.lines[k], es = entries(p, k); if (!es.length) return;
-      const byLine = {}, std = es.filter(e => !e.alt);
+      const byLine = {}, std = es.filter(e => !e.alt && sideOpen(e, side));          /* only apps that actually offer this side */
       if (std.length) byLine['m' + L.line] = std;
-      es.filter(e => e.alt && e.mod && (!e.s || e.s.includes(side[0]))).forEach(e => { const kk = e.mod + e.line;   /* goblins/demons only; sportsbook alt ladders are left out */ (byLine[kk] = byLine[kk] || []).push(e); });
+      es.filter(e => e.alt && e.mod && sideOpen(e, side)).forEach(e => { const kk = e.mod + e.line;   /* goblins/demons only; sportsbook alt ladders are left out */ (byLine[kk] = byLine[kk] || []).push(e); });
       const vals = p.games.map(g => statVal(g, k)), opp = p.next && p.next.opp, vs = opp ? p.games.filter(g => g.opp === opp).map(g => statVal(g, k)) : [];
       Object.entries(byLine).forEach(([kk, bks]) => {
         const isStd = kk[0] === 'm', line = isStd ? +L.line : +bks[0].line, m0 = bks[0].mod;
@@ -2343,6 +2344,15 @@ function pjRows(){
   });
   return out;
 }
+// PrizePicks check for a Projections row: can this exact side/line be played there?
+function pjPP(x){
+  if (x.pp) return x.pp;
+  const side = S.pj.side;
+  if (x.bks.some(e => e.base === 'prizepicks')) return x.pp = {ok: true, why: 'PrizePicks'};
+  if (x.mod !== 'std') return x.pp = {ok: false, why: 'Not on PrizePicks'};
+  return x.pp = ppInfo(x.p, x.k, x.line, side);
+}
+const ppTag = x => { const v = pjPP(x); return `<span class="pp-tag ${v.ok ? 'ok' : 'no'}" title="${esc(v.why)}">${v.ok ? '\u2713 PP' : '\u2715 ' + esc(v.why.replace(/^PrizePicks /, 'PP '))}</span>`; };
 function renderProj(){
   const P = S.pj;
   $$('#pjSide button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.side));
@@ -2378,7 +2388,7 @@ function renderProj(){
       const logos = uniq.slice(0, 7).map(e => { const pr = e.alt ? priceOf(e, P.side) : null;
         return `<span class="apl" title="${esc(bookName(e.book))} ${e.line}">${bkLogo(e.book)}${!e.alt && e.line !== x.line ? `<i>${e.line}</i>` : ''}</span>` + (pr != null && isFinite(pr) ? `<span class="mult">${P.side === 'over' ? 'O' : 'U'} ${amToDec(pr).toFixed(2)}x</span>` : ''); }).join('') + (uniq.length > 7 ? `<span class="meta">+${uniq.length - 7}</span>` : '');
       return `<tr><td class="st"><button class="pj-star ${inSlip(x) ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${inSlip(x) ? '★' : '☆'}</button></td>
-        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
+        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
         <td class="ln">${x.line}</td>
         <td><div class="apps">${logos}${x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? '↓ easier' : '↑ harder'}</span>` : ''}</div></td>
         <td class="ln" style="font-size:15px">${x.price != null ? `${fmtOdds(x.price)}<div class="sub2" style="font-size:11px">${esc(bookName(x.priceBk))}</div>` : '<span class="meta">pick\u2019em</span>'}</td>
@@ -2397,7 +2407,7 @@ function renderProj(){
     const modTag = x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? 'Easier' : 'Harder'}</span>` : '';
     const on = inSlip(x);
     return `<div class="pjc"><div class="pjc-top"><button class="pj-star ${on ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${on ? '★' : '☆'}</button>
-      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></div>
+      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)} ${ppTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></div>
       <div class="pjc-line"><div class="ln">${x.line}</div><div class="meta" style="font-size:11px">${P.side === 'over' ? 'Over' : 'Under'}${x.price != null ? ` <b style="color:var(--ink)">${fmtOdds(x.price)}</b>` : ''}</div></div></div>
       <div class="pjc-grid">
         ${heat(!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3', 'AI %', isFinite(x.ai) ? pct(x.ai) : '—')}
