@@ -932,6 +932,17 @@ main{padding-bottom:90px}
 .si-row input,.si-row select{font:inherit;font-size:15px;padding:7px 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
 #siPrev{width:100%;height:auto;border-radius:12px;margin-top:10px;display:block}
 .pp-tag{display:inline-block;font-size:11px;font-weight:800;padding:0 6px;border-radius:6px;margin-left:4px;white-space:nowrap}.pp-tag.ok{color:var(--over);background:rgba(46,229,157,.12)}.pp-tag.no{color:var(--under);background:rgba(255,92,122,.12)}
+#shotFold.drop{outline:2px dashed var(--ball);outline-offset:4px}
+.shot{border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:var(--panel2)}
+.shot.shot-bad{border-color:rgba(255,92,122,.55)}
+.shot-h{display:flex;gap:10px;align-items:flex-start}
+.shot-h img{width:54px;height:96px;object-fit:cover;object-position:top;border-radius:8px;flex:none;border:1px solid var(--line)}
+.shot-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.shot-row label{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:3px}
+.shot-row input{width:72px}
+.shot input,.shot select{font:inherit;font-size:14px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0}
+.shot-legs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.shot-leg{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
 .sc-fix{margin-top:10px;padding:12px;border-radius:12px;background:var(--over-soft);font-size:16px;line-height:1.45}
 
 .an-chart{margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1576,6 +1587,11 @@ details.inj{margin-top:22px!important}
         <div id="pbLegs"></div>
         <div class="ctrl-row" style="margin-top:10px"><button class="ghost" id="pbAddLeg" style="width:auto">+ Add pick</button><button class="btn" id="pbSave" style="width:auto">Save bet</button></div>
         <p class="meta" style="margin:6px 0 0">Type the whole-slip multiplier, or leave it empty and give each pick its own (like 1.10x). Picks are graded by name when that sport’s page loads the games.</p>
+      </details>
+      <details class="fold" id="shotFold"><summary>📷 Add bets from screenshots</summary>
+        <p class="meta" style="margin:8px 0">Pick screenshots of your slips (PrizePicks, Underdog, Chalkboard, Kalshi and more). Prop Lab reads them right on your phone, nothing gets uploaded, and you check them before they’re added. On a computer you can also drag them in or paste one.</p>
+        <div class="ctrl-row"><label class="btn" style="width:auto;display:inline-block;cursor:pointer">Choose screenshots<input type="file" id="shotIn" accept="image/*" multiple hidden></label><span class="meta" id="shotStatus" style="font-size:13px"></span></div>
+        <div id="shotRev"></div>
       </details>
       <details class="fold" id="pasteBets"><summary>+ Paste bets (from Claude)</summary>
         <p class="meta" style="margin:8px 0">Paste the bet text Claude gives you and tap Import. Bets already in your tracker are skipped, so pasting twice is safe.</p>
@@ -4579,6 +4595,251 @@ function betCard(s){
     </div></div>`;
 }
 /* ---------- paste in bets (a JSON list of slips) ---------- */
+/* ---------- add bets from screenshots: reads PrizePicks / Chalkboard / Underdog / Kalshi slips right in the browser ---------- */
+const OCR_SRC = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+let OCRW = null, SHOTS = [];
+async function ocrWorker(){
+  if (OCRW) return OCRW;
+  if (!window.Tesseract) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = OCR_SRC; s.onload = res; s.onerror = () => rej(new Error('Couldn’t load the photo reader. Check your connection and try again.')); document.head.appendChild(s); });
+  OCRW = await Tesseract.createWorker('eng');
+  await OCRW.setParameters({tessedit_pageseg_mode: '11'});      // sparse text: slips are scattered labels, not paragraphs
+  return OCRW;
+}
+// words with boxes, grouped into lines: [{t, x0, y0, x1, y1, words}]
+async function ocrLines(canvas){
+  const w = await ocrWorker();
+  const {data} = await w.recognize(canvas, {}, {blocks: true, text: true});
+  const lines = [];
+  (data.blocks || []).forEach(b => (b.paragraphs || []).forEach(p => (p.lines || []).forEach(l => {
+    const ws = (l.words || []).filter(x => x.text && x.text.trim()).map(x => ({t: x.text.trim(), x0: x.bbox.x0, y0: x.bbox.y0, x1: x.bbox.x1, y1: x.bbox.y1})).sort((a, b) => a.x0 - b.x0);
+    const push = g => g.length && lines.push({t: g.map(x => x.t).join(' '), words: g, x0: Math.min(...g.map(x => x.x0)), y0: Math.min(...g.map(x => x.y0)), x1: Math.max(...g.map(x => x.x1)), y1: Math.max(...g.map(x => x.y1))});
+    let g = [];
+    ws.forEach(w => { const prev = g[g.length - 1], hh = prev ? Math.max(prev.y1 - prev.y0, w.y1 - w.y0) : 0; if (prev && w.x0 - prev.x1 > hh * 2.5) { push(g); g = []; } g.push(w); });
+    push(g);
+  })));
+  return lines.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+}
+const shotGreen = (r, g, b) => g > 140 && g - r > 55 && g - b > 45;
+const shotRed = (r, g, b) => r > 190 && g < 110 && b < 110;
+const shotWhite = (r, g, b) => Math.min(r, g, b) > 175;
+// a black-on-white copy of a region, scaled up, keeping only pixels that pass `keep`
+function shotMask(src, x, y, w, h, scale, keep){
+  x = Math.max(0, Math.round(x)); y = Math.max(0, Math.round(y)); w = Math.max(1, Math.min(src.width - x, Math.round(w))); h = Math.max(1, Math.min(src.height - y, Math.round(h)));
+  const d = src.getContext('2d').getImageData(x, y, w, h).data, c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'), o = ctx.createImageData(w, h);
+  for (let i = 0; i < d.length; i += 4) { const v = keep(d[i], d[i+1], d[i+2]) ? 0 : 255; o.data[i] = o.data[i+1] = o.data[i+2] = v; o.data[i+3] = 255; }
+  ctx.putImageData(o, 0, 0);
+  if (scale === 1) return c;
+  const s = document.createElement('canvas'); s.width = w * scale; s.height = h * scale; const sx = s.getContext('2d'); sx.imageSmoothingEnabled = true; sx.drawImage(c, 0, 0, s.width, s.height); return s;
+}
+const shotNum = t => { const m = String(t || '').replace(/[Oo](?=\.\d)/g, '0').match(/[-+]?\d+(?:\.\d+)?/g); if (!m) return null; let v = m[m.length - 1];
+  if (!v.includes('.') && v.replace(/[+-]/, '').length >= 2 && v.endsWith('5')) v = v.slice(0, -1) + '.' + v.slice(-1);   // "25" -> 2.5: pick'em lines end in .5 and the dot is easy to miss
+  if (/\.\d$/.test(v) && !/\.[05]$/.test(v)) v = v.slice(0, -1) + '5';
+  return v; };
+// the line box above a stat label: number, over/under (arrow shape), goblin/demon (icon color), discounted line (green number)
+async function shotLineBox(src, label){
+  const W = src.width, h = Math.max(8, label.y1 - label.y0);
+  const bx = Math.max(0, label.x1 - W * .30), bx1 = Math.min(W, label.x1 + W * .03), by = Math.max(0, label.y0 - h * 3.2), by1 = Math.max(by + 4, label.y0 - h * .35);
+  const BW = Math.round(bx1 - bx), BH = Math.round(by1 - by), S3 = 3;
+  const d = src.getContext('2d').getImageData(Math.round(bx), Math.round(by), BW, BH).data, px = (x, y) => { const i = (y * BW + x) * 4; return [d[i], d[i+1], d[i+2]]; };
+  const lines = await ocrLines(shotMask(src, bx, by, BW, BH, S3, (r, g, b) => Math.max(r, g, b) > 140 && !shotRed(r, g, b)));
+  const toks = lines.flatMap(l => l.words).map(w => ({t: w.t, x0: w.x0 / S3, x1: w.x1 / S3, y0: w.y0 / S3, y1: w.y1 / S3})).sort((a, b) => a.x0 - b.x0);
+  const nums = toks.filter(t => /\d/.test(t.t)); if (!nums.length) return {};
+  const first = nums[0], xr = Math.max(0, Math.round(first.x0) - 1), xl = Math.max(0, xr - BH);
+  // arrow: white shape just left of the number; head on top = over, head at the bottom = under
+  let side = null; const rows = [];
+  for (let y = 0; y < BH; y++) { let n = 0; for (let x = xl; x < xr; x++) if (shotWhite(...px(x, y))) n++; rows.push(n); }
+  const ys = rows.map((n, y) => n ? y : -1).filter(y => y >= 0);
+  if (ys.length) { const top = ys[0], bot = ys[ys.length - 1], k = Math.max(1, Math.floor((bot - top + 1) / 3));
+    if (bot - top >= BH * .25) { const a = rows.slice(top, top + k).reduce((s, v) => s + v, 0), b = rows.slice(bot - k + 1, bot + 1).reduce((s, v) => s + v, 0); side = a > b ? 'over' : 'under'; } }
+  let lg = 0, lr = 0; for (let y = 0; y < BH; y++) for (let x = 0; x < xl; x++) { const p = px(x, y); if (shotGreen(...p)) lg++; else if (shotRed(...p)) lr++; }
+  const greenIn = t => { let n = 0; for (let y = Math.max(0, Math.floor(t.y0)); y < Math.min(BH, t.y1); y++) for (let x = Math.max(0, Math.floor(t.x0)); x < Math.min(BW, t.x1); x++) if (shotGreen(...px(x, y))) n++; return n; };
+  const disc = nums.some(t => greenIn(t) > 25);
+  let v = null;
+  if (disc) { const gl = await ocrLines(shotMask(src, bx + xr, by, BW - xr, BH, S3, shotGreen)); v = shotNum(gl.map(l => l.t).join(' ')); }   // promo: the real line is the green one
+  if (v == null) v = shotNum(nums[nums.length - 1].t);
+  return {line: v != null ? +v : null, side, mod: disc ? '' : lg > 30 ? 'goblin' : lr > 30 ? 'demon' : '', disc};   // a discounted promo line isn't a goblin (the taco has green in it)
+}
+// stat label -> Prop Lab stat (sport-aware)
+function shotStat(label, sport){
+  const l = String(label).toLowerCase().replace(/\s+/g, ' ').replace(/\s*\+\s*/g, '+');
+  const R = [
+    [/pts\+rebs\+asts|^pra\b|points\+rebounds\+assists/, {nba: 'PRA'}], [/pts\+rebs|points\+rebounds/, {nba: 'PR'}], [/pts\+asts|points\+assists/, {nba: 'PA'}], [/rebs\+asts|rebounds\+assists/, {nba: 'RA'}],
+    [/3-?pt|three|3pm|3-pointers/, {nba: '3PM'}], [/blks\+stls|stocks/, {nba: 'S+B'}],
+    [/rush\+rec yds|rush\+rec yards|rushing\+receiving/, {nfl: 'Rush+Rec Yds'}], [/anytime td|rush\+rec tds|^tds?$|touchdowns/, {nfl: 'TD'}],
+    [/pass(ing)? (yards|yds)/, {nfl: 'Pass Yds'}], [/pass(ing)? tds?|passing touchdowns/, {nfl: 'Pass TD'}], [/completions|pass comp/, {nfl: 'Comp'}], [/pass(ing)? att/, {nfl: 'Pass Att'}],
+    [/interceptions|^ints?\b/, {nfl: 'INT'}], [/rush(ing)? (yards|yds)/, {nfl: 'Rush Yds'}], [/rush(ing)? att/, {nfl: 'Rush Att'}], [/rec(eiving)? (yards|yds)/, {nfl: 'Rec Yds'}],
+    [/longest rec/, {nfl: 'Longest Rec'}], [/receptions|^recs?\b/, {nfl: 'Rec'}], [/fantasy/, {any: 'Fantasy'}], [/spread/, {any: 'Spread'}], [/1st touchdown|first touchdown/, {nfl: '1st TD'}],
+    [/shots on goal|^sog\b|^shots\b/, {nhl: 'SOG'}], [/saves/, {nhl: 'Saves'}], [/power.?play points/, {nhl: 'PPP'}], [/^goals?\b/, {nhl: 'Goals'}],
+    [/hits\+runs\+rbis?|h\+r\+rbi/, {mlb: 'H+R+RBI'}], [/total bases/, {mlb: 'TB'}], [/home runs?/, {mlb: 'HR'}], [/rbis?\b/, {mlb: 'RBI'}], [/^runs\b/, {mlb: 'Runs'}],
+    [/hits allowed/, {mlb: 'Hits Allowed'}], [/walks allowed/, {mlb: 'Walks Allowed'}], [/earned runs/, {mlb: 'ER'}], [/pitching outs|^outs\b/, {mlb: 'Outs'}],
+    [/hitter strikeouts|batter strikeouts/, {mlb: 'Batter K'}], [/strikeouts|pitcher k/, {mlb: 'Pitcher K'}], [/stolen bases/, {mlb: 'SB'}], [/^walks\b/, {mlb: 'BB'}],
+    [/^points?\b/, {nba: 'PTS', nhl: 'Points'}], [/rebounds/, {nba: 'REB'}], [/^assists?\b/, {nba: 'AST', nhl: 'Assists'}], [/steals/, {nba: 'STL'}],
+    [/blocked shots|^blocks?\b/, {nba: 'BLK', nhl: 'Blocks'}], [/turnovers/, {nba: 'TOV'}], [/^hits\b/, {nhl: 'Hits', mlb: 'Hits'}],
+  ];
+  for (const [re, m] of R) if (re.test(l)) { const sp = m[sport] ? sport : m.any ? 'any' : Object.keys(m)[0]; return {stat: m[sp], sport: sp === 'any' ? sport : sp}; }
+  return null;
+}
+const SHOT_LEAGUE = /\b(NBA|NFL|NHL|MLB|WNBA|CBB|CFB)\b/;
+const shotPos = /\s+(QB|RB|WR|TE|K|PG|SG|SF|PF|C|G|F|F-G|G-F|C-F|F-C|D|LW|RW|SP|RP|P|1B|2B|3B|SS|OF|DH)$/;
+// strip photo noise OCR reads in front of a name ("ow Rome Odunze WR" -> "Rome Odunze")
+const shotClean = t => String(t).replace(/^[^A-Za-z]+/, '').replace(/^(?:[a-z][^\s]*\s+)+(?=[A-Z])/, '').replace(/^[^A-Za-z]+/, '');
+const shotHash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+async function shotRead(file){
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Not an image')); i.src = URL.createObjectURL(file); });
+  const src = document.createElement('canvas'); src.width = img.naturalWidth; src.height = img.naturalHeight; src.getContext('2d').drawImage(img, 0, 0);
+  const W = src.width, H = src.height, d0 = src.getContext('2d').getImageData(0, 0, W, H).data;
+  let lum = 0, n = 0; for (let i = 0; i < d0.length; i += 4 * 97) { lum += .3*d0[i] + .59*d0[i+1] + .11*d0[i+2]; n++; } lum /= n;
+  const dark = lum < 128;
+  const lines = await ocrLines(shotMask(src, 0, 0, W, H, 1, dark ? (r, g, b) => .3*r + .59*g + .11*b > 105 : (r, g, b) => .3*r + .59*g + .11*b < 110));
+  // rows: pieces at the same height, left to right (so "$5 for $16.25" reads in order even when it comes back in pieces)
+  const rows = []; [...lines].sort((a, b) => (a.y0 + a.y1) - (b.y0 + b.y1)).forEach(l => { const c = (l.y0 + l.y1) / 2, hh = l.y1 - l.y0, row = rows.find(r => Math.abs(r.c - c) < Math.max(hh, r.h) * .5);
+    if (row) row.ls.push(l); else rows.push({c, h: hh, ls: [l]}); });
+  rows.sort((a, b) => a.c - b.c); rows.forEach(r => r.ls.sort((a, b) => a.x0 - b.x0));
+  const text = rows.map(r => r.ls.map(l => l.t).join(' ')).join('\n');
+  const shotDay = ymd(new Date(file.lastModified || Date.now()));
+  const app = /power play|flex play|pick power|pick flex|prizepicks/i.test(text) ? 'PrizePicks' : /chalk|bovrd|bo[vy]rd/i.test(text) ? 'Chalkboard'
+    : /kalshi/i.test(text) ? 'Kalshi' : /underdog|pick'?em|champions/i.test(text) ? 'Underdog' : /sleeper/i.test(text) ? 'Sleeper' : /pick6|draftkings/i.test(text) ? 'DK Pick6' : 'Other';
+  const money = s => +String(s).replace(/[,$]/g, '');
+  const out = {file: file.name, url: img.src, app, stake: null, payout: null, status: 'pending', legs: [], day: shotDay, promo: '', promoName: ''};
+  const hm = text.match(/[$S]\s?([\d,]+(?:\.\d+)?)\s*(for|paid|won|to win)\s*[$S]\s?([\d,]+(?:\.\d+)?)/i);   // OCR often reads $ as S
+  if (hm) { out.stake = money(hm[1]); out.payout = money(hm[3]); const v = hm[2].toLowerCase(); if (v === 'paid' || v === 'won') out.status = 'won'; }
+  if (/\b(loss|lost)\b/i.test(text) && out.status !== 'won') out.status = 'lost';
+  if (/\bwinner\b|\bwin\b/i.test(text) && !/to win/i.test(text) && out.status === 'pending') out.status = 'won';
+  const boost = text.match(/(\d+)%\s*([A-Z]+\s*)?BOOST/i); if (boost) { out.promo = 'boost'; out.promoName = boost[0].replace(/\s+/g, ' '); }
+  if (app === 'Kalshi') {
+    const T = text.split('\n'), ci = T.findIndex(t => /\bCOST\b/i.test(t)), amts = ci >= 0 ? (T.slice(ci, ci + 3).join(' ').match(/\$\s?[\d,]+(?:\.\d+)?/g) || []).map(money) : [];
+    const max = text.match(/Max payout\s*\$?\s?([\d,.]+)/i);
+    if (amts.length) out.stake = amts[0]; if (max) out.payout = money(max[1]);
+    const paidOut = amts.length > 1 && /PAID\s*OUT/i.test(T[ci] || '') ? amts[1] : null;
+    out.status = paidOut > 0 ? 'won' : paidOut === 0 && /closed|settled|final/i.test(text) ? 'lost' : 'pending';
+    const title = (text.match(/^[^\n]*\bvs\b[^\n]*:\s*([^\n]+)$/im) || [])[1] || '';
+    const sel = text.match(/\b(Yes|No)\s*[·•.:\-]?\s*([A-Z][A-Za-z.' -]+?):\s*(\d+)\s*\+/);
+    const sport = /\bNFL\b/.test(text) ? 'nfl' : /\bNBA\b/.test(text) ? 'nba' : /\bNHL\b/.test(text) ? 'nhl' : /\bMLB\b/.test(text) ? 'mlb' : SPORT;
+    if (sel) { const st = shotStat(title, sport); out.legs.push({name: sel[2].trim(), stat: st ? st.stat : title.trim(), sport: st ? st.sport : sport, side: sel[1].toLowerCase() === 'no' ? 'under' : 'over', line: +sel[3] - .5, mod: '', res: out.status === 'won' ? 'hit' : out.status === 'lost' ? 'miss' : ''}); }
+    else if (title) { const st = shotStat(title, sport); const ti = lines.findIndex(l => l.t.includes(title.trim().slice(0, 12)));
+      const nm = lines.slice(ti + 1).find(l => /^[A-Z][A-Za-z'.-]+(?:\s[A-Z][A-Za-z'.-]+)+$/.test(l.t.trim()));
+      if (nm) out.legs.push({name: nm.t.trim(), stat: st ? st.stat : title.trim(), sport: st ? st.sport : sport, side: 'over', line: .5, mod: '', res: out.status === 'won' ? 'hit' : out.status === 'lost' ? 'miss' : ''}); }
+  } else {
+    // every stat label on the right side is one leg; its player name is the closest name line above it on the left
+    const labels = lines.filter(l => l.x0 > W * .5 && shotStat(l.t, SPORT) && !/\$/.test(l.t) && !/^\d/.test(l.t));
+    const looksName = t => /^[A-Z][A-Za-z.'\u2019\u00C0-\u017F-]+(?:\s+[A-Z0-9][A-Za-z.'\u2019\u00C0-\u017F-]*){1,3}$/.test(shotClean(t).replace(shotPos, '').replace(/\s+[^A-Za-z\s.'-]+$/, '').trim());
+    const nameOK = l => l.x0 < W * .62 && looksName(l.t) && !SHOT_LEAGUE.test(l.t) && !/[•·#]|\bvs\b|\bFinal\b|\bVOID\b|Pick (Power|Flex)|\$|Entry|Pulse|Details|Placed|Max cash|BOOST|^\W*$/i.test(l.t) && !/\d{2,}/.test(l.t) && !shotStat(l.t, SPORT);
+    for (const lab of labels) {
+      const h = lab.y1 - lab.y0;
+      const nm = lines.filter(l => nameOK(l) && l.y1 <= lab.y1 + h && l.y0 >= lab.y0 - h * 5).sort((a, b) => b.y0 - a.y0)[0];
+      if (!nm) continue;
+      let name = shotClean(nm.t).replace(shotPos, '').replace(/\s+[^A-Za-z\s.'-]+$/, '').replace(/\bIll\b/, 'III').replace(/\bIl\b/, 'II').replace(/\u2019/g, "'").trim();
+      const above = lines.filter(l => l.y1 <= nm.y0 + 2 && SHOT_LEAGUE.test(l.t)).pop();
+      const lg = above ? above.t.match(SHOT_LEAGUE)[1].toLowerCase() : null;
+      const st0 = shotStat(lab.t, lg || SPORT), sport = lg && ['nba','nfl','nhl','mlb'].includes(lg) ? lg : st0 ? st0.sport : SPORT;
+      const st = shotStat(lab.t, sport) || st0;
+      const box = await shotLineBox(src, lab);
+      if (box.line == null) { const ln = lines.filter(l => l.x0 > W * .55 && l.y1 <= lab.y0 + 2 && l.y0 >= nm.y0 - h && /\d/.test(l.t)).pop(); const v = ln && shotNum(ln.t); if (v != null) box.line = +v; }   // greyed-out (void) lines
+      // team: "NYK • G • #44" under the name, or the first team in the game line ("CHI 39 - DET 35")
+      const tl = lines.find(l => l.y0 >= nm.y0 && l.y0 <= nm.y1 + h * 3 && /^[A-Z]{2,4}\s*[•·\-+«=]/.test(l.t));
+      const gl = lines.filter(l => l.y1 <= nm.y1 + h * 3 && l.y0 >= nm.y0 - h * 6 && /\b[A-Z]{2,4}\s*\d{1,3}\s*(-|vs)\s*[A-Z]{2,4}\s*\d{1,3}/.test(l.t)).pop();
+      const team = tl ? tl.t.match(/^[A-Z]{2,4}/)[0] : gl ? gl.t.match(/[A-Z]{2,4}/)[0] : '';
+      const teams = gl ? (gl.t.match(/\b[A-Z]{2,4}\b/g) || []) : [];
+      // result from the ring / badge on the player's photo: green = hit, red = miss
+      const rx0 = Math.round(W * .03), rx1 = Math.max(rx0 + 4, Math.round(nm.x0 - 4)), ry0 = Math.max(0, Math.round(nm.y0 - h * 2.5)), ry1 = Math.min(H, Math.round(nm.y1 + h * 3));
+      const rd = src.getContext('2d').getImageData(rx0, ry0, rx1 - rx0, ry1 - ry0).data; let gN = 0, rN = 0;
+      for (let i = 0; i < rd.length; i += 4) { if (shotGreen(rd[i], rd[i+1], rd[i+2])) gN++; else if (shotRed(rd[i], rd[i+1], rd[i+2])) rN++; }
+      const blockTxt = lines.filter(l => l.y0 >= nm.y0 - h && l.y0 <= lab.y1 + h).map(l => l.t).join(' ');
+      const res = /\bVOID\b/i.test(blockTxt) ? 'void' : gN > 25 && gN > rN * 1.5 ? 'hit' : rN > 25 && rN > gN * 1.5 ? 'miss' : '';
+      out.legs.push({name, team, teams, stat: st ? st.stat : lab.t, sport, side: box.side || 'over', line: box.line, mod: box.mod || '', disc: !!box.disc, res});
+      if (box.disc) { out.promo = out.promo || 'discount'; out.promoName = out.promoName || `${name} discounted line`; }
+    }
+  }
+  // a won Power Play means every leg hit (fills in legs with no visible badge, like a team spread)
+  if (out.status === 'won' && !/flex/i.test(text)) out.legs.forEach(l => { if (!l.res) l.res = 'hit'; });
+  // game date for each leg: the game shown on the slip (most recent before the screenshot for finished legs)
+  const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({length: m + 1}, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1)); return d[m][n]; };
+  out.legs.forEach(l => { if (l.sport !== SPORT || !l.name) return; const nn = normName(l.name); if (S.players.some(x => normName(x.name) === nn)) return;
+    let best = null; S.players.forEach(x => { const xn = normName(x.name); if (xn[0] !== nn[0]) return; const dd = lev(xn, nn); if (dd <= Math.max(1, Math.floor(nn.length / 6)) && (!best || dd < best.d)) best = {d: dd, x}; });
+    if (best) l.name = best.x.name; });
+  out.legs.forEach(l => { const p = l.sport === SPORT && S.players.find(x => normName(x.name) === normName(l.name));
+    const done = l.res || out.status !== 'pending';
+    if (p && p.games && p.games.length) { const gs = p.games.filter(g => g.d <= shotDay && (!l.teams || !l.teams.length || l.teams.includes(g.opp)));
+      const g = done ? gs.sort((a, b) => a.d < b.d ? 1 : -1)[0] : null;
+      l.date = g ? g.d : done ? ymd(new Date(Date.parse(shotDay) - 864e5)) : shotDay; if (!l.team) l.team = p.team; }
+    else l.date = done ? ymd(new Date(Date.parse(shotDay) - 864e5)) : shotDay; });
+  return out;
+}
+function shotToSlip(s){
+  const legs = s.legs.filter(l => l.name && isFinite(l.line));
+  const id = 'ss' + shotHash([s.app, s.stake, s.payout, ...legs.map(l => l.name + l.stat + l.side + l.line)].join('|'));
+  const slip = {id, app: s.app, at: new Date(s.day + 'T12:00:00').toISOString(), stake: +s.stake || 0, dec: s.stake && s.payout ? s.payout / s.stake : 0, status: s.status,
+    legs: legs.map(l => Object.assign({name: l.name, team: l.team || '', sport: l.sport, stat: l.stat, side: l.side, line: +l.line, date: l.date}, l.mod ? {ltype: l.mod} : {})),
+    results: legs.map(l => l.res ? {res: l.res} : {res: 'na'})};
+  if (s.promo) { slip.promo = s.promo; slip.promoName = s.promoName; }
+  if (!legs.some(l => l.res)) delete slip.results;
+  return slip;
+}
+function renderShots(){
+  const box = $('#shotRev'); if (!box) return;
+  if (!SHOTS.length) { box.innerHTML = ''; return; }
+  const sel = (v, opts) => opts.map(([k, t]) => `<option value="${k}" ${String(v) === k ? 'selected' : ''}>${t}</option>`).join('');
+  box.innerHTML = `<p class="meta" style="font-size:12.5px;margin:8px 0">Check each slip, fix anything that’s off, then add them. Legs with a green ✓ or red ✗ on the slip come in already graded; the rest grade themselves after the games.</p>` + SHOTS.map((s, i) => {
+    const bad = !s.legs.length || !(s.stake > 0) || !(s.payout > 0) || s.legs.some(l => !l.name || !isFinite(l.line));
+    return `<div class="shot ${bad ? 'shot-bad' : ''}" data-si="${i}"><div class="shot-h"><img src="${s.url}" alt=""><div style="flex:1;min-width:0">
+      <div class="shot-row"><select data-k="app">${sel(s.app, ['PrizePicks','Underdog','Chalkboard','Sleeper','DK Pick6','Kalshi','Other'].map(a => [a, a]))}</select>
+        <label>Stake $<input data-k="stake" inputmode="decimal" value="${s.stake ?? ''}"></label><label>Payout $<input data-k="payout" inputmode="decimal" value="${s.payout ?? ''}"></label>
+        <select data-k="status">${sel(s.status, [['pending','Open'],['won','Won'],['lost','Lost'],['void','Void']])}</select></div>
+      <div class="meta" style="font-size:12px">${esc(s.file)}${s.promoName ? ' · ' + esc(s.promoName) : ''}${bad ? ' · <b class="neg">needs a look</b>' : ''}</div></div>
+      <button class="ghost" data-sdel="${i}" style="width:auto;padding:4px 10px">Skip</button></div>
+      <div class="shot-legs">${s.legs.map((l, j) => `<div class="shot-leg" data-li="${j}">
+        <input data-l="name" value="${esc(l.name)}" placeholder="Player" style="flex:2 1 140px">
+        <select data-l="sport">${sel(l.sport, ['nba','nfl','nhl','mlb'].map(x => [x, x.toUpperCase()]))}</select>
+        <input data-l="stat" value="${esc(l.stat)}" list="shotStats-${l.sport}" style="flex:1 1 90px">
+        <select data-l="side">${sel(l.side, [['over','Over'],['under','Under']])}</select>
+        <input data-l="line" inputmode="decimal" value="${l.line ?? ''}" style="width:70px;flex:0 0 70px">
+        <select data-l="mod">${sel(l.mod, [['','Standard'],['goblin','Goblin'],['demon','Demon']])}</select>
+        <select data-l="res">${sel(l.res, [['','Not graded'],['hit','Hit'],['miss','Miss'],['void','Void']])}</select>
+        <button class="ghost" data-ldel="${j}" title="Remove this leg" style="width:auto;padding:2px 8px">✕</button></div>`).join('') || '<p class="meta">No legs found on this one. Add it by hand under Bets, or try a clearer screenshot.</p>'}</div></div>`; }).join('')
+    + ['nba','nfl','nhl','mlb'].map(sp => `<datalist id="shotStats-${sp}">${(SPORT_STATS[sp] || []).map(k => `<option value="${esc(k)}">`).join('')}</datalist>`).join('')
+    + `<div class="ctrl-row" style="margin-top:10px"><button class="btn" id="shotAdd" style="width:auto">Add ${SHOTS.length} bet${SHOTS.length === 1 ? '' : 's'}</button><button class="ghost" id="shotClear" style="width:auto">Cancel</button></div>`;
+}
+async function shotFiles(files){
+  files = [...files].filter(f => /^image\//.test(f.type) || /\.(png|jpe?g|heic|webp)$/i.test(f.name)); if (!files.length) return;
+  const st = $('#shotStatus'); $('#shotFold').open = true;
+  try {
+    st.textContent = 'Loading the photo reader (first time takes a few seconds)…'; await ocrWorker();
+    for (let i = 0; i < files.length; i++) { st.textContent = `Reading screenshot ${i + 1} of ${files.length}…`;
+      try { SHOTS.push(await shotRead(files[i])); } catch(e) { console.error(e); SHOTS.push({file: files[i].name, url: '', app: 'Other', stake: null, payout: null, status: 'pending', legs: [], day: ymd(new Date())}); }
+      renderShots(); }
+    const legs = SHOTS.reduce((n, s) => n + s.legs.length, 0); st.textContent = `Read ${SHOTS.length} slip${SHOTS.length === 1 ? '' : 's'}, ${legs} legs. Check them below.`;
+  } catch(e) { st.textContent = e.message || 'Couldn’t read the screenshots.'; }
+}
+async function shotAddAll(){
+  const arr = SHOTS.map(shotToSlip).filter(s => s.legs.length && s.dec > 1);
+  const skipped = SHOTS.length - arr.length;
+  const r = await addSlips(arr);
+  toast(`Added ${r.added} bet${r.added === 1 ? '' : 's'}${r.skipped ? `, ${r.skipped} already in your tracker` : ''}${skipped ? `, ${skipped} skipped (missing stake, payout or legs)` : ''}`);
+  SHOTS = []; renderShots(); $('#shotStatus').textContent = '';
+}
+function shotWire(){
+  const inp = $('#shotIn'); if (!inp || inp.dataset.wired) return; inp.dataset.wired = 1;
+  inp.addEventListener('change', e => { shotFiles(e.target.files); e.target.value = ''; });
+  const rev = $('#shotRev');
+  rev.addEventListener('input', e => { const c = e.target.closest('[data-si]'); if (!c) return; const s = SHOTS[+c.dataset.si];
+    if (e.target.dataset.k) { const k = e.target.dataset.k; s[k] = k === 'stake' || k === 'payout' ? parseFloat(e.target.value) : e.target.value; }
+    if (e.target.dataset.l) { const l = s.legs[+e.target.closest('[data-li]').dataset.li], k = e.target.dataset.l; l[k] = k === 'line' ? parseFloat(e.target.value) : e.target.value; } });
+  rev.addEventListener('change', e => { if (e.target.dataset.l === 'sport' || e.target.dataset.k) renderShots(); });
+  rev.addEventListener('click', e => { const c = e.target.closest('[data-si]');
+    if (e.target.dataset.sdel != null) { SHOTS.splice(+e.target.dataset.sdel, 1); renderShots(); }
+    else if (e.target.dataset.ldel != null && c) { SHOTS[+c.dataset.si].legs.splice(+e.target.dataset.ldel, 1); renderShots(); }
+    else if (e.target.id === 'shotAdd') shotAddAll();
+    else if (e.target.id === 'shotClear') { SHOTS = []; renderShots(); $('#shotStatus').textContent = ''; } });
+  // drag and drop screenshots onto the box (computer), or paste one (Ctrl+V)
+  const fold = $('#shotFold');
+  fold.addEventListener('dragover', e => { e.preventDefault(); fold.classList.add('drop'); });
+  fold.addEventListener('dragleave', () => fold.classList.remove('drop'));
+  fold.addEventListener('drop', e => { e.preventDefault(); fold.classList.remove('drop'); shotFiles(e.dataTransfer.files); });
+  document.addEventListener('paste', e => { if (!fold.open) return; const fs = [...(e.clipboardData && e.clipboardData.files || [])]; if (fs.length) shotFiles(fs); });
+}
+
 async function importBets(){
   // phones add curly quotes, code-block fences or stray text around a paste; clean all of that up first
   let raw = $('#pasteTxt').value.replace(/[“”„″]/g, '"').replace(/[‘’′]/g, "'").replace(/ /g, ' ').replace(/```[a-z]*/gi, '').trim();
@@ -4593,6 +4854,12 @@ async function importBets(){
     if (!arr) { toast('That text isn’t in the right format. Copy all of it, including the [ and ].'); return; }
   }
   if (!Array.isArray(arr)) arr = arr && Array.isArray(arr.slips) ? arr.slips : [arr];
+  const {added, skipped} = await addSlips(arr);
+  toast(`Imported ${added} bet${added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped}` : ''}`);
+  if (added) { $('#pasteTxt').value = ''; $('#pasteBets').open = false; }
+}
+// saves slips in the import format (pasted from Claude, or read from screenshots); skips ones already saved
+async function addSlips(arr){
   let added = 0, skipped = 0;
   for (const x of arr) {
     if (!x || !Array.isArray(x.legs) || !x.legs.length || !(+x.dec > 1)) { skipped++; continue; }
@@ -4610,8 +4877,8 @@ async function importBets(){
     if (!ok) { S.slips.unshift(slip); lsSet(LSP+'slips', S.slips); }
     added++;
   }
-  toast(`Imported ${added} bet${added === 1 ? '' : 's'}${skipped ? `, skipped ${skipped}` : ''}`);
-  if (added) { $('#pasteTxt').value = ''; $('#pasteBets').open = false; renderTracker(); setTimeout(autoGrade, 300); }
+  if (added) { renderTracker(); setTimeout(autoGrade, 300); }
+  return {added, skipped};
 }
 /* ---------- add a bet you placed but didn't save in Prop Lab ---------- */
 const SPORT_STATS = {nba:['PTS','REB','AST','3PM','PRA','PR','PA','RA','STL','BLK','S+B','TOV'],
@@ -6180,6 +6447,7 @@ $('#pbLegs').addEventListener('click', e => { const d = e.target.closest('[data-
 $('#pbAddLeg').addEventListener('click', () => { if (!PB) renderPastBet(); const last = PB[PB.length - 1]; PB.push(Object.assign(pbBlank(), {sport: last ? last.sport : SPORT, stat: last ? last.stat : SPORT_STATS[SPORT][0]})); renderPastBet(); });
 $('#pbSave').addEventListener('click', savePastBet);
 $('#pasteGo').addEventListener('click', importBets);
+try { shotWire(); } catch(e) { console.error(e); }
 $('#myCats').addEventListener('click', e => { const b = e.target.closest('[data-mystrat]'); if (!b) return; S.strat = b.dataset.mystrat; lsSet(LSP+'strat', S.strat); pushSync(); renderStratSel(); toast(`Best bets now use \u201C${catName(S.strat)}\u201D`); setTab('today'); });
 $('#myCats').addEventListener('toggle', e => { S.myCatsOpen = e.target.open; }, true);
 $('#slipList').addEventListener('click', e => {
