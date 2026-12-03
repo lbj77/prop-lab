@@ -908,6 +908,41 @@ main{padding-bottom:90px}
 .shot input,.shot select{font:inherit;font-size:14px;padding:5px 7px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-width:0}
 .shot-legs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .shot-leg{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
+.cs-seg{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px;color:var(--muted)}
+.pp-card{background:#121621;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px}
+.pp-head{display:flex;gap:12px;align-items:center;padding:16px;background:#0a0d15}
+.pp-logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:24px;font-style:italic;color:#fff;flex:none;background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
+.pp-logo.cb{background:#fff;color:#111;font-style:normal} .pp-logo.ud{background:#f5c518;color:#111} .pp-logo.ks{background:#00c878;color:#06130d;font-size:18px} .pp-logo.ot{background:#2a3242}
+.pp-amt{font-size:22px;font-weight:800;line-height:1.15} .pp-amt .g{color:var(--over)} .pp-amt .m{color:var(--muted);font-weight:700}
+.pp-type{color:var(--muted);font-size:15px;margin-top:2px}
+.pp-badge{margin-left:auto;align-self:flex-start;font-weight:800;font-size:15px;padding:2px 9px;border-radius:7px}
+.pp-badge.won{background:#6cff00;color:#08121d} .pp-badge.lost{background:#3a4150;color:#c9d1dc} .pp-badge.pending{background:transparent;border:1px solid var(--line);color:var(--muted)} .pp-badge.void{background:#3a4150;color:#c9d1dc}
+.pp-game{margin:10px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#111520}
+.pp-gh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#1a1f2c;font-size:14px;color:#aab3c2}
+.pp-lg{border:1px solid #2f3646;border-radius:7px;padding:1px 7px;font-weight:800;color:#d6dbe4;margin-right:8px;font-size:13px}
+.pp-leg{padding:12px 12px 8px}
+.pp-leg + .pp-leg{border-top:1px solid #222838}
+.pp-row{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center}
+.pp-av{width:54px;height:54px;border-radius:50%;border:3px solid #3a4150;display:grid;place-items:center;font-weight:800;font-size:17px;position:relative;background:#1f2536;color:#dfe5ee}
+.pp-av.hit{border-color:#6cff00} .pp-av.miss{border-color:var(--under)}
+.pp-av i{position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:#0e1116;border:2px solid #4b5262;font-style:normal;font-size:11px;display:grid;place-items:center;color:#9aa3b2}
+.pp-av.hit i{border-color:#6cff00;color:#6cff00} .pp-av.miss i{border-color:var(--under);color:var(--under)}
+.pp-nm{font-size:17px;font-weight:700;color:#f1f4f8;line-height:1.2;overflow-wrap:anywhere}
+.pp-sub{font-size:14px;color:#aab3c2;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-box{border:1px solid #2f3646;border-radius:12px;padding:6px 10px;text-align:right;min-width:78px;max-width:132px}
+.pp-box .ln{font-weight:800;font-size:19px;display:flex;gap:6px;align-items:center;justify-content:flex-end;color:#f1f4f8}
+.pp-box .ln .ar{font-size:18px;font-weight:700} .pp-box small{display:block;color:#aab3c2;font-size:13px;line-height:1.2}
+.pp-box .old{color:#7d8696;text-decoration:line-through;font-size:13px;font-weight:600}
+.pp-bar{position:relative;height:9px;border-radius:6px;background:#2b3141;margin:16px 26px 10px 0}
+.pp-bar .f{height:100%;border-radius:6px;background:#6cff00}
+.pp-bar .v{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:38px;padding:1px 10px;border-radius:999px;background:#0e1116;border:2px solid #4b5262;font-weight:800;text-align:center;font-size:15px;color:#dfe5ee}
+.pp-bar.hit .v{border-color:#6cff00;color:#6cff00} .pp-bar.miss .v{border-color:var(--under);color:var(--under)}
+.pp-void{font-size:13px;color:var(--muted);margin:8px 0 2px 66px}
+.pp-leg .bl-ed{margin-left:66px}
+.pp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);color:#aab3c2;font-size:14px}
+.pp-foot b{font-weight:900;font-style:italic;color:#fff;letter-spacing:.02em}
+.pp-card [hidden]{display:none!important}
+.pp-card .bl-ed{display:inline-block;margin-top:6px}
 .sc-fix{margin-top:10px;padding:12px;border-radius:12px;background:var(--over-soft);font-size:16px;line-height:1.45}
 
 .an-chart{margin:14px 0 6px;padding-top:14px;border-top:1px solid var(--line)}
@@ -1550,6 +1585,7 @@ details.inj{margin-top:22px!important}
         <div class="ctrl-row" style="margin-top:8px"><button class="btn" id="pasteGo" style="width:auto">Import bets</button></div>
       </details>
       <div id="myCats"></div>
+      <div class="cs-seg">Card style <div class="seg" id="cardStyle"><button data-v="pp" aria-pressed="true">PrizePicks</button><button data-v="classic" aria-pressed="false">Classic</button></div></div>
       <div id="slipList" style="margin-top:10px"></div>
     </div>
   </section>
@@ -4516,16 +4552,62 @@ function betLeg(l, i, s){
     <div style="min-width:0"><div class="bl-name">${esc(l.name)}${r && r.bonus ? `<span class="bl-man">${v - r.bonus} + ${r.bonus} Moneyball</span>` : ''}${r && r.man ? '<span class="bl-man">set by you</span>' : ''}</div><div class="bl-meta">${meta}</div></div>
     <div class="bl-line"><span class="${l.side === 'over' ? 'up' : 'dn'}">${l.side === 'over' ? '↑' : '↓'}</span> ${l.line}<small>${esc(sw)}</small></div></div>
     ${k === 'void' ? '<div class="bl-meta" style="margin:6px 0 0 50px">Did not play</div>' : `<div class="bl-bar"><div class="fill" style="width:${(fill*100).toFixed(1)}%"></div>${v != null ? `<span class="val" style="left:${Math.max(4, fill*100).toFixed(1)}%">${v}</span>` : ''}</div>`}
-    ${catHtml(l, s)}
+    ${betLegTail(l, i, s, k, v, sw)}</div>`;
+}
+function betLegTail(l, i, s, k, v, sw){
+  const r = s.results && s.results[i];
+  return `${catHtml(l, s)}
     <button class="bl-ed" data-legedit="${s.id}|${i}">Fix result</button>
     <div class="bl-form" data-legform="${s.id}|${i}" hidden>
       <label>He had <input class="num" type="number" step="0.5" min="0" inputmode="decimal" value="${v ?? ''}" data-legv> ${esc(sw)}</label>
       <button class="btn" data-legres="num">Save number</button>
       <button class="ghost ${k === 'hit' ? 'r-hit' : ''}" data-legres="hit">Hit</button><button class="ghost ${k === 'miss' ? 'r-miss' : ''}" data-legres="miss">Miss</button><button class="ghost" data-legres="void">Void</button>
       ${r && r.man ? '<button class="ghost" data-legres="auto">Let the app grade it</button>' : ''}
-    </div></div>`;
+    </div>`;
+}
+/* ---------- PrizePicks-style bet cards (Bets tab > Card style) ---------- */
+let CARD_STYLE = 'pp'; try { CARD_STYLE = localStorage.getItem(LSP + 'cardStyle') || 'pp'; } catch(e) {}
+const ppFace = mod => { const c = mod === 'demon' ? '#ff4d5e' : '#43d65a', h = mod === 'demon' ? '#c7283a' : '#2a9e3d';
+  return `<svg width="22" height="22" viewBox="0 0 24 24" aria-label="${mod}"><path d="M4 3l4 5M20 3l-4 5" stroke="${h}" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="14" r="8.5" fill="${c}"/><circle cx="9" cy="12.5" r="1.3" fill="#10230f"/><circle cx="15" cy="12.5" r="1.3" fill="#10230f"/><path d="M8.5 16.2q3.5 2.6 7 0" stroke="#10230f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`; };
+function ppLogo(app){ const a = String(app || '').toLowerCase();
+  return a.includes('prize') ? '<div class="pp-logo">P</div>' : a.includes('chalk') ? '<div class="pp-logo cb">C</div>' : a.includes('underdog') ? '<div class="pp-logo ud">U</div>' : a.includes('kalshi') ? '<div class="pp-logo ks">K</div>' : `<div class="pp-logo ot">${esc((app || 'Bet')[0].toUpperCase())}</div>`; }
+function ppGameOf(l){
+  const sp = (l.sport || SPORT), p = sp === SPORT ? S.players.find(x => normName(x.name) === normName(l.name)) : null;
+  if (p) { const g = l.date ? p.games.find(g => g.d === l.date) : null;
+    if (g) return {key: sp + p.team + g.opp + g.d, lg: sp, left: `${p.team} vs ${g.opp}`, right: 'Final'};
+    if (p.next && (!l.date || p.next.date === l.date)) return {key: sp + p.team + p.next.opp + p.next.date, lg: sp, left: `${p.team} vs ${p.next.opp}`, right: gameWhen(p.next)}; }
+  return {key: sp + (l.team || '') + (l.date || ''), lg: sp, left: l.team || '', right: /^\d{4}-\d\d-\d\d$/.test(l.date || '') ? fmtDate(l.date) : ''};
+}
+function ppLeg(l, i, s){
+  const r = s.results && s.results[i], k = r ? r.res : 'pend', v = r && r.v != null ? +r.v : null;
+  const sw = (l.sport || SPORT) === SPORT ? statWord(l.stat) : l.stat;
+  const fill = v == null ? (k === 'hit' ? 1 : 0) : l.line > 0 ? Math.min(1, v / l.line) : v > 0 ? 1 : 0;
+  const mod = l.ltype === 'goblin' || l.ltype === 'dn' ? 'goblin' : l.ltype === 'demon' || l.ltype === 'up' ? 'demon' : '';
+  const cls = k === 'hit' ? 'hit' : k === 'miss' ? 'miss' : '';
+  const sub = [l.team, (l.sport || '').toUpperCase(), l.m ? l.m + 'x' : ''].filter(Boolean).map(esc).join(' • ');
+  return `<div class="pp-leg"><div class="pp-row"><div class="pp-av ${cls}">${esc(initials(l.name))}<i>${k === 'hit' ? '✓' : k === 'miss' ? '✕' : k === 'void' ? '–' : '◷'}</i></div>
+    <div style="min-width:0"><div class="pp-nm">${esc(l.name)}</div><div class="pp-sub">${sub}${r && r.man ? ' • set by you' : ''}</div></div>
+    <div class="pp-box"><div class="ln">${mod ? ppFace(mod) : ''}<span class="ar">${l.side === 'over' ? '↑' : '↓'}</span>${l.line}</div><small>${esc(sw)}</small></div></div>
+    ${k === 'void' ? '<div class="pp-void">Void • did not play</div>' : `<div class="pp-bar ${cls}"><div class="f" style="width:${k === 'hit' || (v != null && fill > 0) ? (fill * 100).toFixed(1) : 0}%;${k === 'miss' ? 'background:#3f4656' : ''}"></div><span class="v" style="left:${Math.min(96, Math.max(6, fill * 100)).toFixed(1)}%">${v != null ? v : k === 'hit' ? '✓' : '0'}</span></div>`}
+    ${betLegTail(l, i, s, k, v, sw)}</div>`;
+}
+function ppCard(s){
+  const pay = s.stake * s.dec, won = s.status === 'won', lost = s.status === 'lost', pend = s.status === 'pending';
+  const promo = s.promoName || (s.boost ? `${s.boost}% boost` : s.promo ? PROMO_NM[s.promo] : '');
+  const games = []; s.legs.forEach((l, i) => { const g = ppGameOf(l), last = games[games.length - 1]; if (last && last.key === g.key) last.legs.push(i); else games.push({...g, legs: [i]}); });
+  const when = new Date(s.at), noTime = /T00:00:00(\.000)?Z$/.test(String(s.at)), date = when.toLocaleDateString([], {month: 'short', day: 'numeric', year: 'numeric', ...(noTime ? {timeZone: 'UTC'} : {})}) + (noTime ? '' : ` @ ${when.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}`);
+  const kind = `${s.legs.length}-Pick ${/flex/i.test(s.promoName || '') ? 'Flex' : 'Power'} Play`;
+  return `<div class="pp-card st-${s.status}">
+    <div class="pp-head">${ppLogo(s.app)}<div style="min-width:0"><div class="pp-amt">${money(s.stake)} <span class="m">${won ? 'paid' : lost ? 'for' : 'to win'}</span> <span class="${won ? 'g' : lost ? 'm' : ''}">${money(pay)}</span></div>
+      <div class="pp-type">${esc(kind)}${promo ? ` • ${esc(promo)}` : ''}</div></div>
+      <span class="pp-badge ${s.status}">${won ? 'Win' : lost ? 'Loss' : s.status === 'void' ? 'Void' : 'Live'}</span>
+      <button class="bc-more" data-more="${s.id}" aria-label="Bet options" aria-expanded="false">⋯</button></div>
+    ${games.map(g => `<div class="pp-game"><div class="pp-gh"><span><span class="pp-lg">${esc(g.lg.toUpperCase())}</span>${esc(g.left)}</span><span>${esc(g.right)}</span></div>${g.legs.map(i => ppLeg(s.legs[i], i, s)).join('')}</div>`).join('')}
+    <div class="pp-foot"><b>${esc((s.app || 'Prop Lab').toUpperCase())}</b><span>${esc(date)}</span></div>
+    ${betCardTail(s)}</div>`;
 }
 function betCard(s){
+  if (CARD_STYLE === 'pp') return ppCard(s);
   const pay = s.stake*s.dec, won = s.status === 'won', lost = s.status === 'lost';
   const promo = s.promoName || (s.boost ? `${s.boost}% boost` : s.promo ? PROMO_NM[s.promo] : '');
   const placed = new Date(s.at).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
@@ -4535,7 +4617,11 @@ function betCard(s){
       <button class="bc-more" data-more="${s.id}" aria-label="Bet options" aria-expanded="false">⋯</button></div>
     <div class="bc-legs">${s.legs.map((l, i) => betLeg(l, i, s)).join('')}</div>
     <div class="bc-foot"><span class="bc-res r-${s.status}">${won ? 'Winner' : lost ? 'Loss' : s.status === 'void' ? 'Void' : 'Waiting'}</span><span>Placed: ${placed}</span></div>
-    ${s.pModel != null || s.added || s.sample ? `<div class="bc-note">${[s.pModel != null ? `Model gave it ${pct(s.pModel, 1)}` : '', s.added ? 'Added later' : '', s.sample ? 'Sample data' : ''].filter(Boolean).join(' • ')}</div>` : ''}
+    ${betCardTail(s)}</div>`;
+}
+function betCardTail(s){
+  const won = s.status === 'won', lost = s.status === 'lost';
+  return `${s.pModel != null || s.added || s.sample ? `<div class="bc-note">${[s.pModel != null ? `Model gave it ${pct(s.pModel, 1)}` : '', s.added ? 'Added later' : '', s.sample ? 'Sample data' : ''].filter(Boolean).join(' • ')}</div>` : ''}
     <div class="slip-actions" data-acts="${s.id}" hidden><button class="won" data-st="won" data-id="${s.id}" aria-pressed="${won}">Hit</button><button class="lost" data-st="lost" data-id="${s.id}" aria-pressed="${lost}">Missed</button><button data-edit="${s.id}">Edit bet</button><button data-del="${s.id}">Delete</button></div>
     <div class="slip-edit" data-form="${s.id}" hidden>
       <label>Stake ($)<input class="num" type="number" inputmode="decimal" min="0" step="1" value="${s.stake}" data-in-stake></label>
@@ -4543,7 +4629,7 @@ function betCard(s){
       ${(s.legs || []).some(l => (l.sport || 'nba') === 'nba') ? `<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" data-in-mb ${isMoneyball(s) ? 'checked' : ''}> Moneyball (+1 pt per made 3)</label>` : ''}
       <button class="btn" data-save="${s.id}" style="width:auto">Save</button><button class="ghost" data-cancel="${s.id}">Cancel</button>
       <div class="meta" style="flex-basis:100%">Enter what your app showed for the whole parlay. ${oddsHint}</div>
-    </div></div>`;
+    </div>`;
 }
 /* ---------- paste in bets (a JSON list of slips) ---------- */
 /* ---------- add bets from screenshots: reads PrizePicks / Chalkboard / Underdog / Kalshi slips right in the browser ---------- */
@@ -4598,12 +4684,14 @@ async function shotLineBox(src, label){
   const nums = toks.filter(t => /\d/.test(t.t)); if (!nums.length) return {};
   const first = nums[0], xr = Math.max(0, Math.round(first.x0) - 1), xl = Math.max(0, xr - BH);
   // arrow: white shape just left of the number; head on top = over, head at the bottom = under
-  let side = null; const rows = [];
-  for (let y = 0; y < BH; y++) { let n = 0; for (let x = xl; x < xr; x++) if (shotWhite(...px(x, y))) n++; rows.push(n); }
-  const ys = rows.map((n, y) => n ? y : -1).filter(y => y >= 0);
-  if (ys.length) { const top = ys[0], bot = ys[ys.length - 1], k = Math.max(1, Math.floor((bot - top + 1) / 3));
-    if (bot - top >= BH * .25) { const a = rows.slice(top, top + k).reduce((s, v) => s + v, 0), b = rows.slice(bot - k + 1, bot + 1).reduce((s, v) => s + v, 0); side = a > b ? 'over' : 'under'; } }
-  let lg = 0, lr = 0; for (let y = 0; y < BH; y++) for (let x = 0; x < xl; x++) { const p = px(x, y); if (shotGreen(...p)) lg++; else if (shotRed(...p)) lr++; }
+  const arrowIn = (ax0, ax1) => { const rows = [];
+    for (let y = 0; y < BH; y++) { let n = 0; for (let x = Math.max(0, ax0); x < Math.min(BW, ax1); x++) if (shotWhite(...px(x, y))) n++; rows.push(n); }
+    const ys = rows.map((n, y) => n ? y : -1).filter(y => y >= 0); if (!ys.length) return null;
+    const top = ys[0], bot = ys[ys.length - 1], k = Math.max(1, Math.floor((bot - top + 1) / 3)); if (bot - top < BH * .25) return null;
+    const a = rows.slice(top, top + k).reduce((s, v) => s + v, 0), b = rows.slice(bot - k + 1, bot + 1).reduce((s, v) => s + v, 0); return a > b ? 'over' : 'under'; };
+  /* the reader sometimes glues the arrow onto the number ("↑2.5" read as "25"): then the arrow is the left part of that token */
+  let side = arrowIn(xl, xr) || (/^[+\-]/.test(first.t) ? null : arrowIn(xr, Math.round(first.x0 + BH * .8)));   /* not a spread's +/- sign */
+  let lg = 0, lr = 0; for (let y = 0; y < BH; y++) for (let x = 0; x < xr; x++) { const p = px(x, y); if (shotGreen(...p)) lg++; else if (shotRed(...p)) lr++; }
   const greenIn = t => { let n = 0; for (let y = Math.max(0, Math.floor(t.y0)); y < Math.min(BH, t.y1); y++) for (let x = Math.max(0, Math.floor(t.x0)); x < Math.min(BW, t.x1); x++) if (shotGreen(...px(x, y))) n++; return n; };
   const disc = nums.some(t => greenIn(t) > 25);
   let v = null;
@@ -4673,7 +4761,10 @@ async function shotRead(file){
       if (nm) out.legs.push({name: nm.t.trim(), stat: st ? st.stat : title.trim(), sport: st ? st.sport : sport, side: 'over', line: .5, mod: '', res: out.status === 'won' ? 'hit' : out.status === 'lost' ? 'miss' : ''}); }
   } else {
     // every stat label on the right side is one leg; its player name is the closest name line above it on the left
-    const labels = lines.filter(l => l.x0 > W * .5 && shotStat(l.t, SPORT) && !/\$/.test(l.t) && !/^\d/.test(l.t));
+    const numAbove = l => { const h = l.y1 - l.y0; return lines.some(n => n !== l && n.x0 > W * .5 && /\d/.test(n.t) && n.y1 <= l.y0 + 2 && n.y1 >= l.y0 - h * 3 && Math.abs(n.x1 - l.x1) < W * .12); };
+    const labels = lines.filter(l => l.x0 > W * .5 && !/\$|:\d|\bFinal\b|\bWin\b|\bLoss\b|\bVOID\b|@|\d+\s*(am|pm)\b|chance/i.test(l.t)
+      && (l.t.match(/[A-Za-z]/g) || []).length >= 3 && /^[0-9]?[A-Za-z]/.test(l.t.trim()) && (l.t.match(/[A-Za-z0-9+ ]/g) || []).length >= l.t.trim().length * .8 && l.t.split(/\s+/).length <= 4 && !/^[^A-Za-z]*[tTfJ+*]?\s*\d+(\.\d)?\s*$/.test(l.t)
+      && (shotStat(l.t, SPORT) || numAbove(l)));
     const looksName = t => /^[A-Z][A-Za-z.'\u2019\u00C0-\u017F-]+(?:\s+[A-Z0-9][A-Za-z.'\u2019\u00C0-\u017F-]*){1,3}$/.test(shotClean(t).replace(shotPos, '').replace(/\s+[^A-Za-z\s.'-]+$/, '').trim());
     const nameOK = l => l.x0 < W * .62 && looksName(l.t) && !SHOT_LEAGUE.test(l.t) && !/[•·#]|\bvs\b|\bFinal\b|\bVOID\b|Pick (Power|Flex)|\$|Entry|Pulse|Details|Placed|Max cash|BOOST|^\W*$/i.test(l.t) && !/\d{2,}/.test(l.t) && !shotStat(l.t, SPORT);
     for (const lab of labels) {
@@ -4692,16 +4783,40 @@ async function shotRead(file){
       const gl = lines.filter(l => l.y1 <= nm.y1 + h * 3 && l.y0 >= nm.y0 - h * 6 && /\b[A-Z]{2,4}\s*\d{1,3}\s*(-|vs)\s*[A-Z]{2,4}\s*\d{1,3}/.test(l.t)).pop();
       const team = tl ? tl.t.match(/^[A-Z]{2,4}/)[0] : gl ? gl.t.match(/[A-Z]{2,4}/)[0] : '';
       const teams = gl ? (gl.t.match(/\b[A-Z]{2,4}\b/g) || []) : [];
-      // result from the ring / badge on the player's photo: green = hit, red = miss
-      const rx0 = Math.round(W * .03), rx1 = Math.max(rx0 + 4, Math.round(nm.x0 - 4)), ry0 = Math.max(0, Math.round(nm.y0 - h * 2.5)), ry1 = Math.min(H, Math.round(nm.y1 + h * 3));
-      const rd = src.getContext('2d').getImageData(rx0, ry0, rx1 - rx0, ry1 - ry0).data; let gN = 0, rN = 0;
-      for (let i = 0; i < rd.length; i += 4) { if (shotGreen(rd[i], rd[i+1], rd[i+2])) gN++; else if (shotRed(rd[i], rd[i+1], rd[i+2])) rN++; }
       const blockTxt = lines.filter(l => l.y0 >= nm.y0 - h && l.y0 <= lab.y1 + h).map(l => l.t).join(' ');
-      const res = /\bVOID\b/i.test(blockTxt) ? 'void' : gN > 25 && gN > rN * 1.5 ? 'hit' : rN > 25 && rN > gN * 1.5 ? 'miss' : '';
-      out.legs.push({name, team, teams, stat: st ? st.stat : lab.t, sport, side: box.side || 'over', line: box.line, mod: box.mod || '', disc: !!box.disc, res});
+      if (out.legs.some(x => x._lab === lab)) continue;
+      out.legs.push({name, team, teams, stat: st ? st.stat : lab.t.replace(/\s+/g, ' ').trim(), sport, side: box.side || 'over', line: box.line, mod: box.mod || '', disc: !!box.disc, res: /\bVOID\b/i.test(blockTxt) ? 'void' : '', _nm: nm, _lab: lab, _h: h, _tl: tl});
       if (box.disc) { out.promo = out.promo || 'discount'; out.promoName = out.promoName || `${name} discounted line`; }
     }
   }
+  // result: the progress bar under each leg. Full green bar = hit, red bubble = miss, grey = not finished (photos/jerseys are ignored)
+  out.legs.sort((a, b) => (a._nm ? a._nm.y0 : 0) - (b._nm ? b._nm.y0 : 0)).forEach((l, i, arr) => {
+    if (!l._nm || l.res) return;
+    const nx = arr[i + 1] && arr[i + 1]._nm, h = l._h;
+    /* start below the photo, so jerseys don't count */
+    const y0 = Math.round(Math.max(l._nm.y1, l._lab.y1, l._tl ? l._tl.y1 : 0) + 2), y1 = Math.round(Math.min(H, nx ? nx.y0 - h : l._nm.y1 + h * 7));
+    if (y1 - y0 < 4) return;
+    const x0 = Math.round(l._nm.x0 - 2), x1 = Math.round(W * .96),   /* right of the name only: the photo (and its jersey colors) is to the left */ rd = src.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data;
+    let gN = 0, rN = 0; for (let k = 0; k < rd.length; k += 4) { if (shotGreen(rd[k], rd[k+1], rd[k+2])) gN++; else if (shotRed(rd[k], rd[k+1], rd[k+2])) rN++; }
+    l.res = gN > (x1 - x0) * 1.5 ? 'hit' : rN > 30 && gN < (x1 - x0) * .8 ? 'miss' : '';
+    if (!l.res) {   /* a 0 sits in a red bubble at the far left of the grey bar, under the photo: check only the bar's rows there */
+      const bw = x1 - x0, bh = y1 - y0, barRows = [];
+      for (let y = 0; y < bh; y++) { let sum = 0, n = 0; for (let x = 0; x < bw; x += 5) { const k = (y * bw + x) * 4; sum += (rd[k] + rd[k+1] + rd[k+2]) / 3; n++; } if (sum / n > 33) barRows.push(y); }
+      let run = null, cur = null; barRows.forEach(y => { if (cur && y === cur.b + 1) cur.b = y; else { cur = {t: y, b: y}; } if (!run || cur.b - cur.t > run.b - run.t) run = {...cur}; });   /* the bar = the thickest solid band (not a 2px box border) */
+      if (run && run.b - run.t >= 4) { const t = run.t, b = run.b, pad = Math.max(6, b - t);
+        const ly0 = Math.max(0, y0 + t - pad), ly1 = Math.min(H, y0 + b + pad), lx0 = Math.round(W * .03), lx1 = Math.max(lx0 + 4, x0);
+        const ld = src.getContext('2d').getImageData(lx0, ly0, lx1 - lx0, ly1 - ly0).data; let lr = 0;
+        for (let k = 0; k < ld.length; k += 4) if (shotRed(ld[k], ld[k+1], ld[k+2])) lr++;
+        if (lr > 40) l.res = 'miss'; }
+    }
+  });
+  /* games that haven't started: the game header above the leg shows a start time ("1:25 PM", "Today", "Tomorrow") instead of a score or Final */
+  out.legs.forEach(l => { if (!l._nm || l.res === 'void') return; const h = l._h;
+    const hd = lines.filter(x => x.y1 <= l._nm.y0 + 2 && x.y0 >= l._nm.y0 - h * 6).map(x => x.t).join(' ');
+    if (/\b\d{1,2}:\d{2}\s*(AM|PM)\b|\b(Today|Tomorrow|Tonight)\b/i.test(hd) && !/\bFinal\b/i.test(hd) && !/\b[A-Z]{2,4}\s*\d{1,3}\s*(-|vs)\s*[A-Z]{2,4}\s*\d{1,3}/.test(hd)) l.res = ''; });
+  /* an open Power Play can't have a missed leg (it would already be lost), so a "miss" there is a misread */
+  if (out.status === 'pending' && !/flex/i.test(text)) out.legs.forEach(l => { if (l.res === 'miss') l.res = ''; });
+  out.legs.forEach(l => { delete l._nm; delete l._lab; delete l._h; delete l._tl; });
   // a won Power Play means every leg hit (fills in legs with no visible badge, like a team spread)
   if (out.status === 'won' && !/flex/i.test(text)) out.legs.forEach(l => { if (!l.res) l.res = 'hit'; });
   // game date for each leg: the game shown on the slip (most recent before the screenshot for finished legs)
@@ -4710,7 +4825,15 @@ async function shotRead(file){
   out.legs.forEach(l => { if (l.sport !== SPORT || !l.name) return; const nn = normName(l.name); if (S.players.some(x => normName(x.name) === nn)) return;
     let best = null; S.players.forEach(x => { const xn = normName(x.name); if (xn[0] !== nn[0]) return; const dd = lev(xn, nn); if (dd <= Math.max(1, Math.floor(nn.length / 6)) && (!best || dd < best.d)) best = {d: dd, x}; });
     if (best) l.name = best.x.name; });
+  const MON = {jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  let placed = null; const pm = text.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2}),?\s*(\d{4})?\s*(?:@|,|\d)/i);
+  if (/Placed:?\s*Yesterday/i.test(text)) placed = ymd(new Date(Date.parse(shotDay + 'T12:00:00') - 864e5));
+  else if (/Placed:?\s*Today/i.test(text)) placed = shotDay;
+  else if (pm) { const y = pm[3] ? +pm[3] : +shotDay.slice(0, 4); placed = ymd(new Date(y, MON[pm[1].slice(0, 3).toLowerCase()], +pm[2])); if (placed > shotDay) placed = ymd(new Date(y - 1, MON[pm[1].slice(0, 3).toLowerCase()], +pm[2])); }
+  out.placed = placed; if (placed) out.day = placed;
   out.legs.forEach(l => { const p = l.sport === SPORT && S.players.find(x => normName(x.name) === normName(l.name));
+    if (placed) { const g = p && p.games ? [...p.games].sort((a, b) => a.d < b.d ? -1 : 1).find(g => g.d >= placed && (!l.teams || !l.teams.length || l.teams.includes(g.opp))) : null;
+      l.date = g ? g.d : placed; if (p && !l.team) l.team = p.team; return; }
     const done = l.res || out.status !== 'pending';
     if (p && p.games && p.games.length) { const gs = p.games.filter(g => g.d <= shotDay && (!l.teams || !l.teams.length || l.teams.includes(g.opp)));
       const g = done ? gs.sort((a, b) => a.d < b.d ? 1 : -1)[0] : null;
@@ -5164,6 +5287,7 @@ function renderTracker(){
   renderMyCats(); if (!PB) renderPastBet(); renderBetAnalytics(sl);
   const shown = sl.filter(s => S.betF === 'all' || s.status === S.betF || (S.betF === 'pending' && !['won','lost','void'].includes(s.status)));
   $('#betCount').textContent = `${shown.length} bet${shown.length === 1 ? '' : 's'}`;
+  $$('#cardStyle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CARD_STYLE));
   $('#slipList').innerHTML = shown.length ? shown.map(betCard).join('') : `<div class="empty"><b>${sl.length ? 'No bets match this filter' : 'No saved bets'}</b>${sl.length ? 'Try All or a longer time period.' : 'Build one with the Parlay button and save it, or add one you placed above.'}</div>`;
 }
 
@@ -6226,6 +6350,8 @@ $('#slipList').addEventListener('click', e => {
   if (b.dataset.legres === 'num' && !isFinite(v)) { toast('Type what he had, like 24'); return; }
   saveLegResult(id, +i, b.dataset.legres, v);
 });
+$('#cardStyle').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; CARD_STYLE = b.dataset.v; try { localStorage.setItem(LSP + 'cardStyle', CARD_STYLE); } catch(x) {} renderTracker(); });
+$$('#cardStyle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CARD_STYLE));
 $('#slipList').addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (!m) return; const a = $(`[data-acts="${m.dataset.more}"]`); if (a) { a.hidden = !a.hidden; m.setAttribute('aria-expanded', !a.hidden); } });
 $('#view-bets').addEventListener('click', e => { const pb = e.target.closest('[data-bper]'), fb = e.target.closest('[data-bfil]'); if (pb) { S.betPer = pb.dataset.bper; lsSet(LSP+'betPer', S.betPer); renderTracker(); } if (fb) { S.betF = fb.dataset.bfil; lsSet(LSP+'betF', S.betF); renderTracker(); } });
 $('#slipList').addEventListener('click', e => {
