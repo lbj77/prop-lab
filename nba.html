@@ -1592,7 +1592,7 @@ details.inj{margin-top:22px!important}
     <div class="panel">
       <h2>Your bets</h2>
       <div class="bet-ctl"><div id="betPerBox"></div></div>
-      <p class="sub" id="trackSub">Every sport in one place: NBA, NFL, NHL and MLB parlays, including mixed ones. Each pick is graded when its sport’s page loads the latest games.</p>
+      <p class="sub" id="trackSub">Every sport in one place: NBA, NFL, NHL, MLB and UFC parlays, including mixed ones. Each pick is graded when its sport’s page loads the latest games.</p>
       <div class="stats4" id="trackStats"></div>
       <div id="betAn"></div>
       <div class="chart-box sm" style="margin-top:12px"><canvas id="pnlChart" aria-label="Profit over time"></canvas></div>
@@ -1762,6 +1762,32 @@ const NHL_CFG = {
       ['Ben Lindgren','FLA','W',{gl:.38,a:.5,sog:2.7,blk:.6,ppp:.15,hit:2.4,_toi:17}]
     ] }
 };
+const UFC_CFG = {
+  league:'UFC', script:'ufc_props.py', file:'ufc_props_data.json', avgTotal:0,
+  stats: {
+    'Sig Str':{f:['ss'],n:'Significant strikes'}, 'Takedowns':{f:['td'],n:'Takedowns'}, 'Fight Mins':{f:['ft'],n:'Fight time (minutes)'},
+    'KD':{f:['kd'],n:'Knockdowns'}, 'Sig Str Absorbed':{f:['ssa'],n:'Significant strikes absorbed'}
+  },
+  base:['ss','td','ft','kd','ssa'],
+  main:['Sig Str','Takedowns','Fight Mins'], top5:['Sig Str','Takedowns','Fight Mins'],
+  dstats:['Sig Str','Takedowns','Fight Mins','KD'], logCols:['Sig Str','Takedowns','KD','Fight Mins'], finder:['Sig Str','Takedowns','Fight Mins'],
+  yesno:[], poisson:['Takedowns','KD'],
+  useMin:{Takedowns:.2, KD:.1, 'Fight Mins':1, 'Sig Str':5, 'Sig Str Absorbed':5},
+  words:{'Sig Str':'significant strikes', Takedowns:'takedowns', 'Fight Mins':'minutes of fight time', KD:'knockdowns', 'Sig Str Absorbed':'significant strikes absorbed'},
+  posGroups:[['F','Fighters']],
+  posOf: s => 'F',
+  defEx: 'Each row is an <b>opponent</b>: how much fighters landed on him compared with their normal. Example: if a fighter faces <b>HOLLOWAY</b>, read the HOLLOWAY row.',
+  sample: { days: 70, n: 10, toi: true,
+    teams: ['SILVA','OKAFOR','MARKOV','REYES','DALTON','KANE','NAKAMURA','BRAGA','VOSS','ADEYEMI'],
+    cont: ['ss','ssa','ft'],
+    players: [
+      ['Rafael Silva','SILVA','F',{ss:62,td:.6,ft:11,kd:.3,ssa:48,_toi:11}], ['Chidi Okafor','OKAFOR','F',{ss:48,td:2.1,ft:12,kd:.1,ssa:35,_toi:12}],
+      ['Ivan Markov','MARKOV','F',{ss:39,td:3.2,ft:13,kd:.1,ssa:30,_toi:13}], ['Diego Reyes','REYES','F',{ss:71,td:.3,ft:10,kd:.5,ssa:60,_toi:10}],
+      ['Cole Dalton','DALTON','F',{ss:55,td:1.1,ft:12,kd:.2,ssa:52,_toi:12}], ['Ryan Kane','KANE','F',{ss:44,td:1.6,ft:11,kd:.2,ssa:41,_toi:11}],
+      ['Kenji Nakamura','NAKAMURA','F',{ss:58,td:.9,ft:13,kd:.2,ssa:44,_toi:13}], ['Bruno Braga','BRAGA','F',{ss:33,td:2.8,ft:9,kd:.1,ssa:27,_toi:9}],
+      ['Lars Voss','VOSS','F',{ss:51,td:.8,ft:12,kd:.3,ssa:50,_toi:12}], ['Tunde Adeyemi','ADEYEMI','F',{ss:66,td:.4,ft:11,kd:.4,ssa:55,_toi:11}]
+    ] }
+};
 const MLB_CFG = {
   league:'MLB', script:'mlb_props_export.py', file:'mlb_props_data.json', avgTotal:8.6,
   stats: {
@@ -1793,7 +1819,7 @@ const MLB_CFG = {
       ['Cole Brandt','BOS','P',{pk:5.6,outs:16,ph:5.8,er:2.8,pbb:2.0},true]
     ] }
 };
-const CFG = SPORT === 'nhl' ? NHL_CFG : SPORT === 'mlb' ? MLB_CFG : NBA ? {
+const CFG = SPORT === 'nhl' ? NHL_CFG : SPORT === 'mlb' ? MLB_CFG : SPORT === 'ufc' ? UFC_CFG : NBA ? {
   league:'NBA', script:'nba_props_export.py', file:'props_data.json', poisson:['3PM','STL','BLK','S+B','TOV'], avgTotal:228,
   stats: {
     PTS:{f:['pts'],n:'Points'}, REB:{f:['reb'],n:'Rebounds'}, AST:{f:['ast'],n:'Assists'}, '3PM':{f:['fg3m'],n:'Threes made'},
@@ -2524,11 +2550,11 @@ function renderProj(){
   $('#pjMore').innerHTML = rows.length > P.n ? `<button class="ghost" id="pjMoreBtn" style="width:auto">Show more (${rows.length - P.n} left)</button>` : '';
 }
 /* ---------- Player tab, PickFinder-style: book chips, hit-rate boxes, season/team filters, side panels ---------- */
-const SEA_START = {nba:8, nhl:8, nfl:3, mlb:1}[SPORT] || 8;
+const SEA_START = {nba:8, nhl:8, nfl:3, mlb:1, ufc:1}[SPORT] || 8;
 const seasonOf = d => { const y = +String(d).slice(0, 4), m = +String(d).slice(5, 7); return m >= SEA_START ? y : y - 1; };
-const seaLabel = y => (SPORT === 'nfl' || SPORT === 'mlb') ? String(y) : `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
+const seaLabel = y => (SPORT === 'nfl' || SPORT === 'mlb' || SPORT === 'ufc') ? String(y) : `${y}-${String((y + 1) % 100).padStart(2, '0')}`;
 const curSeason = () => seasonOf(ymd(new Date()));
-const POSNM = {nba:{G:'Guards', F:'Forwards', C:'Centers'}, nhl:{C:'Centers', W:'Wingers', D:'Defensemen', G:'Goalies'}, mlb:{P:'Pitchers', H:'Hitters'}, nfl:{QB:'QBs', RB:'RBs', WR:'WRs', TE:'TEs'}}[SPORT] || {};
+const POSNM = {nba:{G:'Guards', F:'Forwards', C:'Centers'}, nhl:{C:'Centers', W:'Wingers', D:'Defensemen', G:'Goalies'}, mlb:{P:'Pitchers', H:'Hitters'}, ufc:{F:'Fighters'}, nfl:{QB:'QBs', RB:'RBs', WR:'WRs', TE:'TEs'}}[SPORT] || {};
 const BKCOL = {prizepicks:'#7b3cff', draftkings:'#53b13a', fanduel:'#1493ff', pick6:'#0f7a3d', draftkings_pick6:'#0f7a3d', sleeper:'#11b5b3', underdog:'#d9b300', bovada:'#cc1f1f', kalshi:'#00b386', novig:'#ff6a00', prophetx:'#4b3bff', pinnacle:'#1d3557', betr:'#ff2d55', betr_us_dfs:'#ff2d55', polymarket:'#2e5cff', polymarket_us:'#2e5cff', fanatics:'#111', betmgm:'#b8975a', caesars:'#0f4d3c', williamhill_us:'#0f4d3c', hardrock:'#5b2d8e', fliff:'#7c4dff', dabble:'#ff4fa3', parlayplay:'#ff7a00', chalkboard:'#2b2b2b'};
 const BKAB = {prizepicks:'PP', prophetx:'PX', draftkings:'DK', pick6:'P6', draftkings_pick6:'P6', fanduel:'FD', bovada:'BV', kalshi:'KA', novig:'NV', pinnacle:'PN', sleeper:'SL', underdog:'UD', polymarket:'PM', polymarket_us:'PM', betr:'BR', betr_us_dfs:'BR', betmgm:'MG', caesars:'CZ', williamhill_us:'CZ', fanatics:'FN', hardrock:'HR', fliff:'FL', dabble:'DB', parlayplay:'PL', betrivers:'RV', thescorebet:'SC', espnbet:'ES'};
 const bkLogo = b => { const base = baseBook(b), n = BOOKN[base] || base; const ab = BKAB[base] || n.replace(/^DK /, 'D').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase();
@@ -4758,6 +4784,7 @@ function shotStat(label, sport){
     [/pass(ing)? (yards|yds)/, {nfl: 'Pass Yds'}], [/pass(ing)? tds?|passing touchdowns/, {nfl: 'Pass TD'}], [/completions|pass comp/, {nfl: 'Comp'}], [/pass(ing)? att/, {nfl: 'Pass Att'}],
     [/interceptions|^ints?\b/, {nfl: 'INT'}], [/rush(ing)? (yards|yds)/, {nfl: 'Rush Yds'}], [/rush(ing)? att/, {nfl: 'Rush Att'}], [/rec(eiving)? (yards|yds)/, {nfl: 'Rec Yds'}],
     [/longest rec/, {nfl: 'Longest Rec'}], [/receptions|^recs?\b/, {nfl: 'Rec'}], [/fantasy/, {any: 'Fantasy'}], [/spread/, {any: 'Spread'}], [/1st touchdown|first touchdown/, {nfl: '1st TD'}],
+    [/significant strikes|sig\.? ?str|^strikes\b/, {ufc: 'Sig Str'}], [/takedowns?/, {ufc: 'Takedowns'}], [/fight time|fight mins/, {ufc: 'Fight Mins'}], [/knockdowns?/, {ufc: 'KD'}],
     [/shots on goal|^sog\b|^shots\b/, {nhl: 'SOG'}], [/saves/, {nhl: 'Saves'}], [/power.?play points/, {nhl: 'PPP'}], [/^goals?\b/, {nhl: 'Goals'}],
     [/hits\+runs\+rbis?|h\+r\+rbi/, {mlb: 'H+R+RBI'}], [/total bases/, {mlb: 'TB'}], [/home runs?/, {mlb: 'HR'}], [/rbis?\b/, {mlb: 'RBI'}], [/^runs\b/, {mlb: 'Runs'}],
     [/hits allowed/, {mlb: 'Hits Allowed'}], [/walks allowed/, {mlb: 'Walks Allowed'}], [/earned runs/, {mlb: 'ER'}], [/pitching outs|^outs\b/, {mlb: 'Outs'}],
@@ -4768,7 +4795,7 @@ function shotStat(label, sport){
   for (const [re, m] of R) if (re.test(l)) { const sp = m[sport] ? sport : m.any ? 'any' : Object.keys(m)[0]; return {stat: m[sp], sport: sp === 'any' ? sport : sp}; }
   return null;
 }
-const SHOT_LEAGUE = /\b(NBA|NFL|NHL|MLB|WNBA|CBB|CFB)\b/;
+const SHOT_LEAGUE = /\b(NBA|NFL|NHL|MLB|UFC|MMA|WNBA|CBB|CFB)\b/;
 const shotPos = /\s+(QB|RB|WR|TE|K|PG|SG|SF|PF|C|G|F|F-G|G-F|C-F|F-C|D|LW|RW|SP|RP|P|1B|2B|3B|SS|OF|DH)$/;
 // strip photo noise OCR reads in front of a name ("ow Rome Odunze WR" -> "Rome Odunze")
 const shotClean = t => String(t).replace(/^[^A-Za-z]+/, '').replace(/^(?:[a-z][^\s]*\s+)+(?=[A-Z])/, '').replace(/^[^A-Za-z]+/, '');
@@ -4803,7 +4830,7 @@ async function shotRead(file){
     out.status = paidOut > 0 ? 'won' : paidOut === 0 && /closed|settled|final/i.test(text) ? 'lost' : 'pending';
     const title = (text.match(/^[^\n]*\bvs\b[^\n]*:\s*([^\n]+)$/im) || [])[1] || '';
     const sel = text.match(/\b(Yes|No)\s*[·•.:\-]?\s*([A-Z][A-Za-z.' -]+?):\s*(\d+)\s*\+/);
-    const sport = /\bNFL\b/.test(text) ? 'nfl' : /\bNBA\b/.test(text) ? 'nba' : /\bNHL\b/.test(text) ? 'nhl' : /\bMLB\b/.test(text) ? 'mlb' : SPORT;
+    const sport = /\bNFL\b/.test(text) ? 'nfl' : /\bNBA\b/.test(text) ? 'nba' : /\bNHL\b/.test(text) ? 'nhl' : /\bMLB\b/.test(text) ? 'mlb' : /\b(UFC|MMA)\b/.test(text) ? 'ufc' : SPORT;
     if (sel) { const st = shotStat(title, sport); out.legs.push({name: sel[2].trim(), stat: st ? st.stat : title.trim(), sport: st ? st.sport : sport, side: sel[1].toLowerCase() === 'no' ? 'under' : 'over', line: +sel[3] - .5, mod: '', res: out.status === 'won' ? 'hit' : out.status === 'lost' ? 'miss' : ''}); }
     else if (title) { const st = shotStat(title, sport); const ti = lines.findIndex(l => l.t.includes(title.trim().slice(0, 12)));
       const nm = lines.slice(ti + 1).find(l => /^[A-Z][A-Za-z'.-]+(?:\s[A-Z][A-Za-z'.-]+)+$/.test(l.t.trim()));
@@ -4823,7 +4850,7 @@ async function shotRead(file){
       let name = shotClean(nm.t).replace(shotPos, '').replace(/\s+[^A-Za-z\s.'-]+$/, '').replace(/\bIll\b/, 'III').replace(/\bIl\b/, 'II').replace(/\u2019/g, "'").trim();
       const above = lines.filter(l => l.y1 <= nm.y0 + 2 && SHOT_LEAGUE.test(l.t)).pop();
       const lg = above ? above.t.match(SHOT_LEAGUE)[1].toLowerCase() : null;
-      const st0 = shotStat(lab.t, lg || SPORT), sport = lg && ['nba','nfl','nhl','mlb'].includes(lg) ? lg : st0 ? st0.sport : SPORT;
+      const st0 = shotStat(lab.t, lg || SPORT), sport = lg && ['nba','nfl','nhl','mlb','ufc'].includes(lg) ? lg : st0 ? st0.sport : SPORT;
       const st = shotStat(lab.t, sport) || st0;
       const box = await shotLineBox(src, lab);
       if (box.line == null) { const ln = lines.filter(l => l.x0 > W * .55 && l.y1 <= lab.y0 + 2 && l.y0 >= nm.y0 - h && /\d/.test(l.t)).pop(); const v = ln && shotNum(ln.t); if (v != null) box.line = +v; }   // greyed-out (void) lines
@@ -4914,14 +4941,14 @@ function renderShots(){
       <button class="ghost" data-sdel="${i}" style="width:auto;padding:4px 10px">Skip</button></div>
       <div class="shot-legs">${s.legs.map((l, j) => `<div class="shot-leg" data-li="${j}">
         <input data-l="name" value="${esc(l.name)}" placeholder="Player" style="flex:2 1 140px">
-        <select data-l="sport">${sel(l.sport, ['nba','nfl','nhl','mlb'].map(x => [x, x.toUpperCase()]))}</select>
+        <select data-l="sport">${sel(l.sport, ['nba','nfl','nhl','mlb','ufc'].map(x => [x, x.toUpperCase()]))}</select>
         <input data-l="stat" value="${esc(l.stat)}" list="shotStats-${l.sport}" style="flex:1 1 90px">
         <select data-l="side">${sel(l.side, [['over','Over'],['under','Under']])}</select>
         <input data-l="line" inputmode="decimal" value="${l.line ?? ''}" style="width:70px;flex:0 0 70px">
         <select data-l="mod">${sel(l.mod, [['','Standard'],['goblin','Goblin'],['demon','Demon']])}</select>
         <select data-l="res">${sel(l.res, [['','Not graded'],['hit','Hit'],['miss','Miss'],['void','Void']])}</select>
         <button class="ghost" data-ldel="${j}" title="Remove this leg" style="width:auto;padding:2px 8px">✕</button></div>`).join('') || '<p class="meta">No legs found on this one. Add it by hand under Bets, or try a clearer screenshot.</p>'}</div></div>`; }).join('')
-    + ['nba','nfl','nhl','mlb'].map(sp => `<datalist id="shotStats-${sp}">${(SPORT_STATS[sp] || []).map(k => `<option value="${esc(k)}">`).join('')}</datalist>`).join('')
+    + ['nba','nfl','nhl','mlb','ufc'].map(sp => `<datalist id="shotStats-${sp}">${(SPORT_STATS[sp] || []).map(k => `<option value="${esc(k)}">`).join('')}</datalist>`).join('')
     + `<div class="ctrl-row" style="margin-top:10px"><button class="btn" id="shotAdd" style="width:auto">Add ${SHOTS.length} bet${SHOTS.length === 1 ? '' : 's'}</button><button class="ghost" id="shotClear" style="width:auto">Cancel</button></div>`;
 }
 async function shotFiles(files){
@@ -5006,14 +5033,14 @@ async function addSlips(arr){
 /* ---------- add a bet you placed but didn't save in Prop Lab ---------- */
 const SPORT_STATS = {nba:['PTS','REB','AST','3PM','PRA','PR','PA','RA','STL','BLK','S+B','TOV'],
   nfl:['Pass Yds','Pass TD','Comp','Pass Att','INT','Rush Yds','Rush Att','Rec','Rec Yds','Rush+Rec Yds','TD'],
-  nhl:Object.keys(NHL_CFG.stats), mlb:Object.keys(MLB_CFG.stats)};
+  nhl:Object.keys(NHL_CFG.stats), mlb:Object.keys(MLB_CFG.stats), ufc:Object.keys(UFC_CFG.stats)};
 let PB = null;
 const pbBlank = () => ({sport: SPORT, name:'', stat: SPORT_STATS[SPORT][0], side:'over', line:'', m:'', ltype:''});
 function renderPastBet(){
   const box = $('#pbLegs'); if (!box) return;
   if (!PB) { PB = [pbBlank()]; const d = $('#pbDate'); if (d && !d.value) d.value = ymd(new Date()); }
   box.innerHTML = `<datalist id="pbNames">${S.players.slice(0, 900).map(p => `<option value="${esc(p.name)}">`).join('')}</datalist>` + PB.map((l, i) => `<div class="pb-leg" data-i="${i}">
-    <select class="ghost" data-k="sport" aria-label="Sport">${['nba','nfl','nhl','mlb'].map(sp => `<option value="${sp}" ${l.sport === sp ? 'selected' : ''}>${sp.toUpperCase()}</option>`).join('')}</select>
+    <select class="ghost" data-k="sport" aria-label="Sport">${['nba','nfl','nhl','mlb','ufc'].map(sp => `<option value="${sp}" ${l.sport === sp ? 'selected' : ''}>${sp.toUpperCase()}</option>`).join('')}</select>
     <input data-k="name" ${l.sport === SPORT ? 'list="pbNames"' : ''} placeholder="Player" value="${esc(l.name)}" aria-label="Player">
     <select class="ghost" data-k="stat" aria-label="Stat">${SPORT_STATS[l.sport].map(k => `<option value="${esc(k)}" ${l.stat === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select>
     <select class="ghost" data-k="side" aria-label="Over or under"><option value="over" ${l.side === 'over' ? 'selected' : ''}>Over</option><option value="under" ${l.side === 'under' ? 'selected' : ''}>Under</option></select>
