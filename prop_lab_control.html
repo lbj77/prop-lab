@@ -164,9 +164,9 @@ async function pubList(){
   $('#pub').innerHTML = '<span class="muted">Comparing with GitHub…</span>';
   try {
     const r = await api('/api/publish/list');
-    if (!r.files.length && !(r.remove || []).length) { $('#pub').innerHTML = `<span class="ok-t">The live site matches your folder.</span> <a href="${esc(r.site)}" target="_blank">Open site</a> <button id="pubCheck">Check again</button>`; return; }
+    if (!(r.files || []).length && !(r.remove || []).length) { $('#pub').innerHTML = `<span class="ok-t">The live site matches your folder.</span> <a href="${esc(r.site)}" target="_blank">Open site</a> <button id="pubCheck">Check again</button>`; return; }
     $('#pub').innerHTML = `<p>These are newer than the live site (branch ${esc(r.branch)}):</p>
-      ${r.files.map(f => `<label style="display:block;margin:4px 0"><input type="checkbox" class="pf" value="${esc(f.name)}" ${f.older ? '' : 'checked'}> <b>${esc(f.name)}</b> <span class="muted">${f.new ? 'new file · ' : ''}${f.kb} KB · changed ${esc(f.changed)}</span>${f.older ? ' <span class="bad-t">· the live copy is newer than yours, so this looks like an old copy (left unchecked)</span>' : ''}</label>`).join('')}
+      ${(r.files || []).map(f => `<label style="display:block;margin:4px 0"><input type="checkbox" class="pf" value="${esc(f.name)}" ${f.older ? '' : 'checked'}> <b>${esc(f.name)}</b> <span class="muted">${f.new ? 'new file · ' : ''}${f.kb} KB · changed ${esc(f.changed)}</span>${f.older ? ' <span class="bad-t">· the live copy is newer than yours, so this looks like an old copy (left unchecked)</span>' : ''}</label>`).join('')}
       ${(r.remove || []).map(n => `<label style="display:block;margin:4px 0"><input type="checkbox" class="pr" value="${esc(n)}" checked> Remove <b>${esc(n)}</b> <span class="muted">(private file, shouldn't be on the site)</span></label>`).join('')}
       <div class="row" style="margin-top:10px"><button class="pri" id="pubGo">Publish selected</button><span class="muted">GitHub Pages updates about a minute later.</span></div>`;
   } catch(e){ $('#pub').innerHTML = `<span class="bad-t">${esc(e.message)}</span> <button id="pubCheck">Try again</button>`; }
@@ -175,7 +175,7 @@ async function pubGo(){
   const files = [...document.querySelectorAll('.pf:checked')].map(x => x.value), remove = [...document.querySelectorAll('.pr:checked')].map(x => x.value);
   if (!files.length && !remove.length) return;
   $('#pub').innerHTML = `<span class="muted">Publishing ${files.length} file(s)…</span>`;
-  try { const r = await api('/api/publish', {files, remove}); $('#pub').innerHTML = `<span class="ok-t">${r.published.length ? 'Published ' + r.published.map(esc).join(', ') + '. ' : ''}${r.removed.length ? 'Removed ' + r.removed.map(esc).join(', ') + '.' : ''}</span> <button id="pubCheck">Check again</button>`; }
+  try { const r = await api('/api/publish', {files, remove}); $('#pub').innerHTML = `<span class="ok-t">${(r.published || []).length ? 'Published ' + r.published.map(esc).join(', ') + '. ' : ''}${(r.removed || []).length ? 'Removed ' + r.removed.map(esc).join(', ') + '.' : ''}</span> <button id="pubCheck">Check again</button>`; }
   catch(e){ $('#pub').innerHTML = `<span class="bad-t">${esc(e.message)}</span> <button id="pubCheck">Try again</button>`; }
 }
 async function loadSettings(){
