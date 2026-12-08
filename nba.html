@@ -1495,7 +1495,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
         <select class="ghost" id="pjGame" aria-label="Game"></select>
         <select class="ghost" id="pjStat" aria-label="Stat"></select>
         <select class="ghost" id="pjApp" aria-label="App"></select>
-        <select class="ghost" id="pjEdge" aria-label="Edge"><option value="">Any edge</option><option value="edge">Edge: AI % beats the price (+3%)</option><option value="edgemkt">Edge + market agrees</option><option value="all3">Edge + market + matchup (best bets)</option><option value="mu">Matchup backs it</option><option value="nomkt">Hide lines the market moved against</option></select><select class="ghost" id="pjOdds" aria-label="Odds"><option value="">Any odds</option><option value="plus">Plus money (+100 or more)</option><option value="even">Near even (-120 to +120)</option><option value="fav">Favorites (-121 to -200)</option><option value="heavy">Heavy favorites (-201 or shorter)</option></select>
+        <select class="ghost" id="pjEdge" aria-label="Edge"><option value="">Any edge</option><option value="edge">Edge: AI % beats the price (+3%)</option><option value="edgemkt">Edge + market agrees</option><option value="agree">Everything agrees: edge, no signal against, 2+ for</option><option value="noconf">No conflicts: nothing against this side</option><option value="all3">Edge + market + matchup lean</option><option value="mu">Matchup backs it</option><option value="nomkt">Hide lines the market moved against</option></select><select class="ghost" id="pjOdds" aria-label="Odds"><option value="">Any odds</option><option value="plus">Plus money (+100 or more)</option><option value="even">Near even (-120 to +120)</option><option value="fav">Favorites (-121 to -200)</option><option value="heavy">Heavy favorites (-201 or shorter)</option></select>
         <select class="ghost" id="pjMod" aria-label="Line type"><option value="">Any modifier</option><option value="std">Standard lines</option><option value="dn">Goblins (easier)</option><option value="up">Demons (harder)</option></select>
         <div id="pjSortBox"><select class="ghost" id="pjSort" aria-label="Sort by"><option value="ai|-1">Sort: AI % (best first)</option><option value="edge|-1">Sort: Edge (best first)</option><option value="l10|-1">Sort: L10 hit rate</option><option value="l5|-1">Sort: L5 hit rate</option><option value="l15|-1">Sort: L15 hit rate</option><option value="h2h|-1">Sort: H2H hit rate</option><option value="streak|-1">Sort: Streak</option><option value="diff|-1">Sort: Avg vs line</option><option value="price|-1">Sort: Best price (biggest payout)</option><option value="line|-1">Sort: Line (high to low)</option><option value="name|1">Sort: Name (A to Z)</option></select></div>
       </div>
@@ -2665,8 +2665,8 @@ function pjRows(){
         const first = vals.length ? true : null;
         const a10 = mean(vals.slice(0, 10));
         let price = null, priceBk = null; bks.forEach(e => { if (e.dfs && !e.alt) return; const pr = priceOf(e, side); if (pr != null && isFinite(pr) && pr !== 0 && (price == null || amToDec(pr) > amToDec(price))) { price = pr; priceBk = e.book; } });
-        let ai = NaN, proj = NaN; try { const ev = evalProp(p, k, line, side, {minMin: S.minMin}); ai = ev.prob; proj = ev.proj; } catch(e) {}
-        out.push({p, k, line, mod, bks, a10, ai, proj, price, priceBk, diff: side === 'over' ? a10 - line : line - a10, l5: hr(vals.slice(0, 5)), l10: hr(vals.slice(0, 10)), l15: hr(vals.slice(0, 15)), h2h: vs.length ? hr(vs) : NaN, h2hN: vs.length, streak: first === null ? NaN : streak});
+        let ai = NaN, proj = NaN, ev = null; try { ev = evalProp(p, k, line, side, {minMin: S.minMin}); ai = ev.prob; proj = ev.proj; } catch(e) {}
+        out.push({p, k, line, mod, bks, a10, ai, proj, ev, price, priceBk, diff: side === 'over' ? a10 - line : line - a10, l5: hr(vals.slice(0, 5)), l10: hr(vals.slice(0, 10)), l15: hr(vals.slice(0, 15)), h2h: vs.length ? hr(vs) : NaN, h2hN: vs.length, streak: first === null ? NaN : streak});
       });
     });
   });
@@ -2712,10 +2712,32 @@ function rowMu(x){
 }
 // does the matchup back this side? +1 backs, -1 against, 0 mixed / no edge
 function muDir(x){ const V = rowMu(x); if (!V || !V.lean || V.status === 'conflict') return 0; return V.lean === S.pj.side ? 1 : -1; }
+
+// every signal for a projection row, read the same way as the Quick look: +1 backs the side, -1 against, 0 neutral
+function rowSignals(x){
+  if (x._sg) return x._sg;
+  const side = S.pj.side, out = [], dir = g => !g || g === 'neutral' ? 0 : (g === 'soft') === (side === 'over') ? 1 : -1;
+  const V = rowMu(x);
+  if (V) V.sig.forEach(([name, g]) => out.push([name, dir(g)]));
+  const r = x.ev;
+  if (r) {
+    if (r.nextRest === 1) out.push(['Back-to-back', side === 'over' ? -1 : 1]);
+    if (r.oa && r.oa.det && r.oa.det.length && Math.abs(r.oa.adj) >= .25) out.push(['Teammates out', (r.oa.adj > 0) === (side === 'over') ? 1 : -1]);
+  }
+  const M = rowMk(x);
+  if (M && M.against && !out.some(s => s[0] === 'Market')) out.push(['Market', -1]);
+  return x._sg = out;
+}
+const sigFor = x => rowSignals(x).filter(s => s[1] > 0).length, sigAgainst = x => rowSignals(x).filter(s => s[1] < 0).length;
 function edgeTag(x){
   if (!isFinite(x.edge)) return '';
   const e = Math.round(x.edge * 100);
   return `<span class="mv-tag ${e >= 3 ? 'good' : e <= -3 ? 'bad' : 'info'}" title="AI % ${Math.round(x.ai*100)}% vs ${Math.round(rowBE(x)*100)}% needed to break even at this price">Edge ${e >= 0 ? '+' : ''}${e}%</span>`;
+}
+function sigTag(x){
+  const sg = rowSignals(x); if (!sg.length) return '';
+  const f = sigFor(x), a = sigAgainst(x);
+  return `<span class="mv-tag ${a ? 'bad' : f >= 2 ? 'good' : 'info'}" title="${esc(sg.map(([n, d]) => (d > 0 ? '\u2713 ' : d < 0 ? '\u2717 ' : '\u2013 ') + n).join('\n'))}">${a ? `\u2717 ${a} against` : '\u2713 no conflicts'} \u00b7 ${f} for</span>`;
 }
 function muTag(x){
   const V = rowMu(x); if (!V || V.status === 'no data') return '';
@@ -2731,6 +2753,8 @@ const EDGE_F = {
   edge: x => x.edge >= .03,
   edgemkt: x => x.edge >= .03 && !(rowMk(x) || {}).against,
   all3: x => x.edge >= .03 && !(rowMk(x) || {}).against && muDir(x) >= 0,
+  agree: x => x.edge >= .03 && sigAgainst(x) === 0 && sigFor(x) >= 2,
+  noconf: x => sigAgainst(x) === 0,
   mu: x => muDir(x) > 0,
   nomkt: x => !(rowMk(x) || {}).against,
 };
@@ -2780,7 +2804,7 @@ function renderProj(){
       const logos = uniq.slice(0, 7).map(e => { const pr = e.alt ? priceOf(e, P.side) : null;
         return `<span class="apl" title="${esc(bookName(e.book))} ${e.line}">${bkLogo(e.book)}${!e.alt && e.line !== x.line ? `<i>${e.line}</i>` : ''}</span>` + (pr != null && isFinite(pr) ? `<span class="mult">${P.side === 'over' ? 'O' : 'U'} ${amToDec(pr).toFixed(2)}x</span>` : ''); }).join('') + (uniq.length > 7 ? `<span class="meta">+${uniq.length - 7}</span>` : '');
       return `<tr><td class="st"><button class="pj-star ${inSlip(x) ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${inSlip(x) ? '★' : '☆'}</button></td>
-        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${edgeTag(x)}${muTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
+        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
         <td class="ln">${x.line}</td>
         <td><div class="apps">${logos}${x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? '↓ easier' : '↑ harder'}</span>` : ''}</div></td>
         <td class="ln" style="font-size:15px">${x.price != null ? `${fmtOdds(x.price)}<div class="sub2" style="font-size:11px">${esc(bookName(x.priceBk))}</div>` : '<span class="meta">pick\u2019em</span>'}</td>
@@ -2800,7 +2824,7 @@ function renderProj(){
     const modTag = x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? 'Easier' : 'Harder'}</span>` : '';
     const on = inSlip(x);
     return `<div class="pjc"><div class="pjc-top"><button class="pj-star ${on ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${on ? '★' : '☆'}</button>
-      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${muTag(x)}</div></div>
+      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}</div></div>
       <div class="pjc-line"><div class="ln">${x.line}</div><div class="meta" style="font-size:11px">${P.side === 'over' ? 'Over' : 'Under'}${x.price != null ? ` <b style="color:var(--ink)">${fmtOdds(x.price)}</b>` : ''}</div></div></div>
       <div class="pjc-grid">
         ${heat(!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3', 'AI %', isFinite(x.ai) ? pct(x.ai) : '—')}
