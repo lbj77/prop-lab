@@ -2572,7 +2572,9 @@ function muTag(x){
   const teamTxt = V.d && V.d.sv ? ` · Team D ${V.d.sv}` : '', posTxt = V.posTxt ? ` · vs ${V.posNm || 'pos'} ${V.posTxt}` : '';
   const label = V.status === 'conflict' ? 'Matchup mixed' : !V.lean ? 'Matchup neutral' : `Matchup ${d > 0 ? '✓' : '✗'} ${V.lean}`;
   const tip = `${V.sig.map(s => s[0] + ': ' + s[1]).join(', ')}${teamTxt}${posTxt}`;
-  return `<span class="mv-tag ${d > 0 ? 'good' : d < 0 ? 'bad' : 'info'}" title="${esc(tip)}">${label}${esc(teamTxt.replace(' · Team D', ' · D allows'))}</span>`;
+  const GM = V.GM, gs = GM && GM.grade && GM.grade !== 'neutral' ? ((GM.grade === 'soft') === (side === 'over') ? 'good' : 'bad') : 'info';
+  return `<span class="mv-tag ${d > 0 ? 'good' : d < 0 ? 'bad' : 'info'}" title="${esc(tip)}">${label}${esc(teamTxt.replace(' · Team D', V.goalie ? ' · goalies vs them' : ' · D allows'))}</span>`
+    + (GM ? `<span class="mv-tag ${gs}" title="${esc(GM.tip)}">${esc(GM.short)}</span>` : '');
 }
 const EDGE_F = {
   edge: x => x.edge >= .03,
@@ -2774,6 +2776,52 @@ function muInfo(p, opp, k){
   return {m, rows, mode, edge, grade: edge == null ? null : muGrade(edge, mode === 'ast' ? 1.5 : 4), rposs: rows.reduce((s, d) => s + (d.rp || d.poss), 0)};
 }
 // put the three signals together: defenders, team defense on this stat, his games vs this team
+
+/* ---------- NHL: the goalie side of the matchup ----------
+   Skaters: who's in net for the other team (his save % and goals allowed lately).
+   Goalies: how many shots the other team puts on net, and how goalies have done against them. */
+let GK = null;
+function goalieStats(){
+  if (GK && GK.n === S.players.length && GK.g === (S.data && S.data.generated)) return GK;
+  const gl = {}, sog = {};   // goals and shots by each team on each date, from the skaters' logs
+  S.players.forEach(p => { if (posGrp(p) === 'G') return; p.games.forEach(g => { const k = p.team + '|' + g.d;
+    gl[k] = (gl[k] || 0) + (+g.gl || 0); sog[k] = (sog[k] || 0) + (+g.sog || 0); }); });
+  const goalies = {}, teams = {};
+  S.players.filter(p => posGrp(p) === 'G').forEach(p => {
+    const starts = p.games.filter(g => (+g.sv || 0) >= 10).slice(0, 10);
+    const sv = starts.reduce((s, g) => s + (+g.sv || 0), 0), ga = starts.reduce((s, g) => s + (gl[g.opp + '|' + g.d] || 0), 0);
+    goalies[p.id] = {p, n: starts.length, svp: sv + ga ? sv / (sv + ga) : null, gaa: starts.length ? ga / starts.length : null, last: starts[0] ? starts[0].d : ''};
+    (teams[p.team] = teams[p.team] || []).push(goalies[p.id]);
+  });
+  const starter = {};
+  Object.entries(teams).forEach(([t, gs]) => { starter[t] = gs.filter(g => g.n >= 3).sort((a, b) => (b.last > a.last) - (b.last < a.last) || b.n - a.n)[0] || null; });
+  const sv = Object.values(starter).filter(Boolean).map(g => g.svp).filter(v => v != null);
+  const lgSv = sv.length ? sv.reduce((a, b) => a + b, 0) / sv.length : .9;
+  // shots each team puts on net per game (last 10 games), ranked
+  const byTeam = {};
+  Object.entries(sog).forEach(([k, v]) => { const [t, d] = k.split('|'); (byTeam[t] = byTeam[t] || []).push([d, v]); });
+  const shots = {}; Object.entries(byTeam).forEach(([t, a]) => { const r = a.sort((x, y) => x[0] < y[0] ? 1 : -1).slice(0, 10); if (r.length >= 3) shots[t] = r.reduce((s, x) => s + x[1], 0) / r.length; });
+  const order = Object.entries(shots).sort((a, b) => b[1] - a[1]).map(x => x[0]);
+  const lgShots = order.length ? order.reduce((s, t) => s + shots[t], 0) / order.length : 30;
+  return GK = {n: S.players.length, g: S.data && S.data.generated, starter, lgSv, shots, order, lgShots};
+}
+// one line + a soft/tough grade for this player's prop
+function goalieMatch(p, opp, k){
+  if (SPORT !== 'nhl' || !opp) return null;
+  const G = goalieStats();
+  if (posGrp(p) === 'G') {
+    if (k !== 'Saves' || G.shots[opp] == null) return null;
+    const v = G.shots[opp], rk = G.order.indexOf(opp) + 1, n = G.order.length, rel = v / G.lgShots - 1;
+    return {label: `${opp} shots`, text: `${v.toFixed(1)}/game, ${ordn(rk)} most of ${n}`, short: `${opp} ${v.toFixed(1)} shots/g`,
+            grade: muGrade(rel * 100, 4), tip: `${opp} puts ${v.toFixed(1)} shots on net a game lately (league ${G.lgShots.toFixed(1)}). More shots = more saves.`};
+  }
+  if (!['Goals', 'Points', 'Assists', 'PPP'].includes(k)) return null;
+  const s = G.starter[opp]; if (!s || s.svp == null) return null;
+  const d = s.svp - G.lgSv, last = s.p.name.split(' ').slice(-1)[0];
+  const sts = Object.values(G.starter).filter(g => g && g.svp != null).sort((a, b) => b.svp - a.svp), rk = sts.indexOf(s) + 1;
+  return {label: `vs goalie`, text: `${last}: ${ordn(rk)} best save % of ${sts.length} starters, ${s.gaa.toFixed(1)} GA/g`, short: `vs ${last} (${ordn(rk)} sv%)`,
+          grade: d <= -.008 ? 'soft' : d >= .008 ? 'tough' : 'neutral', tip: `${opp}'s likely starter ${s.p.name}: ${s.svp.toFixed(3)} save % and ${s.gaa.toFixed(1)} goals allowed a game over his last ${s.n} starts (league ${G.lgSv.toFixed(3)}).`};
+}
 function muVerdict(p, opp, k){
   const I = muInfo(p, opp, k), d = defText(opp, k), H = h2hInfo(p, opp, k);
   const team = d ? muGrade(d.v, 4) : null;
@@ -2784,7 +2832,9 @@ function muVerdict(p, opp, k){
     if (rk) { posG = rk <= D.n/3 ? 'tough' : rk > 2*D.n/3 ? 'soft' : 'neutral'; posTxt = `${ordn(rk)} of ${D.n}`; } } } catch(e) {}
   let mkG = null;
   try { if (isFinite(+S.line)) { const M = mktInfo(p, k, +S.line, 'over'); if (M.moved || M.sharp != null) mkG = M.moved < 0 || (M.sharp != null && M.sharp < .46) ? 'tough' : M.moved > 0 || (M.sharp != null && M.sharp > .55) ? 'soft' : 'neutral'; } } catch(e) {}
-  const sig = [['Defenders', I && I.grade], ['Team D', team], [`D vs ${posNm || 'position'}`, posG], ['H2H', H.grade], ['Market', mkG]].filter(x => x[1]);
+  let GM = null; try { GM = goalieMatch(p, opp, k); } catch(e) {}
+  const goalie = SPORT === 'nhl' && posGrp(p) === 'G';
+  const sig = [['Defenders', I && I.grade], [goalie ? `Goalies vs ${opp}` : 'Team D', team], [`D vs ${posNm || 'position'}`, goalie ? null : posG], ['H2H', H.grade], ['Market', mkG], [GM ? GM.label : '', GM && GM.grade]].filter(x => x[1]);
   const dir = g => g === 'soft' ? 1 : g === 'tough' ? -1 : 0, ds = sig.map(x => dir(x[1]));
   const pos = ds.filter(v => v > 0).length, neg = ds.filter(v => v < 0).length;
   let status, lean = '';
@@ -2792,7 +2842,7 @@ function muVerdict(p, opp, k){
   else if (pos && neg) status = 'conflict';
   else if (!pos && !neg) status = 'no edge';
   else { lean = pos ? 'over' : 'under'; status = (pos || neg) >= 2 ? 'aligned' : 'lean'; }
-  return {I, d, H, team, pos: posG, posTxt, posNm, sig, status, lean};
+  return {I, d, H, team, pos: posG, posTxt, posNm, sig, status, lean, GM, goalie};
 }
 function muHtml(p, opp){
   const k = S.stat, V = muVerdict(p, opp, k), I = V.I, H = V.H, side = S.side;
@@ -2809,8 +2859,9 @@ function muHtml(p, opp){
   const modeNote = (which ? ' ' + esc(which) : '') + (NBA && !muMode(k) ? ` Defender data only covers scoring and passing, so for ${esc(k)} it's team D, position D and H2H.` : '');
   const sigBox = `<div class="mu-sig ${NBA ? 'n4' : ''}">
     ${!NBA ? '' : `<div><small>Defenders</small><b class="${gcls(I && I.grade)}">${!NBA ? '—' : !I ? 'no data' : I.edge == null ? 'n/a' : `${gtxt(I.grade)} ${I.edge >= 0 ? '+' : ''}${I.edge.toFixed(1)}`}</b>${I && I.edge != null ? `<span class="meta" style="font-size:10.5px"> /100 ${I.mode === 'ast' ? 'ast' : 'pts'}</span>` : ''}</div>`}
-    <div><small>Team D on ${esc(k)}</small><b class="${gcls(V.team)}">${V.d ? `${gtxt(V.team)} ${V.d.sv}` : '—'}</b></div>
-    <div><small>D vs ${esc(V.posNm || 'position')}</small><b class="${gcls(V.pos)}">${V.pos ? `${gtxt(V.pos)}` : '—'}</b>${V.posTxt ? `<span class="meta" style="font-size:10.5px"> ${esc(V.posTxt)}</span>` : ''}</div>
+    ${V.GM ? `<div><small>${esc(V.GM.label === 'vs goalie' ? 'Their goalie' : V.GM.label)}</small><b class="${gcls(V.GM.grade)}" title="${esc(V.GM.tip)}">${gtxt(V.GM.grade)}</b><span class="meta" style="font-size:10.5px"> ${esc(V.GM.text)}</span></div>` : ''}
+    <div><small>${V.goalie ? 'Goalies vs ' + esc(opp) : 'Team D on ' + esc(k)}</small><b class="${gcls(V.team)}">${V.d ? `${gtxt(V.team)} ${V.d.sv}` : '—'}</b></div>
+    <div${V.goalie ? ' hidden' : ''}><small>D vs ${esc(V.posNm || 'position')}</small><b class="${gcls(V.pos)}">${V.pos ? `${gtxt(V.pos)}` : '—'}</b>${V.posTxt ? `<span class="meta" style="font-size:10.5px"> ${esc(V.posTxt)}</span>` : ''}</div>
     <div><small>H2H vs ${esc(opp)}</small><b class="${gcls(H.grade)}">${H.n ? `${H.grade ? gtxt(H.grade) : 'few games'} ${H.hr != null ? `${H.hr >= 0 ? '+' : ''}${Math.round(H.hr*100)} pts over-rate` : `${H.rel >= 0 ? '+' : ''}${(H.rel*100).toFixed(0)}%`}` : 'none'}</b>${H.n ? `<span class="meta" style="font-size:10.5px"> ${H.n}g</span>` : ''}</div></div>`;
   const verdict = `<div class="mu-v"><span class="tag ${tagCls}">${tagTxt}</span><p>${why}${modeNote}</p></div>`;
   let defs = '';
