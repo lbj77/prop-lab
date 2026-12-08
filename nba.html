@@ -1183,6 +1183,36 @@ details.inj{margin-top:22px!important}
 #view-proj.pj-cards #pjSortBox{display:block}
 .pj-view{margin-left:auto}
 @media(max-width:640px){ .pj-view{display:none} #view-proj #pjCards{display:flex;flex-direction:column} }
+
+/* ---------- Teams tab ---------- */
+.tm-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tm-top h2{margin:0}
+.tm-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.tm-f > *{min-width:0;width:100%;box-sizing:border-box}
+.tm-f .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr} .tm-f .seg button{min-width:0;white-space:nowrap;padding-left:4px;padding-right:4px}
+.tm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-items:start}
+.tmc{border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:12px}
+.tmc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.tmc-hd b{font-family:var(--cond);font-size:24px;letter-spacing:.01em}
+.tmc-hd .nx{color:var(--muted);font-size:13px;text-align:right}
+.tmc-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tmc-badges span{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.tmc-badges .good{color:var(--over);border-color:rgba(43,255,136,.35)} .tmc-badges .bad{color:var(--under);border-color:rgba(255,77,109,.35)}
+.tmc h4{margin:10px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tmc-grid{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));gap:4px;font-size:12.5px;align-items:center}
+.tmc-grid .h{color:var(--muted);font-size:11px;text-align:center;font-weight:700}
+.tmc-grid .rl{font-weight:700;padding-right:6px;white-space:nowrap}
+.tmc-grid .c{text-align:center;border-radius:7px;padding:4px 2px;font-weight:800;background:var(--panel)}
+.tmc-grid .c.g2{background:rgba(43,255,136,.16);color:var(--over)} .tmc-grid .c.g3{background:rgba(43,255,136,.3);color:#d8ffe9}
+.tmc-grid .c.r2{background:rgba(255,77,109,.16);color:var(--under)} .tmc-grid .c.r3{background:rgba(255,77,109,.3);color:#ffdbe2}
+.tmc-grid .c small{display:block;font-size:10px;font-weight:600;opacity:.8}
+.tmc-bet{display:grid;gap:5px}
+.tmc-bet > div{display:grid;grid-template-columns:18px minmax(0,1fr);gap:6px;font-size:13px;padding:6px 8px;border-radius:9px;background:var(--panel)}
+.tmc-bet .i{font-weight:900;text-align:center} .tmc-bet .good .i{color:var(--over)} .tmc-bet .bad .i{color:var(--under)}
+.tmc-ppl{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.tmc-ppl button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);white-space:nowrap}
+.tmc-ppl button:hover{border-color:var(--ball)}
+@media(max-width:640px){ .tm-list{grid-template-columns:1fr} .tm-f{grid-template-columns:1fr 1fr} .tm-f .seg,.tm-f #tmQ{grid-column:1/-1} }
 /* ================= Neon redesign (Dec 2026) ================= */
 body{background:var(--bg)}
 .panel,.card,.pcard{background:var(--panel)}
@@ -1332,7 +1362,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
     <div class="data-badge" id="dataBadge"><i class="dot"></i><span>Loading…</span></div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-tab="proj" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18M9 5v15"/></svg><span>Projections</span></button>
-      <button class="tab" role="tab" data-tab="analyzer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Player</span></button>
+      <button class="tab" role="tab" data-tab="analyzer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Player</span></button><button class="tab" role="tab" data-tab="teams" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Teams</span></button>
       <button class="tab" role="tab" data-tab="today" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z"/></svg><span>Today</span></button>
       <button class="tab" role="tab" data-tab="alerts" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Alerts</span></button>
       <button class="tab" role="tab" data-tab="injuries" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Injuries</span></button>
@@ -1365,6 +1395,28 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
   </section>
 
   <!-- TODAY -->
+
+  <section class="view" id="view-teams" hidden>
+    <div class="panel">
+      <div class="tm-top"><h2>Teams</h2><span class="meta" id="tmCount"></span></div>
+      <p class="sub" style="margin:4px 0 12px">What every team gives up and puts up, by position, and what to bet against them. <b>Green</b> = easy matchup for that stat (bet overs on players facing them), <b>red</b> = tough (unders).</p>
+      <div class="tm-f">
+        <div class="seg" id="tmWhen"><button data-v="today">Playing today</button><button data-v="all">All teams</button></div>
+        <div class="seg" id="tmWin"><button data-v="season">Season</button><button data-v="10">Last 10</button><button data-v="5">Last 5</button></div>
+        <select class="ghost" id="tmSort" aria-label="Sort teams">
+          <option value="worstD">Worst defense first (easiest to bet overs against)</option>
+          <option value="bestD">Best defense first (unders)</option>
+          <option value="bestO">Best offense first</option>
+          <option value="worstO">Worst offense first</option>
+          <option value="az">A to Z</option>
+        </select>
+        <select class="ghost" id="tmStat" aria-label="Stat"></select>
+        <select class="ghost" id="tmPos" aria-label="Position"></select>
+        <input class="inp" id="tmQ" placeholder="Find a team…" autocomplete="off">
+      </div>
+      <div id="tmList" class="tm-list"></div>
+    </div>
+  </section>
   <section class="view" id="view-today" hidden>
     <div id="alertBox"></div>
     <div class="panel">
@@ -2265,7 +2317,7 @@ function computeDefense(){
       if (grp) { const pg = (perG[grp] = perG[grp] || {}); const dd = (pg[g.opp] = pg[g.opp] || {})[g.d] = pg[g.opp][g.d] || {A:{}, E:{}}; BASE.forEach(f => { dd.A[f] = (dd.A[f]||0) + g[f]; dd.E[f] = (dd.E[f]||0) + avg[f]*sc; }); }
     }
   }
-  DEF_RAW = per;
+  DEF_RAW = per; DEF_PG = perG; tmDefense.k = tmOffense.k = null;
   DEF = rateDefense(per, RECENT); DEF10 = rateDefense(per, NBA ? 10 : 5);
   DEFW = {}; (NBA ? [5,10,15,30,82] : [5,10,15,30,82]).forEach(n => DEFW[n] = n === RECENT ? DEF : rateDefense(per, NBA ? n : Math.min(n, 17)));
   // by position, pulled toward the overall rating when the sample is thin
@@ -6716,10 +6768,124 @@ function attachSearch(inp, onPick){
 }
 
 /* ---------- tabs & render ---------- */
+
+/* ---------- Teams tab: offense, defense, defense by position, what to bet ---------- */
+var DEF_PG = {};
+S.tm = Object.assign({when: 'today', win: 'season', sort: 'worstD', stat: '', pos: ''}, lsGet(LSP + 'tm') || {});
+const tmSave = () => lsSet(LSP + 'tm', S.tm);
+function tmWinN(){ return S.tm.win === 'season' ? (SPORT === 'nfl' ? 12 : 30) : +S.tm.win; }
+// defense for the chosen window, overall and by position (position pulled toward overall when its sample is thin)
+function tmDefense(){
+  const n = tmWinN(), key = n + '|' + (S.data && S.data.generated);
+  if (tmDefense.k === key) return tmDefense.v;
+  const all = rateDefense(DEF_RAW, n), pos = {};
+  for (const [grp, pg] of Object.entries(DEF_PG)) {
+    const raw = rateDefense(pg, n); pos[grp] = {};
+    for (const k of Object.keys(STATS)) {
+      const es = Object.values(raw).map(o => o[k] && o[k].e).filter(v => v > 0), ref = mean(es) || 1;
+      for (const t of Object.keys(raw)) { if (!all[t] || !raw[t][k]) continue; const w = raw[t][k].e / (raw[t][k].e + .6 * ref);
+        (pos[grp][t] = pos[grp][t] || {})[k] = {f: w * raw[t][k].f + (1 - w) * all[t][k].f}; }
+      const ts = Object.keys(pos[grp]).filter(t => pos[grp][t][k]); [...ts].sort((x, y) => pos[grp][y][k].f - pos[grp][x][k].f).forEach((t, i) => pos[grp][t][k].rank = i + 1);
+    }
+  }
+  tmDefense.k = key; return tmDefense.v = {all, pos};
+}
+// offense: what each team's players produced per game vs league, same window
+function tmOffense(){
+  const n = tmWinN(), key = n + '|' + (S.data && S.data.generated);
+  if (tmOffense.k === key) return tmOffense.v;
+  const by = {};
+  S.players.forEach(p => p.games.forEach(g => { const t = g.tm || p.team, e = ((by[t] = by[t] || {})[g.d] = by[t][g.d] || {});
+    Object.keys(STATS).forEach(k => e[k] = (e[k] || 0) + statVal(g, k)); }));
+  const out = {};
+  Object.entries(by).forEach(([t, days]) => { const ds = Object.keys(days).sort().reverse().slice(0, n); if (ds.length < Math.min(3, n)) return;
+    out[t] = {}; Object.keys(STATS).forEach(k => out[t][k] = {v: mean(ds.map(d => days[d][k] || 0))}); });
+  const teams = Object.keys(out);
+  Object.keys(STATS).forEach(k => { const m = mean(teams.map(t => out[t][k].v)) || 1; teams.forEach(t => out[t][k].f = out[t][k].v / m);
+    [...teams].sort((a, b) => out[b][k].f - out[a][k].f).forEach((t, i) => out[t][k].rank = i + 1); });
+  tmOffense.k = key; return tmOffense.v = out;
+}
+function tmMain(){ const m = (CFG.main || Object.keys(STATS)).filter(k => STATS[k]); return m.slice(0, SPORT === 'nba' ? 6 : 5); }
+const tmCls = f => !isFinite(f) ? '' : f >= 1.1 ? 'g3' : f >= 1.04 ? 'g2' : f <= .9 ? 'r3' : f <= .96 ? 'r2' : '';
+const tmPct = f => isFinite(f) ? `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)}%` : '—';
+function tmScoreD(t, D){   // how easy this defense is: average "allows vs normal" over the chosen stat, or the main stats
+  const ks = S.tm.stat ? [S.tm.stat] : tmMain(), src = S.tm.pos ? (D.pos[S.tm.pos] || {})[t] : D.all[t]; if (!src) return NaN;
+  const fs = ks.map(k => src[k] && src[k].f).filter(isFinite); return fs.length ? mean(fs) : NaN;
+}
+function tmScoreO(t, O){ const ks = S.tm.stat ? [S.tm.stat] : tmMain(), o = O[t]; if (!o) return NaN; const fs = ks.map(k => o[k] && o[k].f).filter(isFinite); return fs.length ? mean(fs) : NaN; }
+function tmPlaying(){
+  const nx = {}; S.players.forEach(p => { if (p.next && p.next.opp) nx[p.team] = nx[p.team] || p.next; });
+  const dates = Object.values(nx).map(n => n.date).filter(Boolean).sort(), first = dates[0];
+  const out = {}; Object.entries(nx).forEach(([t, n]) => { if (!first || n.date === first) out[t] = n; });
+  return out;   // the next slate (today, or the next day with games)
+}
+function tmRelevant(){   // does this position actually produce this stat? (goalies don't block shots, hitters don't record outs)
+  const key = S.data && S.data.generated; if (tmRelevant.k === key) return tmRelevant.f;
+  const m = {}; S.players.forEach(p => { const g = posGrp(p); if (!g) return; const gs = p.games.slice(0, 10); if (gs.length < 3) return;
+    Object.keys(STATS).forEach(k => { const a = mean(gs.map(x => statVal(x, k))); const e = ((m[g] = m[g] || {})[k] = m[g][k] || {s: 0, n: 0}); e.s += a; e.n++; }); });
+  tmRelevant.k = key; return tmRelevant.f = (g, k) => { const e = m[g] && m[g][k]; return !!e && e.n && e.s / e.n >= Math.max(.05, ((CFG.useMin || {})[k] || 0) * .3); };
+}
+function renderTeams(){
+  const P = S.tm, D = tmDefense(), O = tmOffense(), groups = POS_GROUPS || [], playing = tmPlaying(), rel = tmRelevant();
+  $$('#tmWhen button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.when));
+  $$('#tmWin button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.win));
+  $('#tmSort').value = P.sort;
+  $('#tmStat').innerHTML = `<option value="">All main stats</option>` + Object.keys(STATS).filter(k => (CFG.dstats || []).includes(k) || tmMain().includes(k)).map(k => `<option value="${esc(k)}" ${P.stat === k ? 'selected' : ''}>${esc(STATS[k].n)}</option>`).join('');
+  $('#tmPos').innerHTML = `<option value="">All positions</option>` + groups.map(([g, n]) => `<option value="${g}" ${P.pos === g ? 'selected' : ''}>vs ${esc(n)}</option>`).join('');
+  const q = normName($('#tmQ').value || '');
+  let teams = Object.keys(D.all).filter(t => P.when === 'all' || playing[t]).filter(t => !q || normName(t).includes(q));
+  const sd = t => tmScoreD(t, D), so = t => tmScoreO(t, O), z = v => isFinite(v) ? v : -1e9;
+  teams.sort((a, b) => P.sort === 'worstD' ? z(sd(b)) - z(sd(a)) : P.sort === 'bestD' ? z(-sd(b)) - z(-sd(a)) : P.sort === 'bestO' ? z(so(b)) - z(so(a)) : P.sort === 'worstO' ? z(-so(b)) - z(-so(a)) : a.localeCompare(b));
+  $('#tmCount').textContent = `${teams.length} team${teams.length === 1 ? '' : 's'}${P.when === 'today' ? ' on the next slate' : ''} · ${P.win === 'season' ? 'season (last ' + tmWinN() + ' games)' : 'last ' + P.win + ' games'}`;
+  if (!teams.length) { $('#tmList').innerHTML = `<p class="meta">${P.when === 'today' ? 'No teams on the next slate. Switch to All teams.' : 'No team data yet.'}</p>`; return; }
+  const ks = P.stat ? [P.stat, ...tmMain().filter(k => k !== P.stat)].slice(0, tmMain().length) : tmMain();
+  const N = Object.keys(D.all).length;
+  $('#tmList').innerHTML = teams.map(t => {
+    const nx = playing[t] || (S.players.find(p => p.team === t && p.next) || {}).next, opp = nx && nx.opp;
+    const dS = sd(t), oS = so(t);
+    const rkD = [...Object.keys(D.all)].sort((a, b) => z(sd(b)) - z(sd(a))).indexOf(t) + 1, rkO = Object.keys(O).sort((a, b) => z(so(b)) - z(so(a))).indexOf(t) + 1;
+    const head = ks.map(k => `<span class="h">${esc(k.length > 9 ? (STATS[k].n.split(' ')[0]) : k)}</span>`).join('');
+    const row = (label, src, g) => `<span class="rl">${esc(label)}</span>` + ks.map(k => { const v = src && src[k] && (!g || rel(g, k)) ? src[k] : null; return `<span class="c ${tmCls(v && v.f)}" title="${esc(STATS[k].n)}: ${v ? tmPct(v.f) + ', ' + ordn(v.rank) + ' of ' + N : 'no data'}">${v ? tmPct(v.f) : '—'}<small>${v ? ordn(v.rank) : ''}</small></span>`; }).join('');
+    // the best and worst spots to attack: (position, stat) pairs this defense gives up most / least
+    const spots = [];
+    groups.forEach(([g, gn]) => { const src = (D.pos[g] || {})[t]; if (!src) return; ks.forEach(k => { if (src[k] && isFinite(src[k].f) && rel(g, k)) spots.push({g, gn, k, f: src[k].f, rank: src[k].rank}); }); });
+    if (!groups.length) ks.forEach(k => { const v = D.all[t] && D.all[t][k]; if (v) spots.push({g: '', gn: 'Players', k, f: v.f, rank: v.rank}); });
+    const best = spots.filter(s => s.f >= 1.06).sort((a, b) => b.f - a.f).slice(0, 3), worst = spots.filter(s => s.f <= .94).sort((a, b) => a.f - b.f).slice(0, 2);
+    const vsPlayers = s => opp ? S.players.filter(p => p.team === opp && p.next && p.next.opp === t && (!s.g || posGrp(p) === s.g) && entries(p, s.k).length).slice(0, 4) : [];
+    const betRow = (s, good) => { const ps = vsPlayers(s);
+      return `<div class="${good ? 'good' : 'bad'}"><span class="i">${good ? '✓' : '✗'}</span><span><b>${good ? 'Overs' : 'Unders'}: ${esc(s.gn)} ${esc(STATS[s.k].n.toLowerCase())}</b> <span class="meta">${tmPct(s.f)} vs normal, ${good ? ordn(s.rank) + ' easiest' : ordn(N - s.rank + 1) + ' toughest'}</span>
+        ${ps.length ? `<div class="tmc-ppl">${ps.map(p => `<button data-tmp="${p.id}" data-tms="${esc(s.k)}">${esc(p.name)} ${(entries(p, s.k)[0] || {}).line ?? ''}</button>`).join('')}</div>` : ''}</span></div>`; };
+    return `<div class="tmc">
+      <div class="tmc-hd"><b>${esc(t)}</b><span class="nx">${opp ? `${nx.home ? 'vs' : '@'} <b>${esc(opp)}</b>${nx.date ? '<br>' + esc(gameWhen(nx)) : ''}` : 'No game on the next slate'}</span></div>
+      <div class="tmc-badges">
+        <span class="${dS >= 1.04 ? 'good' : dS <= .96 ? 'bad' : ''}" title="Average over ${P.stat ? STATS[P.stat].n : 'the main stats'}${P.pos ? ' vs ' + P.pos : ''}">Defense: ${isFinite(dS) ? (dS >= 1.04 ? 'easy' : dS <= .96 ? 'tough' : 'average') + ' ' + tmPct(dS) : '—'} (${ordn(rkD)} easiest)</span>
+        <span class="${oS >= 1.04 ? 'good' : oS <= .96 ? 'bad' : ''}">Offense: ${isFinite(oS) ? tmPct(oS) : '—'} (${ordn(rkO)} best)</span>
+      </div>
+      ${best.length || worst.length ? `<h4>What to bet against ${esc(t)}</h4><div class="tmc-bet">${best.map(s => betRow(s, true)).join('')}${worst.map(s => betRow(s, false)).join('')}</div>` : ''}
+      <h4>What they allow (vs normal, rank of ${N})</h4>
+      <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row('All', D.all[t])}${groups.map(([g, gn]) => row('vs ' + gn, (D.pos[g] || {})[t], g)).join('')}</div>
+      <h4>Their offense (vs league)</h4>
+      <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row(t, O[t])}</div>
+    </div>`;
+  }).join('');
+}
+
+document.addEventListener('click', e => {
+  const w = e.target.closest('#tmWhen [data-v]'), n = e.target.closest('#tmWin [data-v]'), pb = e.target.closest('[data-tmp]');
+  if (w) { S.tm.when = w.dataset.v; tmSave(); renderTeams(); }
+  if (n) { S.tm.win = n.dataset.v; tmSave(); renderTeams(); }
+  if (pb) { S.pid = pb.dataset.tmp; S.stat = pb.dataset.tms; const e0 = entries(S.byId[S.pid], S.stat)[0]; if (e0) { S.line = e0.line; S.lineIsBook = true; } setTab('analyzer'); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'tmSort') { S.tm.sort = e.target.value; tmSave(); renderTeams(); }
+  if (e.target.id === 'tmStat') { S.tm.stat = e.target.value; tmSave(); renderTeams(); }
+  if (e.target.id === 'tmPos') { S.tm.pos = e.target.value; tmSave(); renderTeams(); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'tmQ') renderTeams(); });
 function setTab(t){
   S.tab = t;
   $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t || (t==='defense' && b.dataset.tab==='finder')));
-  ['today','alerts','injuries','analyzer','finder','defense','games','parlay','tracker','bets','proj'].forEach(v => $('#view-'+v).hidden = v!==t);
+  ['today','alerts','injuries','analyzer','finder','defense','games','parlay','tracker','bets','proj','teams'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v!==t; });
   if (t === 'tracker') matchesOpen = false;
   renderAll(); renderAlerts(); window.scrollTo({top:0});
   try { window.__moreSync && window.__moreSync(t); } catch(e) {}
@@ -6738,6 +6904,7 @@ function renderAll(){
   if (S.tab==='bets') renderTracker();
   if (S.tab==='tracker') renderLab();
   if (S.tab==='proj') renderProj();
+  if (S.tab==='teams') { try { renderTeams(); } catch(e) { console.error('Teams:', e); $('#tmList').innerHTML = '<p class="meta">Couldn\u2019t build the team view: ' + esc(e.message) + '</p>'; } }
   renderSlipBadges();
 }
 
