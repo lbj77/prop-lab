@@ -1117,6 +1117,10 @@ details.inj{margin-top:22px!important}
 #gate p{color:#9AA6B8;font-size:15px;line-height:1.5;margin:0 0 18px}
 #gate button{font:inherit;font-weight:700;font-size:16px;padding:12px 18px;border-radius:12px;border:0;background:#00EAFF;color:#071D36;cursor:pointer;width:100%}
 
+
+.tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tag-row .pp-tag,.tag-row .mv-tag{margin-left:0}
+.mv-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:11.5px;font-weight:700;white-space:nowrap;vertical-align:1px}
+.mv-tag.bad{background:var(--under-soft);color:var(--under)} .mv-tag.good{background:var(--over-soft);color:var(--over)} .mv-tag.info{background:var(--ball-soft);color:var(--ball)}
 /* ================= Neon redesign (Dec 2026) ================= */
 body{background:var(--bg)}
 .panel,.card,.pcard{background:var(--panel)}
@@ -2328,7 +2332,7 @@ function normLines(L){
   for (const [k, v] of Object.entries(L)) {
     if (!v || !STATS[k]) continue;
     const books = {};
-    if (v.books && typeof v.books === 'object') for (const [b, x] of Object.entries(v.books)) { if (x && isFinite(+x.line) && x.line !== null) books[b] = {line:+x.line, over: isFinite(+x.over) && x.over ? +x.over : null, under: isFinite(+x.under) && x.under ? +x.under : null, alt: !!x.alt || isAlt(b), ...(x.mod ? {mod: String(x.mod)} : {}), ...(typeof x.s === 'string' ? {s: x.s} : {})}; }
+    if (v.books && typeof v.books === 'object') for (const [b, x] of Object.entries(v.books)) { if (x && isFinite(+x.line) && x.line !== null) books[b] = {line:+x.line, over: isFinite(+x.over) && x.over ? +x.over : null, under: isFinite(+x.under) && x.under ? +x.under : null, alt: !!x.alt || isAlt(b), ...(x.mod ? {mod: String(x.mod)} : {}), ...(typeof x.s === 'string' ? {s: x.s} : {}), ...(x.o != null && isFinite(+x.o) ? {o: +x.o} : {})}; }
     if (!Object.keys(books).length && isFinite(+v.line)) books[v.book || 'book'] = {line:+v.line, over: +v.over || null, under: +v.under || null};
     if (!Object.keys(books).length) continue;
     const mains = Object.entries(books).filter(([,x]) => !x.alt);
@@ -2397,7 +2401,7 @@ function renderStale(){
       <span class="meta">${esc(bookName(x.bk.book))}${x.bk.dfs ? ' pick\u2019em' : ` ${fmtOdds(x.odds)}`}. Pinnacle: ${sl ? `line ${x.sharpLine}, ` : ''}fair ${pct(x.fair)} for this ${x.side}</span></span>
       <span class="pp">${pct(x.fair)}</span><span class="pe pos">+${(x.edge*100).toFixed(1)}%</span></button>`; }).join('');
 }
-function entries(p, stat){ const L = p.lines && p.lines[stat]; if (!L || !L.books) return []; return Object.entries(L.books).filter(([b]) => !REF_BOOKS.has(baseBook(b))).map(([b,x]) => ({book:b, base:baseBook(b), line:x.line, over:x.over, under:x.under, dfs:DFS.has(b), alt:!!x.alt || isAlt(b), mod:x.mod || '', ...(x.s ? {s:x.s} : {})})); }
+function entries(p, stat){ const L = p.lines && p.lines[stat]; if (!L || !L.books) return []; return Object.entries(L.books).filter(([b]) => !REF_BOOKS.has(baseBook(b))).map(([b,x]) => ({book:b, base:baseBook(b), line:x.line, over:x.over, under:x.under, dfs:DFS.has(b), alt:!!x.alt || isAlt(b), mod:x.mod || '', ...(x.s ? {s:x.s} : {}), ...(x.o != null ? {o:x.o} : {})})); }
 // goblins and demons can only be played over; everything else only on the sides the app actually posted
 const sideOpen = (e, side) => !(e.mod && side === 'under') && !(e.s && !e.s.includes(side[0]));
 // can this exact pick be played on PrizePicks? (ok / why not)
@@ -2518,6 +2522,32 @@ function pjRows(){
   return out;
 }
 // PrizePicks check for a Projections row: can this exact side/line be played there?
+
+/* ---------- market check: did the book move this line today, and where are the sharp books? ---------- */
+// Books lower a line when they expect less (injury, matchup, sharp money). Overs at a lowered number, and unders at a raised one,
+// go against what the market just learned, so those picks are flagged and kept out of the daily picks.
+function mktInfo(p, k, line, side){
+  const es = entries(p, k).filter(e => !e.mod && e.line === +line && e.o != null);
+  const e = es.find(e => e.base === 'prizepicks') || es[0];
+  const moved = e ? +(e.line - e.o).toFixed(2) : 0;
+  let sharp = null; try { sharp = sharpFairAt(p, k, line, side); } catch(x) {}
+  const sf = sharp ? sharp.fair : null;
+  const against = (side === 'over' && moved < 0) || (side === 'under' && moved > 0) || (sf != null && sf < .46);
+  const backs = !against && ((side === 'under' && moved < 0) || (side === 'over' && moved > 0) || (sf != null && sf > .55));
+  return {moved, from: e ? e.o : null, book: e ? e.base : null, sharp: sf, sharpLine: sharp ? sharp.sharpLine : null, against, backs};
+}
+function mkTag(x, side){
+  side = side || x.side || S.pj.side;
+  let m; try { m = mktInfo(x.p, x.k, x.line, side); } catch(e) { return ''; }
+  const out = [];
+  if (m.moved) {
+    const bad = (side === 'over' && m.moved < 0) || (side === 'under' && m.moved > 0);
+    out.push(`<span class="mv-tag ${bad ? 'bad' : 'good'}" title="${esc(bookName(m.book))} opened this at ${m.from} today and ${m.moved < 0 ? 'lowered' : 'raised'} it. ${bad ? 'That goes against this ' + side + '.' : 'That backs this ' + side + '.'}">${m.moved < 0 ? '↓' : '↑'} from ${m.from}</span>`);
+  }
+  if (m.sharp != null && (m.sharp < .46 || m.sharp > .55))
+    out.push(`<span class="mv-tag ${m.sharp < .46 ? 'bad' : 'good'}" title="Sharp books (house cut removed) give the ${side} ${Math.round(m.sharp * 100)}% at this line${m.sharpLine != null && m.sharpLine !== +x.line ? ' (their line: ' + m.sharpLine + ')' : ''}.">Sharp ${Math.round(m.sharp * 100)}%</span>`);
+  return out.join('');
+}
 function pjPP(x){
   if (x.pp) return x.pp;
   const side = S.pj.side;
@@ -2561,7 +2591,7 @@ function renderProj(){
       const logos = uniq.slice(0, 7).map(e => { const pr = e.alt ? priceOf(e, P.side) : null;
         return `<span class="apl" title="${esc(bookName(e.book))} ${e.line}">${bkLogo(e.book)}${!e.alt && e.line !== x.line ? `<i>${e.line}</i>` : ''}</span>` + (pr != null && isFinite(pr) ? `<span class="mult">${P.side === 'over' ? 'O' : 'U'} ${amToDec(pr).toFixed(2)}x</span>` : ''); }).join('') + (uniq.length > 7 ? `<span class="meta">+${uniq.length - 7}</span>` : '');
       return `<tr><td class="st"><button class="pj-star ${inSlip(x) ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${inSlip(x) ? '★' : '☆'}</button></td>
-        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
+        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
         <td class="ln">${x.line}</td>
         <td><div class="apps">${logos}${x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? '↓ easier' : '↑ harder'}</span>` : ''}</div></td>
         <td class="ln" style="font-size:15px">${x.price != null ? `${fmtOdds(x.price)}<div class="sub2" style="font-size:11px">${esc(bookName(x.priceBk))}</div>` : '<span class="meta">pick\u2019em</span>'}</td>
@@ -2580,7 +2610,7 @@ function renderProj(){
     const modTag = x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? 'Easier' : 'Harder'}</span>` : '';
     const on = inSlip(x);
     return `<div class="pjc"><div class="pjc-top"><button class="pj-star ${on ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${on ? '★' : '☆'}</button>
-      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)} ${ppTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></div>
+      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}</div></div>
       <div class="pjc-line"><div class="ln">${x.line}</div><div class="meta" style="font-size:11px">${P.side === 'over' ? 'Over' : 'Under'}${x.price != null ? ` <b style="color:var(--ink)">${fmtOdds(x.price)}</b>` : ''}</div></div></div>
       <div class="pjc-grid">
         ${heat(!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3', 'AI %', isFinite(x.ai) ? pct(x.ai) : '—')}
@@ -4051,6 +4081,8 @@ function dailyPicks(){
       if (!c) continue; c.line = +L.line; c.apps = [...new Set(es.filter(e => priceOf(e, side) != null).map(e => e.base))];
       const pp = ppInfo(p, k, c.line, side); if (S.dpPP && !pp.ok) continue; try { c.r = evalProp(p, k, c.line, side); } catch(e) { continue; }
       const r = c.r; if (r.L10.h + r.L10.m < 8 || c.odds < -250) continue;
+      let mk = null; try { mk = mktInfo(p, k, c.line, side); } catch(e) {}
+      if (mk && mk.against) continue;   // the book or the sharp market already moved against this side
       const x = {p, k, line: c.line, side, odds: c.odds, book: true, bk: c.book, apps: c.apps, pp, r, edge: r.prob - implied(c.odds), score: r.score};
       let fits = []; try { fits = fitsAll(x); } catch(e) {}
       const proven = fits.filter(f => f.proven), top = fits[0];
