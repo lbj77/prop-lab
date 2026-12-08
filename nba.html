@@ -1394,9 +1394,9 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
         <select class="ghost" id="pjGame" aria-label="Game"></select>
         <select class="ghost" id="pjStat" aria-label="Stat"></select>
         <select class="ghost" id="pjApp" aria-label="App"></select>
-        <select class="ghost" id="pjOdds" aria-label="Odds"><option value="">Any odds</option><option value="plus">Plus money (+100 or more)</option><option value="even">Near even (-120 to +120)</option><option value="fav">Favorites (-121 to -200)</option><option value="heavy">Heavy favorites (-201 or shorter)</option></select>
+        <select class="ghost" id="pjEdge" aria-label="Edge"><option value="">Any edge</option><option value="edge">Edge: AI % beats the price (+3%)</option><option value="edgemkt">Edge + market agrees</option><option value="all3">Edge + market + matchup (best bets)</option><option value="mu">Matchup backs it</option><option value="nomkt">Hide lines the market moved against</option></select><select class="ghost" id="pjOdds" aria-label="Odds"><option value="">Any odds</option><option value="plus">Plus money (+100 or more)</option><option value="even">Near even (-120 to +120)</option><option value="fav">Favorites (-121 to -200)</option><option value="heavy">Heavy favorites (-201 or shorter)</option></select>
         <select class="ghost" id="pjMod" aria-label="Line type"><option value="">Any modifier</option><option value="std">Standard lines</option><option value="dn">Goblins (easier)</option><option value="up">Demons (harder)</option></select>
-        <div id="pjSortBox"><select class="ghost" id="pjSort" aria-label="Sort by"><option value="ai|-1">Sort: AI % (best first)</option><option value="l10|-1">Sort: L10 hit rate</option><option value="l5|-1">Sort: L5 hit rate</option><option value="l15|-1">Sort: L15 hit rate</option><option value="h2h|-1">Sort: H2H hit rate</option><option value="streak|-1">Sort: Streak</option><option value="diff|-1">Sort: Avg vs line</option><option value="price|-1">Sort: Best price (biggest payout)</option><option value="line|-1">Sort: Line (high to low)</option><option value="name|1">Sort: Name (A to Z)</option></select></div>
+        <div id="pjSortBox"><select class="ghost" id="pjSort" aria-label="Sort by"><option value="ai|-1">Sort: AI % (best first)</option><option value="edge|-1">Sort: Edge (best first)</option><option value="l10|-1">Sort: L10 hit rate</option><option value="l5|-1">Sort: L5 hit rate</option><option value="l15|-1">Sort: L15 hit rate</option><option value="h2h|-1">Sort: H2H hit rate</option><option value="streak|-1">Sort: Streak</option><option value="diff|-1">Sort: Avg vs line</option><option value="price|-1">Sort: Best price (biggest payout)</option><option value="line|-1">Sort: Line (high to low)</option><option value="name|1">Sort: Name (A to Z)</option></select></div>
       </div>
       <div class="pj-wrap"><table class="pjt" id="pjTbl"></table></div>
       <div id="pjCards"></div>
@@ -2412,7 +2412,7 @@ function invNorm(p){
 // Pinnacle's fair chance moved to another line, using the player's own spread of results
 function sharpFairAt(p, k, line, side){
   const sh = sharpFor(p, k, 'over'); if (!sh) return null;
-  const sd = Math.max(.8, evalProp(p, k, sh.line, 'over').sd || 1), mu = sh.line - sd*invNorm(1 - sh.fair);
+  const sd = Math.max(.8, evalProp(p, k, sh.line, 'over', {noMkt: true}).sd || 1), mu = sh.line - sd*invNorm(1 - sh.fair);
   const pOver = 1 - ncdf((line - mu)/sd);
   return {fair: side === 'over' ? pOver : 1 - pOver, sharpLine: sh.line, sharpOver: sh.fair};
 }
@@ -2597,6 +2597,39 @@ function mkTag(x, side){
     out.push(`<span class="mv-tag ${m.sharp < .46 ? 'bad' : 'good'}" title="Sharp books (house cut removed) give the ${side} ${Math.round(m.sharp * 100)}% at this line${m.sharpLine != null && m.sharpLine !== +x.line ? ' (their line: ' + m.sharpLine + ')' : ''}.">Sharp ${Math.round(m.sharp * 100)}%</span>`);
   return out.join('');
 }
+
+/* ---------- Projections: edge, market and matchup for each row ---------- */
+function rowBE(x){ return x.price != null && isFinite(x.price) ? implied(x.price) : dfsBE(3); }   // break-even chance: the price, or the pick'em payout
+function rowMk(x){ if (x._mk === undefined) { try { x._mk = mktInfo(x.p, x.k, x.line, S.pj.side); } catch(e) { x._mk = null; } } return x._mk; }
+function rowMu(x){
+  if (x._mu !== undefined) return x._mu;
+  const opp = x.p.next && x.p.next.opp; if (!opp) return x._mu = null;
+  const keep = S.line; S.line = x.line;
+  try { x._mu = muVerdict(x.p, opp, x.k); } catch(e) { x._mu = null; } finally { S.line = keep; }
+  return x._mu;
+}
+// does the matchup back this side? +1 backs, -1 against, 0 mixed / no edge
+function muDir(x){ const V = rowMu(x); if (!V || !V.lean || V.status === 'conflict') return 0; return V.lean === S.pj.side ? 1 : -1; }
+function edgeTag(x){
+  if (!isFinite(x.edge)) return '';
+  const e = Math.round(x.edge * 100);
+  return `<span class="mv-tag ${e >= 3 ? 'good' : e <= -3 ? 'bad' : 'info'}" title="AI % ${Math.round(x.ai*100)}% vs ${Math.round(rowBE(x)*100)}% needed to break even at this price">Edge ${e >= 0 ? '+' : ''}${e}%</span>`;
+}
+function muTag(x){
+  const V = rowMu(x); if (!V || V.status === 'no data') return '';
+  const side = S.pj.side, d = muDir(x);
+  const teamTxt = V.d && V.d.sv ? ` · Team D ${V.d.sv}` : '', posTxt = V.posTxt ? ` · vs ${V.posNm || 'pos'} ${V.posTxt}` : '';
+  const label = V.status === 'conflict' ? 'Matchup mixed' : !V.lean ? 'Matchup neutral' : `Matchup ${d > 0 ? '✓' : '✗'} ${V.lean}`;
+  const tip = `${V.sig.map(s => s[0] + ': ' + s[1]).join(', ')}${teamTxt}${posTxt}`;
+  return `<span class="mv-tag ${d > 0 ? 'good' : d < 0 ? 'bad' : 'info'}" title="${esc(tip)}">${label}${esc(teamTxt.replace(' · Team D', ' · D allows'))}</span>`;
+}
+const EDGE_F = {
+  edge: x => x.edge >= .03,
+  edgemkt: x => x.edge >= .03 && !(rowMk(x) || {}).against,
+  all3: x => x.edge >= .03 && !(rowMk(x) || {}).against && muDir(x) >= 0,
+  mu: x => muDir(x) > 0,
+  nomkt: x => !(rowMk(x) || {}).against,
+};
 function pjPP(x){
   if (x.pp) return x.pp;
   const side = S.pj.side;
@@ -2612,6 +2645,7 @@ function renderProj(){
   $('#pjUpd').textContent = mins == null ? 'Not updated yet' : mins < 1 ? 'Updated just now' : mins < 60 ? `Updated ${mins} minute${mins === 1 ? '' : 's'} ago` : mins < 1440 ? `Updated ${Math.round(mins/60)} hour${Math.round(mins/60) === 1 ? '' : 's'} ago` : `Updated ${gen.toLocaleDateString([], {month:'short', day:'numeric'})}`;
   try { renderDailyPicks(); } catch(e) {}
   PJ = pjRows();
+  PJ.forEach(x => { x.be = rowBE(x); x.edge = isFinite(x.ai) ? x.ai - x.be : NaN; });
   // filter menus
   const games = {}; PJ.forEach(x => { const n = x.p.next; if (!n) return; const k = n.home ? `${n.opp}@${x.p.team}` : `${x.p.team}@${n.opp}`; games[k] = n; });
   $('#pjGame').innerHTML = `<option value="">All games</option>` + Object.keys(games).sort().map(k => `<option value="${esc(k)}" ${P.game === k ? 'selected' : ''}>${esc(k.replace('@', ' @ '))}</option>`).join('');
@@ -2622,7 +2656,9 @@ function renderProj(){
   $('#pjMod').value = P.mod; $('#pjOdds').value = P.odds || '';
   const oddsOK = x => { if (!P.odds) return true; const o = x.price; if (o == null) return false; return P.odds === 'plus' ? o >= 100 : P.odds === 'even' ? o >= -120 && o <= 120 : P.odds === 'fav' ? o <= -121 && o >= -200 : o <= -201; };
   const q = normName(P.q || '');
-  let rows = PJ.filter(x => oddsOK(x) && (!P.stat || x.k === P.stat) && (!P.mod || x.mod === P.mod) && (!P.app || x.bks.some(e => e.base === P.app))
+  const ef = EDGE_F[P.edge || ''], edgeOK = x => !ef || ef(x);
+  if ($('#pjEdge')) $('#pjEdge').value = P.edge || '';
+  let rows = PJ.filter(x => oddsOK(x) && edgeOK(x) && (!P.stat || x.k === P.stat) && (!P.mod || x.mod === P.mod) && (!P.app || x.bks.some(e => e.base === P.app))
     && (!P.game || (x.p.next && (P.game === (x.p.next.home ? `${x.p.next.opp}@${x.p.team}` : `${x.p.team}@${x.p.next.opp}`))))
     && (!q || normName(x.p.name).includes(q) || normName(x.p.team).includes(q) || (x.p.next && normName(x.p.next.opp).includes(q))));
   const key = P.sort, dir = P.dir;
@@ -2630,7 +2666,7 @@ function renderProj(){
     if (key === 'name') return dir * String(va).localeCompare(String(vb));
     const na = isFinite(va) ? va : -1e9, nb = isFinite(vb) ? vb : -1e9; return dir * (na - nb) || (b.l10 || 0) - (a.l10 || 0); });
   $('#pjCount').textContent = `${rows.length} lines`; PJ_LAST = rows;
-  const cols = [['name','Player','l'], ['line','Line'], [null,'App(s)'], ['price','Best price'], ['ai','AI %'], ['a10','Avg L10'], ['diff','Diff'], ['l5','L5'], ['l10','L10'], ['l15','L15'], ['h2h','H2H'], ['streak','Streak']];
+  const cols = [['name','Player','l'], ['line','Line'], [null,'App(s)'], ['price','Best price'], ['ai','AI %'], ['edge','Edge'], ['a10','Avg L10'], ['diff','Diff'], ['l5','L5'], ['l10','L10'], ['l15','L15'], ['h2h','H2H'], ['streak','Streak']];
   const hc = v => !isFinite(v) ? 'hc-n' : v >= .7 ? 'hc-g3' : v > .5 ? 'hc-g2' : v === .5 ? 'hc-n' : v > .3 ? 'hc-r2' : 'hc-r3';
   const inSlip = x => S.slip.some(l => mine(l) && l.pid === x.p.id && l.stat === x.k && l.side === P.side && l.line === x.line);
   const shown = rows.slice(0, P.n);
@@ -2640,11 +2676,12 @@ function renderProj(){
       const logos = uniq.slice(0, 7).map(e => { const pr = e.alt ? priceOf(e, P.side) : null;
         return `<span class="apl" title="${esc(bookName(e.book))} ${e.line}">${bkLogo(e.book)}${!e.alt && e.line !== x.line ? `<i>${e.line}</i>` : ''}</span>` + (pr != null && isFinite(pr) ? `<span class="mult">${P.side === 'over' ? 'O' : 'U'} ${amToDec(pr).toFixed(2)}x</span>` : ''); }).join('') + (uniq.length > 7 ? `<span class="meta">+${uniq.length - 7}</span>` : '');
       return `<tr><td class="st"><button class="pj-star ${inSlip(x) ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${inSlip(x) ? '★' : '☆'}</button></td>
-        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
+        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${edgeTag(x)}${muTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
         <td class="ln">${x.line}</td>
         <td><div class="apps">${logos}${x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? '↓ easier' : '↑ harder'}</span>` : ''}</div></td>
         <td class="ln" style="font-size:15px">${x.price != null ? `${fmtOdds(x.price)}<div class="sub2" style="font-size:11px">${esc(bookName(x.priceBk))}</div>` : '<span class="meta">pick\u2019em</span>'}</td>
         <td class="hc ${!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3'}"><span title="Model projects ${isFinite(x.proj) ? f1(x.proj) : '?'}">${isFinite(x.ai) ? pct(x.ai) : '—'}</span></td>
+        <td class="hc ${!isFinite(x.edge) ? 'hc-n' : x.edge >= .06 ? 'hc-g3' : x.edge >= .03 ? 'hc-g2' : x.edge > -.03 ? 'hc-n' : 'hc-r2'}"><span>${isFinite(x.edge) ? (x.edge >= 0 ? '+' : '') + Math.round(x.edge*100) + '%' : '—'}</span></td>
         <td class="hc ${x.diff > 0 ? 'hc-g2' : x.diff < 0 ? 'hc-r2' : 'hc-n'}"><span>${f1(x.a10)}</span></td>
         <td class="hc ${x.diff >= 2 ? 'hc-g3' : x.diff > 0 ? 'hc-g2' : x.diff <= -2 ? 'hc-r3' : x.diff < 0 ? 'hc-r2' : 'hc-n'}"><span>${x.diff > 0 ? '+' : ''}${f1(x.diff)}</span></td>
         ${['l5','l10','l15'].map(c => `<td class="hc ${hc(x[c])}"><span>${isFinite(x[c]) ? pct(x[c]) : '—'}</span></td>`).join('')}
@@ -2659,7 +2696,7 @@ function renderProj(){
     const modTag = x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? 'Easier' : 'Harder'}</span>` : '';
     const on = inSlip(x);
     return `<div class="pjc"><div class="pjc-top"><button class="pj-star ${on ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${on ? '★' : '☆'}</button>
-      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}</div></div>
+      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${muTag(x)}</div></div>
       <div class="pjc-line"><div class="ln">${x.line}</div><div class="meta" style="font-size:11px">${P.side === 'over' ? 'Over' : 'Under'}${x.price != null ? ` <b style="color:var(--ink)">${fmtOdds(x.price)}</b>` : ''}</div></div></div>
       <div class="pjc-grid">
         ${heat(!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3', 'AI %', isFinite(x.ai) ? pct(x.ai) : '—')}
@@ -2794,7 +2831,9 @@ function muVerdict(p, opp, k){
   try { const grp = posGrp(p); if (grp && Object.keys(POSNM).length) { const cs = curSeason(); let D = dvp(grp, cs); if (!D.by.szn.per[opp]) D = dvp(grp, cs - 1);
     const rk = D.by.szn.rk[opp] && D.by.szn.rk[opp][k]; posNm = POSNM[grp] || '';
     if (rk) { posG = rk <= D.n/3 ? 'tough' : rk > 2*D.n/3 ? 'soft' : 'neutral'; posTxt = `${ordn(rk)} of ${D.n}`; } } } catch(e) {}
-  const sig = [['Defenders', I && I.grade], ['Team D', team], [`D vs ${posNm || 'position'}`, posG], ['H2H', H.grade]].filter(x => x[1]);
+  let mkG = null;
+  try { if (isFinite(+S.line)) { const M = mktInfo(p, k, +S.line, 'over'); if (M.moved || M.sharp != null) mkG = M.moved < 0 || (M.sharp != null && M.sharp < .46) ? 'tough' : M.moved > 0 || (M.sharp != null && M.sharp > .55) ? 'soft' : 'neutral'; } } catch(e) {}
+  const sig = [['Defenders', I && I.grade], ['Team D', team], [`D vs ${posNm || 'position'}`, posG], ['H2H', H.grade], ['Market', mkG]].filter(x => x[1]);
   const dir = g => g === 'soft' ? 1 : g === 'tough' ? -1 : 0, ds = sig.map(x => dir(x[1]));
   const pos = ds.filter(v => v > 0).length, neg = ds.filter(v => v < 0).length;
   let status, lean = '';
@@ -2984,6 +3023,13 @@ function evalProp(p, stat, line, side, opts={}){
   if (r.sharp != null) {   // lean on the sharp market (Pinnacle/Novig, house cut removed): our model only nudges it
     const wS = SHARP_W*(Math.abs(line - sh.line) <= 2*s ? 1 : .5);
     r.modelProb = r.prob; r.prob = Math.max(.02, Math.min(.98, wS*r.sharp + (1 - wS)*r.prob));
+  }
+  if (!opts.noMkt) {   // the app's own line moved today: books lower a number when they expect less
+    const em = entries(p, stat).filter(e => !e.mod && e.line === +line && e.o != null);
+    const e0 = em.find(e => e.base === 'prizepicks') || em[0];
+    if (e0) { const mv = e0.line - e0.o, dir = side === 'over' ? 1 : -1;
+      const adj = Math.max(-.06, Math.min(.06, dir * (mv / s) * .15)) * (r.sharp != null ? .5 : 1);
+      r.moved = mv; r.mktAdj = adj; r.prob = Math.max(.02, Math.min(.98, r.prob + adj)); }
   }
   // composite score: model chance + recent hit rates (+ matchup when it exists)
   const parts = [[r.prob,.4],[r.L10.pct,.3],[r.L30.pct,.2],[r.VS.n>=2?r.VS.pct:NaN,.1]];
@@ -6621,7 +6667,7 @@ $('#winSeg').addEventListener('click', e => { const b = e.target.closest('button
 $('#oppSel').addEventListener('change', e => { S.opp = e.target.value; renderAnalyzer(); });
 $('#pjSide').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.pj.side = b.dataset.v; pjSave(); renderProj(); });
 $('#pjQ').addEventListener('input', e => { S.pj.q = e.target.value; S.pj.n = 150; renderProj(); });
-[['pjGame','game'], ['pjStat','stat'], ['pjApp','app'], ['pjMod','mod'], ['pjOdds','odds']].forEach(([id, k]) => $('#' + id).addEventListener('change', e => { S.pj[k] = e.target.value; S.pj.n = 150; pjSave(); renderProj(); }));
+[['pjGame','game'], ['pjStat','stat'], ['pjApp','app'], ['pjMod','mod'], ['pjOdds','odds'], ['pjEdge','edge']].forEach(([id, k]) => $('#' + id).addEventListener('change', e => { S.pj[k] = e.target.value; S.pj.n = 150; pjSave(); renderProj(); }));
 $('#pjSort').addEventListener('change', e => { const [k, d] = e.target.value.split('|'); S.pj.sort = k; S.pj.dir = +d; pjSave(); renderProj(); });
 $('#view-proj').addEventListener('click', e => {
   const h = e.target.closest('[data-pjs]'); if (h) { const k = h.dataset.pjs; if (S.pj.sort === k) S.pj.dir = -S.pj.dir; else { S.pj.sort = k; S.pj.dir = k === 'name' ? 1 : -1; } pjSave(); renderProj(); return; }
