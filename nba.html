@@ -1170,7 +1170,9 @@ details.inj{margin-top:22px!important}
 .qk-r{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;padding:6px 8px;border-radius:9px;background:var(--panel)}
 .qk-r .i{font-weight:900;text-align:center}
 .qk-r.good .i{color:var(--over)} .qk-r.bad .i{color:var(--under)} .qk-r.mid .i{color:var(--muted)}
-.qk-r span{min-width:0;overflow-wrap:anywhere} .qk-r em{font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
+.qk-r span{min-width:0;overflow-wrap:anywhere}
+.qk-r .qk-d{display:block;color:var(--ink);opacity:.82;font-size:13px;line-height:1.35;margin-top:2px}
+.qk-r{align-items:start} .qk-r .i,.qk-r em{padding-top:1px} .qk-r em{font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
 .qk-r.good em{color:var(--over)} .qk-r.bad em{color:var(--under)}
 
 /* Projections: no box-inside-the-page scrolling. Cards on every screen by default (grid on wide screens); Table is optional. */
@@ -1213,6 +1215,16 @@ details.inj{margin-top:22px!important}
 .tmc-ppl button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);white-space:nowrap}
 .tmc-ppl button:hover{border-color:var(--ball)}
 @media(max-width:640px){ .tm-list{grid-template-columns:1fr} .tm-f{grid-template-columns:1fr 1fr} .tm-f .seg,.tm-f #tmQ{grid-column:1/-1} }
+
+.pl-list{display:grid;gap:6px;margin-top:6px}
+.pl-it{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.pl-it.out{opacity:.55}
+.pl-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pl-hd b{font-size:14.5px}
+.pl-chip{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--panel2);color:var(--muted)}
+.pl-chip.pos{background:var(--over-soft);color:var(--over)} .pl-chip.neg{background:var(--under-soft);color:var(--under)}
+.pl-it p{margin:4px 0 0;font-size:13px;line-height:1.4;color:var(--ink);opacity:.88}
+.pl-it .pl-sm{font-size:11.5px;color:var(--muted);opacity:1}
 /* ================= Neon redesign (Dec 2026) ================= */
 body{background:var(--bg)}
 .panel,.card,.pcard{background:var(--panel)}
@@ -2941,14 +2953,14 @@ function goalieMatch(p, opp, k){
   if (posGrp(p) === 'G') {
     if (k !== 'Saves' || G.shots[opp] == null) return null;
     const v = G.shots[opp], rk = G.order.indexOf(opp) + 1, n = G.order.length, rel = v / G.lgShots - 1;
-    return {label: `${opp} shots`, text: `${v.toFixed(1)}/game, ${ordn(rk)} most of ${n}`, short: `${opp} ${v.toFixed(1)} shots/g`,
+    return {label: `${opp} shots`, text: `${v.toFixed(1)}/game, ${ordn(rk)} most of ${n}`, plain: `${opp} puts ${v.toFixed(1)} shots on net a game: ${rk <= n / 3 ? 'one of the most in the league' : rk > 2 * n / 3 ? 'one of the fewest' : 'about average'}. More shots means more saves.`, short: `${opp} ${v.toFixed(1)} shots/g`,
             grade: muGrade(rel * 100, 4), tip: `${opp} puts ${v.toFixed(1)} shots on net a game lately (league ${G.lgShots.toFixed(1)}). More shots = more saves.`};
   }
   if (!['Goals', 'Points', 'Assists', 'PPP'].includes(k)) return null;
   const s = G.starter[opp]; if (!s || s.svp == null) return null;
   const d = s.svp - G.lgSv, last = s.p.name.split(' ').slice(-1)[0];
   const sts = Object.values(G.starter).filter(g => g && g.svp != null).sort((a, b) => b.svp - a.svp), rk = sts.indexOf(s) + 1;
-  return {label: `vs goalie`, text: `${last}: ${ordn(rk)} best save % of ${sts.length} starters, ${s.gaa.toFixed(1)} GA/g`, short: `vs ${last} (${ordn(rk)} sv%)`,
+  return {label: `vs goalie`, text: `${last}: ${ordn(rk)} best save % of ${sts.length} starters, ${s.gaa.toFixed(1)} GA/g`, plain: `Their goalie ${last} is ${rk <= sts.length / 3 ? 'one of the best at stopping shots, so goals are harder' : rk > 2 * sts.length / 3 ? 'one of the weaker goalies, so goals are easier' : 'about average'} (${ordn(rk)} of ${sts.length}).`, short: `vs ${last} (${ordn(rk)} sv%)`,
           grade: d <= -.008 ? 'soft' : d >= .008 ? 'tough' : 'neutral', tip: `${opp}'s likely starter ${s.p.name}: ${s.svp.toFixed(3)} save % and ${s.gaa.toFixed(1)} goals allowed a game over his last ${s.n} starts (league ${G.lgSv.toFixed(3)}).`};
 }
 
@@ -2993,18 +3005,18 @@ function otherSide(p, opp, k){
   if (SPORT === 'mlb') {
     if (posGrp(p) === 'P') {
       if (k === 'Pitcher K') { const T = teamTotals(['bk'], 'H'), v = T.avg[opp]; if (v == null) return null; const [rk, n] = rankOf(T.avg, opp);
-        return {box: `${opp} lineup`, label: `${opp} lineup K`, text: `${v.toFixed(1)} K/game, ${ordn(rk)} most of ${n}`, short: `${opp} K ${ordn(rk)} most`, grade: muGrade((v / T.lg - 1) * 100, 5), tip: `${opp} hitters strike out ${v.toFixed(1)} times a game lately (league ${T.lg.toFixed(1)}).`}; }
+        return {box: `${opp} lineup`, label: `${opp} lineup K`, text: `${v.toFixed(1)} K/game, ${ordn(rk)} most of ${n}`, plain: `${opp} hitters strike out ${v.toFixed(1)} times a game: ${rk <= n / 3 ? 'one of the most' : rk > 2 * n / 3 ? 'one of the fewest' : 'about average'}.`, short: `${opp} K ${ordn(rk)} most`, grade: muGrade((v / T.lg - 1) * 100, 5), tip: `${opp} hitters strike out ${v.toFixed(1)} times a game lately (league ${T.lg.toFixed(1)}).`}; }
       if (['Outs', 'Hits Allowed', 'ER', 'Walks Allowed'].includes(k)) { const T = teamTotals(['hh'], 'H'), v = T.avg[opp]; if (v == null) return null; const [rk, n] = rankOf(T.avg, opp);
         const rel = (v / T.lg - 1) * 100 * (k === 'Outs' ? -1 : 1);
-        return {box: `${opp} lineup`, label: `${opp} lineup`, text: `${v.toFixed(1)} hits/game, ${ordn(rk)} most of ${n}`, short: `${opp} bats ${ordn(rk)} in hits`, grade: muGrade(rel, 5), tip: `${opp} gets ${v.toFixed(1)} hits a game lately (league ${T.lg.toFixed(1)}).`}; }
+        return {box: `${opp} lineup`, label: `${opp} lineup`, text: `${v.toFixed(1)} hits/game, ${ordn(rk)} most of ${n}`, plain: `${opp} gets ${v.toFixed(1)} hits a game: ${rk <= n / 3 ? 'one of the most' : rk > 2 * n / 3 ? 'one of the fewest' : 'about average'}.`, short: `${opp} bats ${ordn(rk)} in hits`, grade: muGrade(rel, 5), tip: `${opp} gets ${v.toFixed(1)} hits a game lately (league ${T.lg.toFixed(1)}).`}; }
       return null;
     }
     const sp = mlbStarter(opp), A = mlbArms(); if (!sp || !A[sp.p.id]) return null;
     const me = A[sp.p.id], last = sp.p.name.split(' ').slice(-1)[0];
     if (k === 'Batter K') { const [rk, n] = rankOf(Object.fromEntries(Object.entries(A).map(([i, a]) => [i, a.k9])), sp.p.id);
-      return {box: 'Their pitcher', label: 'vs pitcher', text: `${last}: ${me.k9.toFixed(1)} K/9, ${ordn(rk)} of ${n}`, short: `vs ${last} (${ordn(rk)} K/9)`, grade: rk <= n / 3 ? 'soft' : rk > n * 2 / 3 ? 'tough' : 'neutral', tip: `${opp}'s likely starter ${sp.p.name}: ${me.k9.toFixed(1)} strikeouts per 9 over his last ${sp.st.length} starts.`}; }
+      return {box: 'Their pitcher', label: 'vs pitcher', text: `${last}: ${me.k9.toFixed(1)} K/9, ${ordn(rk)} of ${n}`, plain: `Their pitcher ${last} strikes out ${me.k9.toFixed(1)} batters every 9 innings: ${rk <= n / 3 ? 'one of the most' : rk > 2 * n / 3 ? 'one of the fewest' : 'about average'}.`, short: `vs ${last} (${ordn(rk)} K/9)`, grade: rk <= n / 3 ? 'soft' : rk > n * 2 / 3 ? 'tough' : 'neutral', tip: `${opp}'s likely starter ${sp.p.name}: ${me.k9.toFixed(1)} strikeouts per 9 over his last ${sp.st.length} starts.`}; }
     const [rk, n] = rankOf(Object.fromEntries(Object.entries(A).map(([i, a]) => [i, a.whip])), sp.p.id);   // 1 = most baserunners allowed
-    return {box: 'Their pitcher', label: 'vs pitcher', text: `${last}: ${me.whip.toFixed(2)} WHIP, ${ordn(n - rk + 1)} best of ${n}`, short: `vs ${last} (${me.whip.toFixed(2)} WHIP)`,
+    return {box: 'Their pitcher', label: 'vs pitcher', text: `${last}: ${me.whip.toFixed(2)} WHIP, ${ordn(n - rk + 1)} best of ${n}`, plain: `Their pitcher ${last} ${rk <= n / 3 ? 'gives up a lot of hits and walks, so hitting is easier' : rk > 2 * n / 3 ? 'gives up very few hits and walks, so hitting is harder' : 'is about average'} (${me.whip.toFixed(2)} per inning).`, short: `vs ${last} (${me.whip.toFixed(2)} WHIP)`,
             grade: rk <= n / 3 ? 'soft' : rk > n * 2 / 3 ? 'tough' : 'neutral', tip: `${opp}'s likely starter ${sp.p.name}: ${me.whip.toFixed(2)} walks + hits per inning over his last ${sp.st.length} starts.`};
   }
   if (SPORT === 'nfl') {
@@ -3013,7 +3025,7 @@ function otherSide(p, opp, k){
     const n0 = p.next; if (!n0 || !ok(n0.total)) return null;
     const gm = {}; S.players.forEach(x => { if (x.next && ok(x.next.total)) gm[[x.team, x.next.opp].sort().join('-')] = +x.next.total; });
     const vals = Object.values(gm), avg = vals.reduce((a, b) => a + b, 0) / vals.length, t = +n0.total, me = [p.team, n0.opp].sort().join('-'), [rk, n] = rankOf(gm, me);
-    return {box: 'Game total', label: 'Game total', text: `${t} pts, ${ordn(rk)} highest of ${n} games`, short: `Total ${t} (${ordn(rk)})`, grade: muGrade((t / avg - 1) * 100, 6),
+    return {box: 'Game total', label: 'Game total', text: `${t} pts, ${ordn(rk)} highest of ${n} games`, plain: `Books expect ${t} points in this game: ${rk <= n / 3 ? 'one of the highest-scoring games this week, so more yards and TDs' : rk > 2 * n / 3 ? 'one of the lowest-scoring games this week, so fewer yards and TDs' : 'about average for this week'}.`, short: `Total ${t} (${ordn(rk)})`, grade: muGrade((t / avg - 1) * 100, 6),
             tip: `The books expect ${t} points in ${p.team} vs ${opp} (this week's average ${avg.toFixed(1)}). Higher totals mean more yards and TDs to go around.`};
   }
   if (SPORT === 'nba') {
@@ -3021,7 +3033,7 @@ function otherSide(p, opp, k){
     const pace = {}; Object.keys(T.avg).forEach(t => { if (T.allowed[t] != null) pace[t] = T.avg[t] + T.allowed[t]; });
     const lg = Object.values(pace).reduce((a, b) => a + b, 0) / Object.keys(pace).length, v = pace[opp], [rk, n] = rankOf(pace, opp);
     const rel = (v / lg - 1) * 100;
-    return {box: `${opp} pace`, label: `${opp} pace`, text: `${ordn(rk)} highest-scoring games of ${n} (${rel >= 0 ? '+' : ''}${rel.toFixed(0)}%)`, short: `${opp} pace ${ordn(rk)}`,
+    return {box: `${opp} pace`, label: `${opp} pace`, text: `${ordn(rk)} highest-scoring games of ${n} (${rel >= 0 ? '+' : ''}${rel.toFixed(0)}%)`, plain: `${opp} ${rel > 3 ? 'plays fast' : rel < -3 ? 'plays slow' : 'plays at a normal pace'}: their games have ${Math.abs(rel).toFixed(0)}% ${rel >= 0 ? 'more' : 'fewer'} points than an average game${rel > 3 ? ', so more chances for stats' : rel < -3 ? ', so fewer chances for stats' : ''}.`, short: `${opp} pace ${ordn(rk)}`,
             grade: muGrade((v / lg - 1) * 100, 3), tip: `${opp}'s games lately have ${rel >= 0 ? rel.toFixed(0) + '% more' : (-rel).toFixed(0) + '% fewer'} points than the average game (${ordn(rk)} of ${n}). Faster, higher-scoring games mean more stats to go around.`};
   }
   return null;
@@ -3073,11 +3085,14 @@ function muHtml(p, opp){
     if (!I) defs = `<p class="meta" style="font-size:12px">${p.mu && p.mu.opp !== opp ? 'Defender data is from an older slate. It refreshes with the next full NBA build.' : `No defender sample vs ${esc(opp)} yet (needs 15+ possessions this season or last). It comes from the full NBA build, not lines-only refreshes.`}</p>`;
     else {
       const base = I.m.base, small = I.rposs < 150;
-      defs = `<div class="pf-h3" style="margin-top:4px"><b>Who guards him on ${esc(opp)}</b><span class="meta">${base ? `his norm ${base} pts/100` : ''}</span></div>
-      <div class="ss-wrap"><table class="pft mu-t"><thead><tr><th>Defender</th><th class="r">Share</th><th class="r">Poss</th><th class="r">PTS/100</th><th class="r">vs norm</th><th class="r">FG</th><th class="r">3PT</th><th class="r">AST/100</th><th class="r">TOV/100</th></tr></thead><tbody>${I.rows.map(d => {
+      defs = `<div class="pf-h3" style="margin-top:4px"><b>Who guards him on ${esc(opp)}</b><span class="meta">${base ? `he usually scores ${base} per 100 plays` : ''}</span></div>
+      <div class="pl-list">${I.rows.map(d => {
         const df = base ? d.p100 - base : null, c = df == null || Math.abs(df) < 4 ? '' : (df > 0) === (side === 'over') ? 'pos' : 'neg', sh = d.sh || [Math.round(d.fgm), Math.round(d.fga), Math.round(d.f3m), Math.round(d.f3a)];
-        return `<tr class="${d.out ? 'out' : ''}"><td><b>${esc(d.n)}</b>${d.pos ? ` <span class="meta">${esc(d.pos)}</span>` : ''}${d.out ? ' <span class="pf-pill r" style="margin:0 0 0 4px;padding:1px 6px">out</span>' : ''}</td><td class="r"><b>${Math.round(d.share*100)}%</b></td><td class="r meta">${Math.round(d.rp || d.poss)}</td><td class="r">${d.p100.toFixed(1)}</td><td class="r"><b class="${c}">${df == null ? '—' : (df >= 0 ? '+' : '') + df.toFixed(1)}</b></td><td class="r">${sh[0]}/${sh[1]}</td><td class="r">${sh[2]}/${sh[3]}</td><td class="r">${d.a100.toFixed(1)}</td><td class="r">${d.t100.toFixed(1)}</td></tr>`; }).join('')}</tbody></table></div>
-      <p class="meta" style="font-size:11.5px;margin:6px 0 0">NBA tracking: every possession one of these players was his main defender, this season plus last (last season counts half). Share = how often each guards him. vs norm = points per 100 compared to his usual ${base || '?'}; ±4 counts as soft/tough.${I.rows.some(d => d.out) ? ' Players marked out are left out of the verdict.' : ''}${small ? ' <b>Small sample</b>: under 150 possessions in total, so treat it as a hint.' : ''} Rebounds aren't credited to a defender; see the H2H games below for those.</p>`;
+        const who = p.name.split(' ').slice(-1)[0], chip = df == null ? 'No baseline' : Math.abs(df) < 4 ? 'About normal' : df > 0 ? 'Easy matchup for him' : 'Tough on him';
+        return `<div class="pl-it ${d.out ? 'out' : ''}"><div class="pl-hd"><b>${esc(d.n)}${d.pos ? ` <span class="meta">${esc(d.pos)}</span>` : ''}${d.out ? ' <span class="pf-pill r" style="margin:0 0 0 4px;padding:1px 6px">out</span>' : ''}</b><span class="pl-chip ${c}">${chip}</span></div>
+          <p>Guards ${esc(who)} on <b>${Math.round(d.share*100)}%</b> of his plays (${Math.round(d.rp || d.poss)} so far). ${esc(who)} scores <b>${d.p100.toFixed(1)}</b> points per 100 plays against him${df == null ? '.' : `, ${Math.abs(df) < 1 ? 'about his usual' : `${Math.abs(df).toFixed(1)} ${df > 0 ? 'more' : 'fewer'} than his usual ${base}`}.`}</p>
+          <p class="pl-sm">Shots ${sh[0]} of ${sh[1]} · threes ${sh[2]} of ${sh[3]} · ${d.a100.toFixed(1)} assists and ${d.t100.toFixed(1)} turnovers per 100</p></div>`; }).join('')}</div>
+      <p class="meta" style="font-size:11.5px;margin:6px 0 0">From NBA tracking: every play where one of these players was his main defender, this season plus last (last season counts half). A gap of 4+ points per 100 plays counts as easy or tough.${I.rows.some(d => d.out) ? ' Players marked out are left out of the verdict.' : ''}${small ? ' <b>Small sample</b>: under 150 possessions in total, so treat it as a hint.' : ''} Rebounds aren't credited to a defender; see the H2H games below for those.</p>`;
     }
   }
   return `<div class="pf-h3" style="margin-top:12px"><b>Matchup check: ${esc(k)} ${side}</b></div>${sigBox}${verdict}${defs}`;
@@ -3352,23 +3367,33 @@ function renderQuick(p, r){
   const box = $('#pfQuick'); if (!box) return;
   const k = S.stat, side = S.side, line = S.line, opp = p.next && p.next.opp;
   const fav = g => !g || g === 'neutral' ? 'mid' : (g === 'soft') === (side === 'over') ? 'good' : 'bad';   // does this signal help my side?
-  const word = c => c === 'good' ? 'helps' : c === 'bad' ? 'hurts' : 'neutral';
+  const word = c => c === 'good' ? `Good for ${side}` : c === 'bad' ? `Bad for ${side}` : 'No effect';
   const rows = [];
   let V = null; try { V = opp ? muVerdict(p, opp, k) : null; } catch(e) {}
+  const noun = (STATS[k] ? STATS[k].n : k).toLowerCase(), who = p.name.split(' ').slice(-1)[0];
+  const howMuch = (v, base = 'usual') => Math.abs(v) < 3 ? `about their ${base} ${noun}` : `${Math.abs(v) < 8 ? 'a few ' : Math.abs(v) >= 15 ? 'a lot ' : ''}${v > 0 ? 'more' : 'fewer'} ${noun} than ${base}`;
   if (V) {
-    if (V.I && V.I.grade) rows.push([fav(V.I.grade), 'Defenders', V.I.edge != null ? `${V.I.edge >= 0 ? '+' : ''}${V.I.edge.toFixed(1)} ${V.I.mode === 'ast' ? 'assists' : 'points'} per 100 vs his normal` : '']);
-    if (V.team) rows.push([fav(V.team), V.goalie ? `Goalies vs ${opp}` : `${opp} defense on ${STATS[k] ? STATS[k].n.toLowerCase() : k}`, V.d && V.d.sv ? `allows ${V.d.sv}${V.d.rk ? ', ' + V.d.rk : ''}` : '']);
-    if (V.pos && !V.goalie) rows.push([fav(V.pos), `${opp} vs ${V.posNm || 'his position'}`, V.posTxt || '']);
-    if (V.GM) rows.push([fav(V.GM.grade), V.GM.box || V.GM.label, V.GM.text]);
-    if (V.H && V.H.grade) rows.push([fav(V.H.grade), `Head to head vs ${opp}`, `${V.H.rel != null ? (V.H.rel >= 0 ? '+' : '') + Math.round(V.H.rel * 100) + '% vs his normal' : V.H.hr != null ? (V.H.hr >= 0 ? '+' : '') + Math.round(V.H.hr * 100) + '% hit rate' : ''} in ${V.H.n} game${V.H.n > 1 ? 's' : ''}`]);
+    if (V.I && V.I.grade && V.I.edge != null) rows.push([fav(V.I.grade), 'His likely defenders',
+      V.I.edge > .5 ? `The players likely guarding him give up more than usual (+${V.I.edge.toFixed(1)} per 100 possessions).` : V.I.edge < -.5 ? `The players likely guarding him are tough: they hold scorers below normal (${V.I.edge.toFixed(1)} per 100 possessions).` : 'The players likely guarding him are about average.']);
+    if (V.team && V.d) { const e = DEF[opp] && DEF[opp][k], easy = e ? e.rank : null, tough = e ? DEF_N - e.rank + 1 : null;
+      rows.push([fav(V.team), V.goalie ? `Goalies vs ${opp}` : `${opp} defense`,
+        `${V.goalie ? 'Goalies make' : 'Players get'} ${howMuch(V.d.v)} against ${opp} (${V.d.sv})${easy && easy <= 8 ? `: one of the easiest teams for ${noun}` : tough && tough <= 8 ? `: one of the hardest teams for ${noun}` : ''}.`]); }
+    if (V.pos && !V.goalie && V.posTxt) { const m = /^(\d+)\w* of (\d+)/.exec(V.posTxt), rk = m ? +m[1] : 0, n = m ? +m[2] : 0, grp = (V.posNm || 'his position').toLowerCase();
+      rows.push([fav(V.pos), `${V.posNm || 'His position'} vs ${opp}`, V.pos === 'tough' ? `${opp} is good at stopping ${grp} (${ordn(rk)} toughest of ${n}).` : V.pos === 'soft' ? `${opp} is weak against ${grp} (${ordn(n - rk + 1)} easiest of ${n}).` : `${opp} is about average against ${grp}.`]); }
+    if (V.GM) rows.push([fav(V.GM.grade), V.GM.box || V.GM.label, V.GM.plain || V.GM.text]);
+    if (V.H && V.H.grade && V.H.n) { const rel = V.H.rel != null ? Math.round(V.H.rel * 100) : null;
+      rows.push([fav(V.H.grade), `His history vs ${opp}`, rel != null ? `In ${V.H.n} game${V.H.n > 1 ? 's' : ''} vs ${opp}, ${who} has put up ${howMuch(rel, 'his normal').replace('their his', 'his')} (${rel >= 0 ? '+' : ''}${rel}%).` : `${V.H.n} game${V.H.n > 1 ? 's' : ''} vs ${opp}.`]); }
   }
   let M = null; try { M = mktInfo(p, k, line, side); } catch(e) {}
   if (M && (M.moved || M.sharp != null)) {
-    const bad = M.against, good = M.backs;
-    rows.push([bad ? 'bad' : good ? 'good' : 'mid', 'Market', [M.moved ? `${bookName(M.book)} ${M.moved < 0 ? 'lowered' : 'raised'} it from ${M.from}` : '', M.sharp != null ? `sharp books ${Math.round(M.sharp * 100)}% ${side}` : ''].filter(Boolean).join(' · ')]);
+    const parts = [];
+    if (M.moved) parts.push(`${bookName(M.book)} ${M.moved < 0 ? 'lowered' : 'raised'} the line from ${M.from} to ${line}, which usually means the books expect ${M.moved < 0 ? 'less' : 'more'}.`);
+    if (M.sharp != null) parts.push(`The sharpest books give the ${side} a ${Math.round(M.sharp * 100)}% chance.`);
+    rows.push([M.against ? 'bad' : M.backs ? 'good' : 'mid', 'Betting market', parts.join(' ')]);
   }
-  if (r.nextRest === 1) rows.push([side === 'over' ? 'bad' : 'good', 'Rest', `Back-to-back${r.B2B.h + r.B2B.m ? ` (${r.B2B.h} of ${r.B2B.h + r.B2B.m} ${side} on B2Bs)` : ''}`]);
-  if (r.oa && r.oa.det && r.oa.det.length) rows.push([Math.abs(r.oa.adj) < .25 ? 'mid' : (r.oa.adj >= 0) === (side === 'over') ? 'good' : 'bad', 'Teammates out', `${r.oa.det.map(x => x.t.name.split(' ').slice(-1)[0]).join(', ')}: ${r.oa.adj >= 0 ? '+' : ''}${f1(r.oa.adj)}`]);
+  if (r.nextRest === 1) rows.push([side === 'over' ? 'bad' : 'good', 'Back-to-back', `Second game in two nights: players usually put up a bit less${r.B2B.h + r.B2B.m ? ` (he's gone ${side} in ${r.B2B.h} of ${r.B2B.h + r.B2B.m} back-to-backs)` : ''}.`]);
+  if (r.oa && r.oa.det && r.oa.det.length) rows.push([Math.abs(r.oa.adj) < .25 ? 'mid' : (r.oa.adj >= 0) === (side === 'over') ? 'good' : 'bad', 'Teammates out',
+    `With ${r.oa.det.map(x => x.t.name.split(' ').slice(-1)[0]).join(', ')} out, he usually gets ${Math.abs(r.oa.adj) < .25 ? 'about the same' : (r.oa.adj > 0 ? 'more' : 'less') + ` (${r.oa.adj >= 0 ? '+' : ''}${f1(r.oa.adj)} ${noun})`}.`]);
   const edge = r.prob - implied(S.odds);
   const goodN = rows.filter(x => x[0] === 'good').length, badN = rows.filter(x => x[0] === 'bad').length;
   const vcls = edge >= .03 && goodN >= badN ? 'good' : edge < 0 || badN > goodN ? 'bad' : 'mid';
@@ -3381,7 +3406,7 @@ function renderQuick(p, r){
       <div><small>Proj</small><b>${f1(r.proj)}</b></div>
       <div><small>L10 hit</small><b class="${r.L10.pct >= .6 ? 'pos' : r.L10.pct < .45 ? 'neg' : ''}">${r.L10.h + r.L10.m ? pct(r.L10.pct) : '—'}</b></div>
     </div>
-    <div class="qk-rows">${rows.length ? rows.map(([c, t, d]) => `<div class="qk-r ${c}"><span class="i">${c === 'good' ? '✓' : c === 'bad' ? '✗' : '–'}</span><span><b>${esc(t)}</b>${d ? ` <span class="meta">${esc(d)}</span>` : ''}</span><em>${word(c)}</em></div>`).join('')
+    <div class="qk-rows">${rows.length ? rows.map(([c, t, d]) => `<div class="qk-r ${c}"><span class="i">${c === 'good' ? '✓' : c === 'bad' ? '✗' : '–'}</span><span><b>${esc(t)}</b>${d ? `<span class="qk-d">${esc(d)}</span>` : ''}</span><em>${word(c)}</em></div>`).join('')
       : `<div class="qk-r mid"><span class="i">–</span><span>${opp ? 'Not enough matchup data yet.' : 'No game found for the next slate.'}</span><em></em></div>`}</div>`;
 }
 function renderAnalyzer(){
@@ -4480,15 +4505,19 @@ function schedPlayerHtml(p){
     const vals = gs.map(g => statVal(g, S.stat)), rel = gs.map(g => { const a = avgOf[seasonOf(g.d)]; return a >= 1 ? statVal(g, S.stat)/a - 1 : 0; });
     const h = hitInfo(vals, S.line, S.side), n = h.h + h.m;
     const lg = E.rows.find(r => r.grp === grp && r.lab === lab), sk = E.stats.includes(S.stat) ? S.stat : null, lv = lg && sk && lg.s[sk] && lg.s[sk].length >= 30 ? mean(lg.s[sk]) : null;
-    return `<tr><td><b>${esc(lab)}</b>${lv != null ? `<p class="sub">League: ${lv >= 0 ? '+' : ''}${(lv*100).toFixed(1)}% ${esc(sk)}</p>` : ''}</td><td class="r meta">${gs.length}</td><td class="r">${gs.length ? f1(mean(vals)) : '—'}</td>
-      <td class="r ${gs.length >= 3 ? (mean(rel) >= .03 ? 'pos' : mean(rel) <= -.03 ? 'neg' : '') : ''}">${gs.length ? `${mean(rel) >= 0 ? '+' : ''}${(mean(rel)*100).toFixed(0)}%` : '—'}</td><td class="r">${n ? `${h.h}/${n}` : '—'}</td></tr>`; }).join('');
+    const sn = (STATS[S.stat] ? STATS[S.stat].n : S.stat).toLowerCase(), mr = gs.length ? mean(rel) : 0, pc = Math.round(Math.abs(mr) * 100);
+    const good = gs.length >= 3 && Math.abs(mr) >= .03 ? ((mr > 0) === (S.side === 'over') ? 'pos' : 'neg') : '';
+    const chip = gs.length < 3 ? 'Few games' : Math.abs(mr) < .03 ? 'About his usual' : `${pc}% ${mr > 0 ? 'more' : 'less'}`;
+    const lgTxt = lv != null ? ` Around the league, players get ${Math.abs(lv) < .01 ? 'about their usual' : `${Math.abs(lv*100).toFixed(1)}% ${lv > 0 ? 'more' : 'fewer'}`} ${esc((STATS[sk] ? STATS[sk].n : sk).toLowerCase())} in this spot.` : '';
+    return `<div class="pl-it"><div class="pl-hd"><b>${esc(lab)}</b><span class="pl-chip ${good}">${chip}</span></div>
+      <p>${gs.length ? `In <b>${gs.length}</b> game${gs.length > 1 ? 's' : ''} like this he averaged <b>${f1(mean(vals))}</b> ${esc(sn)}${Math.abs(mr) >= .03 ? ` (${pc}% ${mr > 0 ? 'more' : 'less'} than usual)` : ' (about his usual)'}${n ? ` and went ${S.side} ${S.line} in <b>${h.h} of ${n}</b>` : ''}.` : 'No games like this on file yet.'}${lgTxt}</p></div>`; }).join('');
   const sa = schedAdj(p, S.stat, S.side);
   return `<div class="sch-box"><div class="pf-h3"><b>Schedule tonight</b>${sa.adj ? `<span class="pf-pill ${sa.adj > 0 ? 'g' : 'r'}">${sa.adj > 0 ? '+' : ''}${(sa.adj*100).toFixed(1)} pts to the ${S.side}</span>` : ''}</div>
     <div>${[f.rest === 1 ? '<span class="pf-pill r">Back-to-back</span>' : `<span class="pf-pill ${f.rest >= 3 ? 'g' : 'n'}">${f.rest - 1} day${f.rest === 2 ? '' : 's'} off</span>`,
       f.home ? '<span class="pf-pill n">Home</span>' : `<span class="pf-pill ${f.road >= 4 ? 'r' : 'n'}">Road game ${f.road}</span>`,
       f.tz != null && f.tz !== 0 ? `<span class="pf-pill ${f.tz >= 2 ? 'r' : 'n'}">${Math.abs(f.tz)} zone${Math.abs(f.tz) > 1 ? 's' : ''} ${f.tz > 0 ? 'east' : 'west'}</span>` : '',
       `<span class="pf-pill ${f.g7 >= 4 ? 'r' : 'n'}">${f.g7} games in 7 days</span>`].join('')}</div>
-    <table class="pft" style="margin-top:8px"><thead><tr><th>His games in these spots</th><th class="r">G</th><th class="r">Avg ${esc(S.stat)}</th><th class="r">vs usual</th><th class="r">${S.side === 'over' ? 'Over' : 'Under'} ${S.line}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    <p class="meta" style="margin:10px 0 0;font-size:12.5px">How he's done in games like tonight's:</p><div class="pl-list">${rows}</div></div>`;
 }
 /* ---------- Player tab > Schedule: how THIS player does in every rest / travel / road-trip spot ---------- */
 function schedSplitsHtml(p){
@@ -6853,7 +6882,7 @@ function renderTeams(){
     const best = spots.filter(s => s.f >= 1.06).sort((a, b) => b.f - a.f).slice(0, 3), worst = spots.filter(s => s.f <= .94).sort((a, b) => a.f - b.f).slice(0, 2);
     const vsPlayers = s => opp ? S.players.filter(p => p.team === opp && p.next && p.next.opp === t && (!s.g || posGrp(p) === s.g) && entries(p, s.k).length).slice(0, 4) : [];
     const betRow = (s, good) => { const ps = vsPlayers(s);
-      return `<div class="${good ? 'good' : 'bad'}"><span class="i">${good ? '✓' : '✗'}</span><span><b>${good ? 'Overs' : 'Unders'}: ${esc(s.gn)} ${esc(STATS[s.k].n.toLowerCase())}</b> <span class="meta">${tmPct(s.f)} vs normal, ${good ? ordn(s.rank) + ' easiest' : ordn(N - s.rank + 1) + ' toughest'}</span>
+      return `<div class="${good ? 'good' : 'bad'}"><span class="i">${good ? '✓' : '✗'}</span><span><b>${good ? 'Bet overs' : 'Lean unders'}: ${esc(s.gn)}, ${esc(STATS[s.k].n.toLowerCase())}</b> <span class="meta">${esc(s.gn)} get ${Math.round(Math.abs(s.f - 1) * 100)}% ${good ? 'more' : 'fewer'} ${esc(STATS[s.k].n.toLowerCase())} than usual vs ${esc(t)}${good ? (s.rank <= 5 ? ', one of the easiest teams for it' : '') : (N - s.rank + 1 <= 5 ? ', one of the hardest teams for it' : '')}.</span>
         ${ps.length ? `<div class="tmc-ppl">${ps.map(p => `<button data-tmp="${p.id}" data-tms="${esc(s.k)}">${esc(p.name)} ${(entries(p, s.k)[0] || {}).line ?? ''}</button>`).join('')}</div>` : ''}</span></div>`; };
     return `<div class="tmc">
       <div class="tmc-hd"><b>${esc(t)}</b><span class="nx">${opp ? `${nx.home ? 'vs' : '@'} <b>${esc(opp)}</b>${nx.date ? '<br>' + esc(gameWhen(nx)) : ''}` : 'No game on the next slate'}</span></div>
