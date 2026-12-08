@@ -1214,6 +1214,16 @@ details.inj{margin-top:22px!important}
 .tmc-ppl{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
 .tmc-ppl button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);white-space:nowrap}
 .tmc-ppl button:hover{border-color:var(--ball)}
+.tmc-grid .c{text-align:center;border-radius:8px;padding:5px 2px;font-weight:800;background:var(--panel);color:var(--muted);font-size:12px;line-height:1.25}
+.tmc-grid .c b{display:block;font-size:13px;letter-spacing:.01em;color:var(--ink)}
+.tmc-grid .c.na{color:var(--muted);opacity:.5}
+.tmc-grid .c.g2{background:#0f3d2c;color:#8dffc6} .tmc-grid .c.g2 b{color:#5dffaa}
+.tmc-grid .c.g3{background:#0f8a52;color:#eafff4} .tmc-grid .c.g3 b{color:#fff}
+.tmc-grid .c.r2{background:#45182a;color:#ffb3c2} .tmc-grid .c.r2 b{color:#ff8aa1}
+.tmc-grid .c.r3{background:#b02a47;color:#fff0f3} .tmc-grid .c.r3 b{color:#fff}
+.tmc-grid .c small{display:block;font-size:10px;font-weight:600;opacity:.9}
+.tm-key{margin:-2px 0 8px;font-size:12px;color:var(--muted)} .tm-key .k{display:inline-block;padding:0 7px;border-radius:6px;font-weight:800;background:var(--panel);color:var(--ink)}
+.tm-key .k.g{background:#0f8a52;color:#fff} .tm-key .k.r{background:#b02a47;color:#fff}
 @media(max-width:640px){ .tm-list{grid-template-columns:1fr} .tm-f{grid-template-columns:1fr 1fr} .tm-f .seg,.tm-f #tmQ{grid-column:1/-1} }
 
 .pl-list{display:grid;gap:6px;margin-top:6px}
@@ -6835,7 +6845,7 @@ function tmOffense(){
   tmOffense.k = key; return tmOffense.v = out;
 }
 function tmMain(){ const m = (CFG.main || Object.keys(STATS)).filter(k => STATS[k]); return m.slice(0, SPORT === 'nba' ? 6 : 5); }
-const tmCls = f => !isFinite(f) ? '' : f >= 1.1 ? 'g3' : f >= 1.04 ? 'g2' : f <= .9 ? 'r3' : f <= .96 ? 'r2' : '';
+const tmCls = f => !isFinite(f) ? '' : f >= 1.1 ? 'g3' : f >= 1.05 ? 'g2' : f <= .9 ? 'r3' : f <= .95 ? 'r2' : '';
 const tmPct = f => isFinite(f) ? `${f >= 1 ? '+' : ''}${Math.round((f - 1) * 100)}%` : '—';
 function tmScoreD(t, D){   // how easy this defense is: average "allows vs normal" over the chosen stat, or the main stats
   const ks = S.tm.stat ? [S.tm.stat] : tmMain(), src = S.tm.pos ? (D.pos[S.tm.pos] || {})[t] : D.all[t]; if (!src) return NaN;
@@ -6874,7 +6884,13 @@ function renderTeams(){
     const dS = sd(t), oS = so(t);
     const rkD = [...Object.keys(D.all)].sort((a, b) => z(sd(b)) - z(sd(a))).indexOf(t) + 1, rkO = Object.keys(O).sort((a, b) => z(so(b)) - z(so(a))).indexOf(t) + 1;
     const head = ks.map(k => `<span class="h">${esc(k.length > 9 ? (STATS[k].n.split(' ')[0]) : k)}</span>`).join('');
-    const row = (label, src, g) => `<span class="rl">${esc(label)}</span>` + ks.map(k => { const v = src && src[k] && (!g || rel(g, k)) ? src[k] : null; return `<span class="c ${tmCls(v && v.f)}" title="${esc(STATS[k].n)}: ${v ? tmPct(v.f) + ', ' + ordn(v.rank) + ' of ' + N : 'no data'}">${v ? tmPct(v.f) : '—'}<small>${v ? ordn(v.rank) : ''}</small></span>`; }).join('');
+    // each cell: a plain word on top (Easy / Hard / Avg, or Strong / Weak for offense), the % and the rank in words below
+    const row = (label, src, g, off) => `<span class="rl">${esc(label)}</span>` + ks.map(k => { const v = src && src[k] && (!g || rel(g, k)) ? src[k] : null;
+      if (!v) return `<span class="c na">—</span>`;
+      const cls = tmCls(v.f), up = v.f >= 1, n = off ? Object.keys(O).length : N;
+      const word = !cls ? 'Avg' : off ? (up ? 'Strong' : 'Weak') : (up ? 'Easy' : 'Hard');
+      const rk = off ? (up ? `#${v.rank} best` : `#${n - v.rank + 1} worst`) : (up ? `#${v.rank} easiest` : `#${n - v.rank + 1} hardest`);
+      return `<span class="c ${cls}" title="${esc(STATS[k].n)}: ${off ? esc(t) + ' puts up' : 'players get'} ${Math.abs(Math.round((v.f - 1) * 100))}% ${up ? 'more' : 'less'} than ${off ? 'an average team' : 'usual'} (${rk} of ${n})"><b>${word}</b>${tmPct(v.f)}<small>${cls ? rk : ''}</small></span>`; }).join('');
     // the best and worst spots to attack: (position, stat) pairs this defense gives up most / least
     const spots = [];
     groups.forEach(([g, gn]) => { const src = (D.pos[g] || {})[t]; if (!src) return; ks.forEach(k => { if (src[k] && isFinite(src[k].f) && rel(g, k)) spots.push({g, gn, k, f: src[k].f, rank: src[k].rank}); }); });
@@ -6891,10 +6907,10 @@ function renderTeams(){
         <span class="${oS >= 1.04 ? 'good' : oS <= .96 ? 'bad' : ''}">Offense: ${isFinite(oS) ? tmPct(oS) : '—'} (${ordn(rkO)} best)</span>
       </div>
       ${best.length || worst.length ? `<h4>What to bet against ${esc(t)}</h4><div class="tmc-bet">${best.map(s => betRow(s, true)).join('')}${worst.map(s => betRow(s, false)).join('')}</div>` : ''}
-      <h4>What they allow (vs normal, rank of ${N})</h4>
+      <h4>What players get against ${esc(t)}</h4><p class="tm-key"><span class="k g">Easy</span> players get more than usual: lean <b>over</b> · <span class="k r">Hard</span> players get less: lean <b>under</b> · <span class="k">Avg</span> within 5%</p>
       <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row('All', D.all[t])}${groups.map(([g, gn]) => row('vs ' + gn, (D.pos[g] || {})[t], g)).join('')}</div>
-      <h4>Their offense (vs league)</h4>
-      <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row(t, O[t])}</div>
+      <h4>What ${esc(t)} puts up (vs an average team)</h4>
+      <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row(t, O[t], null, true)}</div>
     </div>`;
   }).join('');
 }
