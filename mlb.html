@@ -834,6 +834,10 @@ main{padding-bottom:90px}
 .pjc{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:10px}
 .pjc-top{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
 .pjc-who{min-width:0;cursor:pointer}
+.pjc-why{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:12.5px;line-height:1.35}
+.pjc-why .wh{font-weight:700;color:var(--ink);margin-bottom:4px}.pjc-why .wh span{font-weight:500;color:var(--muted)}
+.pjc-why ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}.pjc-why li{display:flex;gap:6px;color:var(--ink)}.pjc-why li i{font-style:normal;font-weight:800;width:12px;flex:none}
+.pjc-why li.pos i,.pjc-why .pos{color:var(--over)}.pjc-why li.neg i,.pjc-why .neg{color:var(--under)}.pjc-why .ws{margin-top:4px;color:var(--muted);font-size:12px}
 .pjc-who b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pjc-who b small{font-weight:600;color:var(--muted);font-size:12px;margin-left:3px}
 .pjc-who .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1562,7 +1566,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
       <div class="bd-hd"><h2 style="margin:0">Shooting zones</h2><div class="seg" id="zoneMode"><button data-zm="match">Matchup</button><button data-zm="player">Player</button><button data-zm="def">Opp defense</button></div></div>
       <p class="sub" id="zoneSub" style="margin-top:6px"></p>
       <div id="zoneBody"></div>
-    </div><div id="shootX" class="nba-only"></div></div><div id="pfC-schedule" hidden></div><div id="pfC-similar" hidden></div>
+    </div><div id="shootX" class="nba-only"></div><div id="ladX"></div></div><div id="pfC-schedule" hidden></div><div id="pfC-similar" hidden></div>
         <div id="pfC-injuries" hidden><div id="anInj"></div><div id="pfC-injList"></div></div>
       </div></div>
     </div>
@@ -2183,7 +2187,7 @@ function validate(d){
     id: String(p.id ?? 'p'+i), name:String(p.name), team:String(p.team||''), pos:String(p.pos||''), status: p.status ? String(p.status) : '', prevTeam: p.prev_team ? String(p.prev_team) : '',
     next: p.next && p.next.opp ? {opp:String(p.next.opp), home:!!p.next.home, date:String(p.next.date||''), time:String(p.next.time||''), total: isFinite(+p.next.total) && p.next.total !== null && p.next.total !== '' ? +p.next.total : null} : null,
     lines: normLines(p.lines), mu: p.mu && typeof p.mu === "object" && Array.isArray(p.mu.defs) ? p.mu : null,
-    games: p.games.filter(g => g && g.d).map(g => { const o = {d:String(g.d).slice(0,10), opp:String(g.opp||''), h:g.h?1:0, tm: g.tm ? String(g.tm) : '', min: SHOWMIN ? (+g.min||0) : 60}; BASE.forEach(f => o[f] = +g[f]||0); return o; })
+    games: p.games.filter(g => g && g.d).map(g => { const o = {d:String(g.d).slice(0,10), opp:String(g.opp||''), h:g.h?1:0, tm: g.tm ? String(g.tm) : '', min: SHOWMIN ? (+g.min||0) : 60}; BASE.forEach(f => o[f] = +g[f]||0); if (g.ga != null) o.ga = +g.ga || 0; return o; })
                 .sort((a,b) => a.d < b.d ? 1 : -1)
   })).filter(p => p.games.length);
   if (!players.length) throw new Error('No players with game logs in that file.');
@@ -2594,6 +2598,57 @@ function renderShootX(p){
   } else if (opp) html += `<p class="meta" style="margin-top:14px">Play types show up after the next full morning run of the NBA script.</p>`;
   el.innerHTML = html;
 }
+/* ---------- Shots (NHL) / Ladder (other sports): how often he clears each line ---------- */
+function ladderHtml(p){
+  const isG = SPORT === 'nhl' && posGrp(p) === 'G';
+  const k = SPORT === 'nhl' ? (isG ? 'Saves' : 'SOG') : S.stat;
+  if (!STATS[k]) return '';
+  const hc = v => !isFinite(v) ? 'hc-n' : v >= .7 ? 'hc-g3' : v > .5 ? 'hc-g2' : v === .5 ? 'hc-n' : v > .3 ? 'hc-r2' : 'hc-r3';
+  const nm = STATS[k].n, noun = ((CFG.words && CFG.words[k]) || nm).toLowerCase(), opp = p.next && p.next.opp, cs = curSeason();
+  const gs = p.games.filter(g => !(S.minMin > 0) || (+g.min || 0) >= S.minMin);
+  if (gs.length < 3) return '<p class="meta">Not enough games on file.</p>';
+  const val = g => +statVal(g, k) || 0, vals = gs.map(val);
+  let szn = gs.filter(g => seasonOf(g.d) === cs), sznLbl = seaLabel(cs);
+  if (szn.length < 5) { szn = gs.filter(g => seasonOf(g.d) === cs - 1); sznLbl = seaLabel(cs - 1); }
+  const sv = szn.map(val), vs = opp ? gs.filter(g => g.opp === opp).map(val) : [];
+  const bk = bookFor(p, k), line = S.stat === k && isFinite(+S.line) ? +S.line : bk ? +bk.line : Math.max(.5, Math.round(mean(vals.slice(0, 10))) - .5);
+  const avg = mean(sv.length ? sv : vals.slice(0, 20)), step = avg >= 12 ? Math.max(1, Math.round(avg * .08)) : 1;
+  const T = [-2, -1, 0, 1, 2].map(i => +(line + i * step).toFixed(1)).filter(t => t > 0);
+  const cols = [['L5', vals.slice(0, 5)], ['L10', vals.slice(0, 10)], ['L20', vals.slice(0, 20)], [sznLbl, sv]].concat(vs.length ? [[`vs ${opp}`, vs]] : []);
+  const cell = (a, t) => { if (!a.length) return '<td class="hc hc-n"><span>—</span></td>'; const h = a.filter(v => v > t).length, r = h / a.length; return `<td class="hc ${hc(r)}"><span>${pct(r)}<small style="display:block;font-size:10px;opacity:.8">${h}/${a.length}</small></span></td>`; };
+  const nice = t => Number.isInteger(t + .5) ? `${t + .5}+` : `over ${t}`;
+  let html = `<div class="pf-h3"><b>${esc(nm)}: how often he clears each line</b></div>
+    <table class="pft"><thead><tr><th>Line</th>${cols.map(c => `<th class="r">${esc(c[0])}</th>`).join('')}</tr></thead><tbody>${T.map(t => `<tr class="${t === line ? 'cur' : ''}"><td><b>${t}</b><p class="sub">${nice(t)}${t === line ? ' · tonight' : ''}</p></td>${cols.map(c => cell(c[1], t)).join('')}</tr>`).join('')}</tbody></table>`;
+  // the numbers behind it, in plain words
+  const say = [];
+  const sum = (a, f) => a.reduce((m, g) => m + (+f(g) || 0), 0);
+  const l10 = gs.slice(0, 10), mi10 = mean(l10.map(g => +g.min || 0)), miS = mean(szn.map(g => +g.min || 0));
+  say.push(`He's averaging <b>${f1(mean(vals.slice(0, 5)))}</b> ${esc(noun)} his last 5, <b>${f1(mean(vals.slice(0, 10)))}</b> his last 10 and <b>${f1(avg)}</b> in ${esc(sznLbl)}.`);
+  if (SPORT === 'nhl' && !isG) {
+    const s60 = sum(szn, g => g.min) ? sum(szn, g => g.sog) / sum(szn, g => g.min) * 60 : NaN, sh = sum(szn, g => g.sog) ? sum(szn, g => g.gl) / sum(szn, g => g.sog) : NaN;
+    if (isFinite(mi10) && isFinite(miS) && miS > 0) say.push(`Ice time: <b>${f1(mi10)} min</b> a game lately vs ${f1(miS)} on the season${mi10 > miS * 1.06 ? ' (more ice time = more chances to shoot)' : mi10 < miS * .94 ? ' (less ice time lately, fewer chances)' : ''}.`);
+    if (isFinite(s60)) say.push(`That's <b>${f1(s60)}</b> shots per 60 minutes of ice time.`);
+    if (isFinite(sh)) say.push(`${pct(sh)} of his shots go in (league norm is about 10%), useful for goal props.`);
+  }
+  if (isG) {
+    const sa = szn.map(g => (+g.sv || 0) + (+g.ga || 0)), svp = sum(szn, g => g.sv) / (sum(szn, g => g.sv) + sum(szn, g => g.ga));
+    if (sa.length) say.push(`He faces <b>${f1(mean(sa))}</b> shots a game${isFinite(svp) && szn.some(g => g.ga) ? ` and stops <b>${(svp * 100).toFixed(1)}%</b> of them (league norm is about 90%)` : ''}.`);
+  }
+  if (opp) {
+    try { const grp = posGrp(p); let D = dvp(grp, cs); if (!D.by.szn.per[opp]) D = dvp(grp, cs - 1);
+      const per = D.by.szn.per[opp] && D.by.szn.per[opp][k], rk = D.by.szn.rk[opp] && D.by.szn.rk[opp][k];
+      if (isG) { const d = defText(opp, k); if (d) say.push(`Goalies facing ${esc(opp)} make ${d.v > 3 ? 'more' : d.v < -3 ? 'fewer' : 'about their normal'} saves than usual (${d.sv}).`); }
+      else if (isFinite(per) && rk) say.push(`${esc(opp)} gives up <b>${f1(per)}</b> ${esc(noun)} a game to ${esc(POSNM[grp] && /^[A-Z]{2}/.test(POSNM[grp]) ? POSNM[grp] : (POSNM[grp] || 'his position').toLowerCase())}: ${rk <= D.n / 3 ? `one of the fewest (${ordn(rk)} toughest of ${D.n}), leans under` : rk > 2 * D.n / 3 ? `one of the most (${ordn(D.n - rk + 1)} easiest of ${D.n}), leans over` : `about average (${ordn(rk)} of ${D.n})`}.`);
+    } catch(e) {}
+    if (vs.length) say.push(`In ${vs.length} game${vs.length > 1 ? 's' : ''} vs ${esc(opp)} he's averaged ${f1(mean(vs))}.`);
+  }
+  html += `<div class="pf-h3" style="margin-top:14px"><b>The numbers behind it</b></div><ul class="lad-say" style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:13.5px;line-height:1.4">${say.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  // last 10 games, newest first
+  html += `<div class="pf-h3" style="margin-top:14px"><b>Last 10 games vs ${line}</b></div><div style="display:flex;flex-wrap:wrap;gap:6px">${gs.slice(0, 10).map(g => { const v = val(g), ok = v > line;
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:5px 8px;text-align:center;min-width:52px;background:${ok ? 'rgba(43,255,136,.12)' : 'rgba(255,77,109,.12)'}"><b style="font-size:16px;color:${ok ? 'var(--over)' : 'var(--under)'}">${v}</b><div class="meta" style="font-size:10.5px">${esc(String(g.d).slice(5).replace('-', '/'))} ${g.h ? 'vs' : '@'} ${esc(g.opp)}${SPORT === 'nhl' && g.min ? `<br>${f1(+g.min)} min` : ''}</div></div>`; }).join('')}</div>
+    <p class="meta" style="font-size:12px;margin:8px 0 0">Green = over ${line}, red = under. ${S.stat === k ? 'Change the line above to move the ladder.' : `This panel always shows ${esc(noun)}.`}</p>`;
+  return html;
+}
 /* ---------- Projections tab: every line on the slate in one sortable table ---------- */
 S.pj = Object.assign({side:'over', q:'', game:'', stat:'', app:'', mod:'', odds:'', sort:'l10', dir:-1, n:150}, lsGet(LSP+'pj') || {}, {q:'', n:150});
 const pjSave = () => lsSet(LSP+'pj', {side:S.pj.side, game:S.pj.game, stat:S.pj.stat, app:S.pj.app, mod:S.pj.mod, odds:S.pj.odds, sort:S.pj.sort, dir:S.pj.dir});
@@ -2670,17 +2725,33 @@ function muDir(x){ const V = rowMu(x); if (!V || !V.lean || V.status === 'confli
 function rowSignals(x){
   if (x._sg) return x._sg;
   const side = S.pj.side, out = [], dir = g => !g || g === 'neutral' ? 0 : (g === 'soft') === (side === 'over') ? 1 : -1;
-  const V = rowMu(x);
-  if (V) V.sig.forEach(([name, g]) => out.push([name, dir(g)]));
+  const V = rowMu(x), opp = x.p.next && x.p.next.opp, noun = (CFG.words && CFG.words[x.k]) || STATS[x.k].n.toLowerCase(), M = rowMk(x);
   const r = x.ev;
-  if (r && r.L10 && r.L10.n >= 3) out.push(['Recent form', r.L10.pct >= .6 ? 1 : r.L10.pct <= .4 ? -1 : 0]);
+  if (r && r.L10 && r.L10.n >= 3) out.push(['Recent form', r.L10.pct >= .6 ? 1 : r.L10.pct <= .4 ? -1 : 0, `${f1(x.a10)} avg last 10, ${side} in ${r.L10.h} of ${r.L10.n}`]);
+  if (V) V.sig.forEach(([name, g]) => { let t = name;
+    if (name === 'Defenders') t = g === 'soft' ? 'his defenders give up more' : g === 'tough' ? 'his defenders are tough' : 'average defenders';
+    else if (name === 'Team D' || /^Goalies vs/.test(name)) t = `${opp} ${g === 'soft' ? 'gives up more' : g === 'tough' ? 'gives up fewer' : 'is average on'} ${noun}${V.d ? ` (${V.d.sv})` : ''}`;
+    else if (/^D vs/.test(name)) t = `${opp} ${g === 'tough' ? 'is tough on' : g === 'soft' ? 'is weak vs' : 'is average vs'} ${(V.posNm && /^[A-Z]{2}/.test(V.posNm) ? V.posNm : (V.posNm || 'his position').toLowerCase())}`;
+    else if (name === 'H2H') t = `he's done ${g === 'soft' ? 'more' : g === 'tough' ? 'less' : 'about the same'} than usual vs ${opp} before`;
+    else if (name === 'Market') t = M && M.sharp != null ? `sharp books give the ${side} ${Math.round(M.sharp * 100)}%` : M && M.moved ? `line ${M.moved < 0 ? 'dropped' : 'rose'} ${M.from} to ${x.line}` : 'betting market';
+    else if (V.GM && name === V.GM.label) t = `${V.GM.box || V.GM.label}: ${V.GM.text}`;
+    out.push([name, dir(g), t]); });
   if (r) {
-    if (r.nextRest === 1) out.push(['Back-to-back', side === 'over' ? -1 : 1]);
-    if (r.oa && r.oa.det && r.oa.det.length && Math.abs(r.oa.adj) >= .25) out.push(['Teammates out', (r.oa.adj > 0) === (side === 'over') ? 1 : -1]);
+    if (r.nextRest === 1) out.push(['Back-to-back', side === 'over' ? -1 : 1, 'second night of a back-to-back']);
+    if (r.oa && r.oa.det && r.oa.det.length && Math.abs(r.oa.adj) >= .25) out.push(['Teammates out', (r.oa.adj > 0) === (side === 'over') ? 1 : -1, `${r.oa.det.map(d => d.t.name.split(' ').slice(-1)[0]).join(', ')} out: ${r.oa.adj > 0 ? '+' : ''}${f1(r.oa.adj)} ${noun}`]);
   }
-  const M = rowMk(x);
-  if (M && M.against && !out.some(s => s[0] === 'Market')) out.push(['Market', -1]);
+  if (M && !out.some(s => s[0] === 'Market') && (M.against || M.backs)) out.push(['Market', M.against ? -1 : 1, M.sharp != null ? `sharp books give the ${side} ${Math.round(M.sharp * 100)}%` : `line ${M.moved < 0 ? 'dropped' : 'rose'} ${M.from} to ${x.line}`]);
   return x._sg = out;
+}
+function whyHtml(x){
+  const side = S.pj.side, other = side === 'over' ? 'under' : 'over', sg = rowSignals(x).filter(s => s[1] && s[2]);
+  const fo = sg.filter(s => s[1] > 0), ag = sg.filter(s => s[1] < 0);
+  let head = '';
+  if (isFinite(x.ai)) head = x.ai >= .5 ? `<b class="pos">AI picks ${side} ${pct(x.ai)}</b>` : `<b class="neg">AI leans ${other} ${pct(1 - x.ai)}</b>`;
+  if (isFinite(x.proj)) head += ` <span>· projects ${f1(x.proj)} vs ${x.line}</span>`;
+  const li = (s, ok) => `<li class="${ok ? 'pos' : 'neg'}"><i>${ok ? '\u2713' : '\u2717'}</i>${esc(s[2])}</li>`;
+  const sum = !fo.length && !ag.length ? 'No strong reasons either way.' : !ag.length ? `Everything points ${side}.` : !fo.length ? `Every reason points ${other}.` : fo.length >= ag.length + 2 ? `Mostly ${side}: ${fo.length} for, ${ag.length} against.` : ag.length > fo.length ? `Mostly ${other}: ${ag.length} against, ${fo.length} for.` : `Mixed: ${fo.length} for, ${ag.length} against.`;
+  return `<div class="pjc-why"><div class="wh">Why ${side}? ${head}</div><ul>${fo.map(s => li(s, 1)).join('')}${ag.map(s => li(s, 0)).join('')}</ul><div class="ws">${sum}</div></div>`;
 }
 const sigFor = x => rowSignals(x).filter(s => s[1] > 0).length, sigAgainst = x => rowSignals(x).filter(s => s[1] < 0).length;
 function edgeTag(x){
@@ -2788,6 +2859,7 @@ function renderProj(){
         ${heat(hc(x.h2h), 'H2H', isFinite(x.h2h) ? pct(x.h2h) : 'N/A')}
         ${heat(!isFinite(x.streak) ? 'hc-n' : x.streak >= 5 ? 'hc-g3' : x.streak >= 3 ? 'hc-g2' : x.streak >= 1 ? 'hc-r2' : 'hc-r3', 'STREAK', isFinite(x.streak) ? x.streak : '—')}
       </div>
+      ${whyHtml(x)}
       <div class="pjc-apps">${apps}${modTag}</div></div>`; }).join('') : `<div class="empty">No lines match. ${PJ.length ? 'Clear a filter.' : 'Lines show up after the morning run uploads.'}</div>`;
   const ss = $('#pjSort'); if (ss) ss.value = `${key}|${dir}`;
   PJ.shownRows = shown;
@@ -3035,7 +3107,7 @@ function muVerdict(p, opp, k){
     const rk = D.by.szn.rk[opp] && D.by.szn.rk[opp][k]; posNm = POSNM[grp] || '';
     if (rk) { posG = rk <= D.n/3 ? 'tough' : rk > 2*D.n/3 ? 'soft' : 'neutral'; posTxt = `${ordn(rk)} of ${D.n}`; } } } catch(e) {}
   let mkG = null;
-  try { if (isFinite(+S.line)) { const M = mktInfo(p, k, +S.line, 'over'); if (M.moved || M.sharp != null) mkG = M.moved < 0 || (M.sharp != null && M.sharp < .46) ? 'tough' : M.moved > 0 || (M.sharp != null && M.sharp > .55) ? 'soft' : 'neutral'; } } catch(e) {}
+  try { if (isFinite(+S.line)) { const M = mktInfo(p, k, +S.line, 'over'); if (M.moved || M.sharp != null) mkG = M.against ? 'tough' : M.backs ? 'soft' : 'neutral'; } } catch(e) {}
   let GM = null; try { GM = otherSide(p, opp, k); } catch(e) {}
   const goalie = SPORT === 'nhl' && posGrp(p) === 'G';
   const sig = [['Defenders', I && I.grade], [goalie ? `Goalies vs ${opp}` : 'Team D', team], [`D vs ${posNm || 'position'}`, goalie ? null : posG], ['H2H', H.grade], ['Market', mkG], [GM ? GM.label : '', GM && GM.grade]].filter(x => x[1]);
@@ -3148,7 +3220,7 @@ function renderPfCtInner(p){
         return `<tr class="${k === S.stat ? 'cur' : ''}"><td><b>${esc(k)}</b><p class="sub">${f1(v)} allowed/g</p></td><td><span class="dvb"><i style="width:${w}%;background:${c === 't' ? 'var(--under)' : c === 's' ? 'var(--over)' : 'var(--warn)'}"></i></span></td><td class="r rk ${c}">${ordn(r)}</td>${cell('l10')}${cell('l5')}<td class="r"><span class="str ${c}">${c === 't' ? 'TOUGH' : c === 's' ? 'SOFT' : 'NEUTRAL'}</span></td></tr>`; }).join('')}</tbody></table>
       <p class="meta" style="font-size:12px;margin:8px 0 0">What ${esc(POSNM[grp] || 'players at his position')} put up against ${esc(opp)} per game, from the players in your file. 1st = allows the least (toughest), ${ordn(D.n)} = allows the most (softest).</p>`}`;
   }
-  if (S.pfTab === 'shooting') renderShootX(p);
+  if (S.pfTab === 'shooting') { renderShootX(p); const lx = $('#ladX'); if (lx) { try { lx.innerHTML = NBA ? '' : ladderHtml(p); } catch(e) { console.error('Ladder:', e); lx.innerHTML = '<p class="meta">Couldn\u2019t build this panel.</p>'; } } }
   if (S.pfTab === 'schedule') { try { $('#pfC-schedule').innerHTML = schedSplitsHtml(p); } catch(e) { $('#pfC-schedule').innerHTML = '<p class="meta">Couldn\u2019t build the schedule splits.</p>'; } }
   if (S.pfTab === 'similar') {
     const lab = labIndex(); let cs = curSeason();
@@ -3407,7 +3479,7 @@ function renderAnalyzer(){
   const p = S.byId[S.pid]; if (!p) return;
   $$('#statChips .chip').forEach(b => { b.setAttribute('aria-pressed', b.dataset.k===S.stat); b.classList.toggle('dim', !entries(p, b.dataset.k).length); b.title = entries(p, b.dataset.k).length ? STATS[b.dataset.k].n : `${STATS[b.dataset.k].n}: no book line`; });
   $$('#sideSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===S.side));
-  try { renderPfHead(p); } catch(e) { console.error('Player head:', e); } try { renderPfTop(p); } catch(e) { console.error('Player chart:', e); } renderPfCt(p); $('#zoneNA').hidden = NBA;
+  try { renderPfHead(p); } catch(e) { console.error('Player head:', e); } try { renderPfTop(p); } catch(e) { console.error('Player chart:', e); } renderPfCt(p); $('#zoneNA').hidden = true;
   const nx = p.next ? `Next: <b>${p.next.home?'vs':'@'} ${esc(p.next.opp)}</b>${p.next.date?`, <b>${esc(gameWhen(p.next))}</b>`:''}` : 'No game found for the next slate';
   const all = p.games; const mins = NBA ? mean(all.slice(0,10).map(g=>g.min)) : NaN;
   $('#pMeta').innerHTML = `${isOut(p.id) ? '<b class="neg">Marked out tonight.</b> ' : p.status ? `<b>${esc(p.status)}.</b> ` : ''}${esc(p.team)}${p.prevTeam?` (new this season, was ${esc(p.prevTeam)})`:''}${p.pos?`, ${esc(p.pos)}`:''}. ${nx}. ${all.length} games on file${NBA ? `, ${f1(mins)} min a night lately` : ''}.`;
@@ -7020,7 +7092,7 @@ $('#comboAll').addEventListener('click', e => { const b = e.target.closest('[dat
 $('#comboMin').addEventListener('click', e => { const b = e.target.closest('[data-cm]'); if (!b) return; lsSet(LSP+'comboMin', +b.dataset.cm); renderLab(); });
 ['#labLtSeg','#comboLtSeg'].forEach(id => $(id).addEventListener('click', e => { const b = e.target.closest('[data-llt]'); if (!b) return; lsSet(LSP+'labLt', b.dataset.llt); renderLab(); }));
 /* the Shooting tile is basketball-only; other sports get their own name */
-{ const nm = {nhl:'Shots', nfl:'Targets', mlb:'Hitting'}[SPORT]; const b = $('[data-pc="shooting"]'); if (nm && b && b.lastChild) b.lastChild.textContent = nm;
+{ const nm = {nhl:'Shots', nfl:'Ladder', mlb:'Ladder', ufc:'Ladder'}[SPORT]; const b = $('[data-pc="shooting"]'); if (nm && b && b.lastChild) b.lastChild.textContent = nm;
   const na = $('#zoneNA'); if (na) na.textContent = {nhl:'Shot map (where he shoots from vs where the goalie gives up goals) is coming next for hockey.', nfl:'Target map (short, deep, left, middle, right vs what the defense allows) is coming for football.', mlb:'Spray chart (pull, center, opposite field vs the pitcher) is coming for baseball before spring.'}[SPORT] || ''; }
 $('#labPer').addEventListener('click', e => { const b = e.target.closest('[data-lp]'); if (!b) return; lsSet(LSP+'labPer', +b.dataset.lp); renderLab(); });
 $('#pdfBtn').addEventListener('click', downloadBetsPdf);
