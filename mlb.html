@@ -2631,11 +2631,13 @@ function pjRows(){
 function mktInfo(p, k, line, side){
   const es = entries(p, k).filter(e => !e.mod && e.line === +line && e.o != null);
   const e = es.find(e => e.base === 'prizepicks') || es[0];
-  const moved = e ? +(e.line - e.o).toFixed(2) : 0;
+  let moved = e ? +(e.line - e.o).toFixed(2) : 0;
+  if (Math.abs(moved) > Math.max(.5, Math.abs(+line) * .15)) moved = 0;   // a different rung (2.5 -> 1.5), not a real move
   let sharp = null; try { sharp = sharpFairAt(p, k, line, side); } catch(x) {}
   const sf = sharp ? sharp.fair : null;
-  const against = (side === 'over' && moved < 0) || (side === 'under' && moved > 0) || (sf != null && sf < .46);
-  const backs = !against && ((side === 'under' && moved < 0) || (side === 'over' && moved > 0) || (sf != null && sf > .55));
+  const mvAgainst = (side === 'over' && moved < 0) || (side === 'under' && moved > 0), mvBacks = (side === 'under' && moved < 0) || (side === 'over' && moved > 0);
+  const against = sf != null ? (sf < .46 || (mvAgainst && sf <= .55)) : mvAgainst;
+  const backs = !against && (sf != null ? (sf > .55 || (mvBacks && sf >= .46)) : mvBacks);
   return {moved, from: e ? e.o : null, book: e ? e.base : null, sharp: sf, sharpLine: sharp ? sharp.sharpLine : null, against, backs};
 }
 function mkTag(x, side){
@@ -2671,6 +2673,7 @@ function rowSignals(x){
   const V = rowMu(x);
   if (V) V.sig.forEach(([name, g]) => out.push([name, dir(g)]));
   const r = x.ev;
+  if (r && r.L10 && r.L10.n >= 3) out.push(['Recent form', r.L10.pct >= .6 ? 1 : r.L10.pct <= .4 ? -1 : 0]);
   if (r) {
     if (r.nextRest === 1) out.push(['Back-to-back', side === 'over' ? -1 : 1]);
     if (r.oa && r.oa.det && r.oa.det.length && Math.abs(r.oa.adj) >= .25) out.push(['Teammates out', (r.oa.adj > 0) === (side === 'over') ? 1 : -1]);
@@ -3233,7 +3236,7 @@ function evalProp(p, stat, line, side, opts={}){
   if (!opts.noMkt) {   // the app's own line moved today: books lower a number when they expect less
     const em = entries(p, stat).filter(e => !e.mod && e.line === +line && e.o != null);
     const e0 = em.find(e => e.base === 'prizepicks') || em[0];
-    if (e0) { const mv = e0.line - e0.o, dir = side === 'over' ? 1 : -1;
+    if (e0 && Math.abs(e0.line - e0.o) <= Math.max(.5, Math.abs(+line) * .15)) { const mv = e0.line - e0.o, dir = side === 'over' ? 1 : -1;
       const adj = Math.max(-.06, Math.min(.06, dir * (mv / s) * .15)) * (r.sharp != null ? .5 : 1);
       r.moved = mv; r.mktAdj = adj; r.prob = Math.max(.02, Math.min(.98, r.prob + adj)); }
   }
@@ -3355,6 +3358,9 @@ function renderQuick(p, r){
   const word = c => c === 'good' ? `Good for ${side}` : c === 'bad' ? `Bad for ${side}` : 'No effect';
   const rows = [];
   let V = null; try { V = opp ? muVerdict(p, opp, k) : null; } catch(e) {}
+  { const g10 = p.games.filter(g => !(S.minMin > 0) || (+g.min || 0) >= S.minMin).slice(0, 10), v10 = g10.map(g => statVal(g, k)), n10 = v10.length;
+    if (n10 >= 3) { const avg = mean(v10), hit = v10.filter(v => side === 'over' ? v > line : v < line).length, pc = hit / n10;
+      rows.push([pc >= .6 ? 'good' : pc <= .4 ? 'bad' : 'mid', 'His recent form', `He's averaged ${f1(avg)} ${(STATS[k] ? STATS[k].n : k).toLowerCase()} over his last ${n10} games and went ${side} ${line} in ${hit} of ${n10}.`]); } }
   const noun = (STATS[k] ? STATS[k].n : k).toLowerCase(), who = p.name.split(' ').slice(-1)[0];
   const howMuch = (v, base = 'usual') => Math.abs(v) < 3 ? `about their ${base} ${noun}` : `${Math.abs(v) < 8 ? 'a few ' : Math.abs(v) >= 15 ? 'a lot ' : ''}${v > 0 ? 'more' : 'fewer'} ${noun} than ${base}`;
   if (V) {
@@ -3381,7 +3387,7 @@ function renderQuick(p, r){
     `With ${r.oa.det.map(x => x.t.name.split(' ').slice(-1)[0]).join(', ')} out, he usually gets ${Math.abs(r.oa.adj) < .25 ? 'about the same' : (r.oa.adj > 0 ? 'more' : 'less') + ` (${r.oa.adj >= 0 ? '+' : ''}${f1(r.oa.adj)} ${noun})`}.`]);
   const edge = r.prob - implied(S.odds);
   const goodN = rows.filter(x => x[0] === 'good').length, badN = rows.filter(x => x[0] === 'bad').length;
-  const vcls = edge >= .03 && goodN >= badN ? 'good' : edge < 0 || badN > goodN ? 'bad' : 'mid';
+  const vcls = edge >= .03 && (badN === 0 || goodN >= badN + 2) ? 'good' : edge < 0 || badN > goodN ? 'bad' : 'mid';
   const vtxt = vcls === 'good' ? `Take it: ${goodN} for, ${badN} against` : vcls === 'bad' ? (edge < 0 ? 'Pass: no edge at this price' : `Careful: ${badN} against, ${goodN} for`) : `Lean: ${goodN} for, ${badN} against`;
   const sname = STATS[k] ? STATS[k].n : k;
   box.innerHTML = `<div class="qk-hd"><b>Quick look: ${side === 'over' ? 'Over' : 'Under'} ${line} ${esc(sname)}${opp ? ` ${p.next.home ? 'vs' : '@'} ${esc(opp)}` : ''}</b><span class="qk-v ${vcls}">${vtxt}</span></div>
