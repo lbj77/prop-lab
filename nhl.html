@@ -664,7 +664,7 @@ main{padding-bottom:90px}
 .bl-line .up{color:var(--over)} .bl-line .dn{color:var(--under)}
 .bl-bar{position:relative;height:8px;border-radius:999px;background:var(--panel2);margin:10px 26px 4px 50px}
 .bl-bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--muted)}
-.bl.hit .bl-bar .fill{background:var(--over)} .bl.miss .bl-bar .fill{background:var(--under)}
+.bl.hit .bl-bar .fill{background:linear-gradient(90deg,#007EFF,#00EAFF)} .bl.miss .bl-bar .fill{background:var(--under)}
 .bl-bar .val{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:26px;padding:1px 6px;border-radius:999px;font-size:12px;font-weight:800;text-align:center;background:var(--ink);color:var(--bg)}
 .bl.hit .bl-bar .val{background:var(--over);color:#002417} .bl.miss .bl-bar .val{background:var(--under);color:#2a0006}
 .bl .lcat{margin-left:50px}
@@ -914,6 +914,65 @@ main{padding-bottom:90px}
 .shot-legs{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .shot-leg{display:flex;gap:5px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid var(--line)}
 .cs-seg{display:flex;gap:6px;align-items:center;margin:8px 0 0;font-size:13px;color:var(--muted)}
+.pl-card{position:relative;border-radius:22px;margin-bottom:16px;overflow:hidden;background:radial-gradient(120% 80% at 100% 0%,rgba(0,234,255,.14),transparent 55%),radial-gradient(90% 70% at 0% 100%,rgba(2,75,234,.22),transparent 60%),linear-gradient(180deg,#0B2647,#071D36);border:1px solid rgba(0,234,255,.28);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.05)}
+.pl-card.st-pending{box-shadow:0 0 0 1px rgba(0,234,255,.18),0 0 26px rgba(0,234,255,.16),0 10px 30px rgba(0,0,0,.35)}
+.pl-card.st-won{border-color:rgba(43,255,136,.55);box-shadow:0 0 28px rgba(43,255,136,.18),0 10px 30px rgba(0,0,0,.35)}
+.pl-card.st-lost{border-color:rgba(255,77,109,.35);filter:saturate(.85)}
+.pl-card [hidden]{display:none!important}
+.pl-head{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
+.pl-mark{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:17px;letter-spacing:-.02em;color:#071D36;background:linear-gradient(135deg,#00EAFF,#007EFF 60%,#024BEA);box-shadow:0 0 18px rgba(0,234,255,.45)}
+.pl-money{min-width:0;flex:1}
+.pl-pay{font-family:var(--cond);font-size:30px;font-weight:800;line-height:1;letter-spacing:-.01em;background:linear-gradient(90deg,#EEF6FF,#8FE9FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pl-pay.w{background:linear-gradient(90deg,#2BFF88,#00EAFF);-webkit-background-clip:text;background-clip:text}
+.pl-pay.l{background:none;color:#6f86a3;text-decoration:line-through;text-decoration-thickness:2px}
+.pl-stk{font-size:13px;color:var(--muted);margin-top:4px}.pl-stk b{color:var(--ink)}
+.pl-promo{color:#00EAFF;font-weight:800;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.pl-badge{margin-bottom:6px;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:900;letter-spacing:.08em;padding:5px 10px;border-radius:999px}
+.pl-badge.pending{color:#00EAFF;background:rgba(0,234,255,.1);border:1px solid rgba(0,234,255,.4)}
+.pl-badge.pending i{width:7px;height:7px;border-radius:50%;background:#00EAFF;box-shadow:0 0 8px #00EAFF;animation:plPulse 1.4s ease-in-out infinite}
+.pl-badge.won{color:#04170d;background:linear-gradient(90deg,#2BFF88,#00EAFF)}
+.pl-badge.lost{color:#ffd5dd;background:rgba(255,77,109,.18);border:1px solid rgba(255,77,109,.45)}
+.pl-badge.void{color:var(--muted);background:var(--panel2)}
+@keyframes plPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.pl-dash{display:flex;align-items:center;gap:14px;margin:4px 16px 10px;padding:10px 12px;border-radius:16px;background:rgba(7,29,54,.65);border:1px solid var(--line)}
+.pl-ring{flex:none;filter:drop-shadow(0 0 6px rgba(0,234,255,.35))}
+.pl-dstats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 8px;text-align:center}
+.pl-dstats>div>b{display:block;font-family:var(--cond);font-size:22px;line-height:1.05;color:var(--ink)}.pl-dstats>div>b.l{color:var(--under)}
+.pl-dstats>div>span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.pl-dstats .pl-edge{grid-column:1/-1;font-weight:800;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:5px}
+.pl-edge.g{color:var(--over)}.pl-edge.b{color:var(--under)}.pl-edge span{font-weight:600;color:var(--muted)}
+.pl-segs{display:flex;gap:5px;margin:0 16px 6px}
+.pl-segs i{flex:1;height:5px;border-radius:999px;background:rgba(143,169,199,.22)}
+.pl-segs i.hit{background:linear-gradient(90deg,#007EFF,#00EAFF);box-shadow:0 0 8px rgba(0,234,255,.6)}.pl-segs i.miss{background:var(--under)}.pl-segs i.void{background:#3b5576}
+.pl-segs i.pend{background:linear-gradient(90deg,rgba(0,234,255,.15),rgba(0,234,255,.45),rgba(0,234,255,.15));background-size:200% 100%;animation:plShim 2.2s linear infinite}
+@keyframes plShim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.pl-legs{padding:2px 10px 4px}
+.pl-leg{margin:8px 0;padding:12px;border-radius:16px;background:rgba(15,47,86,.55);border:1px solid var(--line);border-left:3px solid var(--sc)}
+.pl-leg.hit{border-color:rgba(0,234,255,.35);border-left-color:#00EAFF}.pl-leg.miss{border-color:rgba(255,77,109,.3);border-left-color:var(--under)}
+.pl-lrow{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center}
+.pl-av{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--ink);background:radial-gradient(circle at 30% 25%,#1d4a80,#0A2443);border:2px solid var(--sc);box-shadow:0 0 12px color-mix(in srgb,var(--sc) 40%,transparent)}
+.pl-sp{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:900;letter-spacing:.06em;padding:1px 5px;border-radius:6px;background:var(--sc);color:#071D36}
+.pl-nm{font-weight:800;font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.pl-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.pl-pick{text-align:right;min-width:70px;padding:6px 9px;border-radius:12px;background:rgba(7,29,54,.7);border:1px solid var(--line)}
+.pl-pick span{display:block;font-size:10px;font-weight:900;letter-spacing:.1em}.pl-pick.o span{color:var(--over)}.pl-pick.u span{color:var(--under)}
+.pl-pick b{display:block;font-family:var(--cond);font-size:22px;line-height:1.05}.pl-pick small{display:block;font-size:11.5px;color:var(--muted);line-height:1.2}
+.pl-track{display:flex;align-items:center;gap:8px;margin-top:12px}
+.pl-bar{position:relative;flex:1;height:8px;border-radius:999px;background:rgba(143,169,199,.18)}
+.pl-bar .f{height:100%;border-radius:999px;background:linear-gradient(90deg,#024BEA,#007EFF 45%,#00EAFF);box-shadow:0 0 10px rgba(0,234,255,.5)}
+.pl-leg.miss .pl-bar .f{background:linear-gradient(90deg,#5a2233,#FF4D6D);box-shadow:none}
+.pl-bar .mk{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-2px;background:rgba(238,246,255,.55);border-radius:2px}
+.pl-bar .v{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:28px;padding:1px 7px;border-radius:999px;font-size:12px;font-weight:900;text-align:center;background:#071D36;border:2px solid #00EAFF;color:#00EAFF}
+.pl-leg.miss .pl-bar .v{border-color:var(--under);color:var(--under)}
+.pl-st{font-size:10.5px;font-weight:900;letter-spacing:.08em;padding:3px 7px;border-radius:7px}
+.pl-st.live{color:#00EAFF;background:rgba(0,234,255,.1)}.pl-st.hit{color:#071D36;background:#00EAFF}.pl-st.miss{color:#fff;background:var(--under)}.pl-st.void{color:var(--muted);background:var(--panel2)}
+.pl-ai{font-size:11px;font-weight:800;padding:3px 7px;border-radius:7px;color:var(--muted);border:1px solid var(--line);white-space:nowrap}.pl-ai.g{color:var(--over);border-color:rgba(43,255,136,.4)}.pl-ai.b{color:var(--under);border-color:rgba(255,77,109,.4)}
+.pl-voidtxt{flex:1;font-size:12.5px;color:var(--muted)}
+.pl-need{font-size:12px;color:#8FE9FF;margin-top:5px}
+.pl-leg .lcat{display:block;margin-top:8px;font-size:12px;color:var(--muted)}.pl-leg .lcat b{color:var(--ink)}
+.pl-leg .bl-ed{margin-top:6px}
+.pl-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 16px 12px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}.pl-foot b{color:var(--ink)}
+.pl-card .slip-actions,.pl-card .slip-edit{padding:0 16px 12px}.pl-card .bc-note{padding:0 16px 10px;font-size:12px;color:var(--muted)}
 .pp-card{background:#121621;border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px}
 .pp-head{display:flex;gap:12px;align-items:center;padding:16px;background:#0a0d15}
 .pp-logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-weight:900;font-size:24px;font-style:italic;color:#fff;flex:none;background:linear-gradient(135deg,#8b5cf6,#6d28d9)}
@@ -939,9 +998,9 @@ main{padding-bottom:90px}
 .pp-box .ln .ar{font-size:18px;font-weight:700} .pp-box small{display:block;color:#aab3c2;font-size:13px;line-height:1.2}
 .pp-box .old{color:#7d8696;text-decoration:line-through;font-size:13px;font-weight:600}
 .pp-bar{position:relative;height:9px;border-radius:6px;background:#2b3141;margin:16px 26px 10px 0}
-.pp-bar .f{height:100%;border-radius:6px;background:#2BFF88}
+.pp-bar .f{height:100%;border-radius:6px;background:linear-gradient(90deg,#024BEA,#007EFF 45%,#00EAFF);box-shadow:0 0 10px rgba(0,234,255,.45)}
 .pp-bar .v{position:absolute;top:50%;transform:translate(-50%,-50%);min-width:38px;padding:1px 10px;border-radius:999px;background:#0e1116;border:2px solid #4b5262;font-weight:800;text-align:center;font-size:15px;color:#dfe5ee}
-.pp-bar.hit .v{border-color:#2BFF88;color:#2BFF88} .pp-bar.miss .v{border-color:var(--under);color:var(--under)}
+.pp-bar.hit .v{border-color:#00EAFF;color:#00EAFF} .pp-bar.miss .v{border-color:var(--under);color:var(--under)}
 .pp-void{font-size:13px;color:var(--muted);margin:8px 0 2px 66px}
 .pp-leg .bl-ed{margin-left:66px}
 .pp-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-top:1px solid var(--line);color:#aab3c2;font-size:14px}
@@ -1790,7 +1849,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
         <div class="ctrl-row" style="margin-top:8px"><button class="btn" id="pasteGo" style="width:auto">Import bets</button></div>
       </details>
       <div id="myCats"></div>
-      <div class="cs-seg">Card style <div class="seg" id="cardStyle"><button data-v="pp" aria-pressed="true">PrizePicks</button><button data-v="classic" aria-pressed="false">Classic</button></div></div>
+      <div class="cs-seg">Card style <div class="seg" id="cardStyle"><button data-v="pp" aria-pressed="true">PrizePicks</button><button data-v="pl" aria-pressed="false">Prop Lab</button></div></div>
       <div id="slipList" style="margin-top:10px"></div>
     </div>
   </section>
@@ -1883,6 +1942,13 @@ const money = x => (x<0?'−$':'$') + Math.abs(x).toFixed(2);
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
 const lsGet = k => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } };
 const lsSet = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch(e){ return false; } };
+/* bets saved on this device are shared by every sport page (one list), and older per-sport lists are folded in */
+const SLIPS_KEY = 'proplab:allslips', SLIP_LSPS = ['proplab:', 'nfllab:', 'nhllab:', 'mlblab:', 'ufclab:'];
+function loadLocalSlips(){ const seen = new Set(), out = [];
+  const add = a => (Array.isArray(a) ? a : []).forEach(x => { if (x && x.id && !seen.has(x.id)) { seen.add(x.id); out.push(x); } });
+  add(lsGet(SLIPS_KEY)); SLIP_LSPS.forEach(pf => add(lsGet(pf + 'slips')));
+  return out.sort((a, b) => a.at < b.at ? 1 : -1); }
+function saveLocalSlips(list){ lsSet(SLIPS_KEY, list || []); SLIP_LSPS.forEach(pf => { try { localStorage.removeItem(pf + 'slips'); } catch(e){} }); }
 
 const SPORT = 'nhl';
 const NBA = SPORT === 'nba';
@@ -2023,7 +2089,7 @@ const S = {
   book: lsGet(LSP+'book') || 'any', lineBk: null,
   pay: Object.assign({2:3, 3:5, 4:10, 5:20, 6:37.5}, lsGet(LSP+'pay') || {}),
   slip: (window.__WEBAPP ? lsGet('proplab:xslip') : null) || lsGet(LSP+'slip') || [],
-  slips: lsGet(LSP+'slips') || [],
+  slips: loadLocalSlips(),
   stake: 10,
   f: Object.assign({stats:CFG.finder.slice(), hit:70, l30:60, prob:55, side:'both', lines:'all', today:'all', sort:'score', dir:-1, legs:3}, lsGet(LSP+'f')||{}),
   t: Object.assign({mode:'safe', stats:'main', perGame:2, lines:'all', oddsMin:-10000}, lsGet(LSP+'t')||{}),
@@ -4143,11 +4209,71 @@ async function saveToTracker(){
   const {dec, pModel} = slipSummary();
   const slip = {id:'s'+Date.now().toString(36), at:new Date().toISOString(), legs:S.slip.map(l=>({name:l.name, team:l.team, stat:l.stat, side:l.side, line:l.line, odds:l.odds, sport: l.sport || SPORT, ...(l.m ? {m: l.m} : {}), ...(l.ltype ? {ltype: l.ltype} : {}), date:(S.byId[l.pid] && S.byId[l.pid].next && S.byId[l.pid].next.date) || l.date || ''})), dec, ...(S.boost > 0 ? {boost: S.boost} : {}), stake:S.stake, pModel, status:'pending', sample: S.source==='sample'};
   if (cloud) { try { await cloud.slipsCol.doc(slip.id).set(slip); toast('Saved to tracker'); return; } catch(e){ /* fall back */ } }
-  S.slips.unshift(slip); lsSet(LSP+'slips', S.slips); toast('Saved to tracker'); renderTracker();
+  S.slips.unshift(slip); saveLocalSlips(S.slips); toast('Saved to tracker'); renderTracker();
 }
 /* ---------- auto-grade saved parlays from the newest game logs ---------- */
 const normName = n => String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.'\-]/g,' ').replace(/\b(jr|sr|ii|iii|iv|v)\b/g,' ').replace(/\s+/g,' ').trim();
-let grading = false, gradeAgain = false;
+let grading = false, gradeAgain = false, slipsLoaded = false;
+/* Mixed slips: every sport page stores, on the bet itself, the strategy fit and the AI chance for its own picks,
+   so the Bets tab on any page can show them. Picks from other sports are graded by quietly loading that sport's page. */
+const BG = /[?&]bg=1\b/.test(location.search);
+const SPORT_FILE = {nba: 'nba.html', nfl: 'nfl.html', nhl: 'nhl.html', mlb: 'mlb.html', ufc: 'ufc.html'};
+const bgAsked = {};
+let fitting = false;
+async function cacheLegInfo(){
+  if (fitting || !cloud || !S.data || S.source === 'sample' || !S.slips.length) return;
+  fitting = true;
+  try {
+    for (const s of S.slips) {
+      if (s.sample || !Array.isArray(s.legs)) continue;
+      const old = Date.now() - new Date(s.at).getTime() > 21*864e5;
+      if (old && Array.isArray(s.lx)) continue;
+      const lx = Array.isArray(s.lx) ? s.lx.slice() : []; while (lx.length < s.legs.length) lx.push(null);
+      let ch = false;
+      s.legs.forEach((l, i) => {
+        if ((l.sport || s.sport || SPORT) !== SPORT) return;
+        let c = null; try { c = legCat(l, s); } catch(e){}
+        if (!c) return;
+        const o = {sp: SPORT, c: Object.assign({flags: c.flags || []}, c.none ? {none: 1} : {}, c.against ? {against: 1} : {}, c.live ? {live: 1} : {}), n: (c.flags || []).map(catName)};
+        const prevAi = lx[i] && lx[i].ai;
+        if (s.status === 'pending' && !(s.results && s.results[i] && s.results[i].res !== 'na')) {
+          const p = S.players.find(x => normName(x.name) === normName(l.name));
+          if (p && STATS[l.stat]) { try { const a = evalProp(p, l.stat, +l.line, l.side).prob; if (isFinite(a)) o.ai = +a.toFixed(3); } catch(e){} }
+        }
+        if (o.ai == null && prevAi != null) o.ai = prevAi;
+        if (o.ai == null && isFinite(l.pr)) o.ai = +(+l.pr).toFixed(3);
+        if (JSON.stringify(lx[i]) !== JSON.stringify(o)) { lx[i] = o; ch = true; }
+      });
+      if (ch) { s.lx = lx; try { await cloud.slipsCol.doc(s.id).update({lx: JSON.parse(JSON.stringify(lx))}); } catch(e){} }
+    }
+  } finally { fitting = false; }
+}
+function bgSportsNeeded(){
+  const want = new Set();
+  S.slips.forEach(s => { if (s.sample || !Array.isArray(s.legs) || Date.now() - new Date(s.at).getTime() > 21*864e5) return;
+    s.legs.forEach((l, i) => { const sp = l.sport || s.sport || SPORT; if (sp === SPORT || !SPORT_FILE[sp]) return;
+      const r = s.results && s.results[i], ungraded = !r || r.res === 'na', noInfo = !(s.lx && s.lx[i] && s.lx[i].c);
+      if ((ungraded && s.status === 'pending') || noInfo) want.add(sp); }); });
+  return [...want];
+}
+function bgHelpers(){
+  if (!window.__WEBAPP || BG || !cloud || !slipsLoaded) return;
+  bgSportsNeeded().forEach(sp => {
+    if (bgAsked[sp] && Date.now() - bgAsked[sp] < 10*60e3) return; bgAsked[sp] = Date.now();
+    const f = document.createElement('iframe'); f.src = SPORT_FILE[sp] + '?bg=1'; f.dataset.bgsport = sp; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
+    f.style.cssText = 'position:fixed;width:1px;height:1px;left:-9999px;top:0;border:0;opacity:0;pointer-events:none';
+    document.body.appendChild(f); setTimeout(() => f.remove(), 150e3);
+  });
+}
+window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.plBgDone) document.querySelectorAll(`iframe[data-bgsport="${e.data.plBgDone}"]`).forEach(f => setTimeout(() => f.remove(), 1500)); });
+if (BG) (async () => {   // this page was opened in the background by another sport's Bets tab
+  const wait = ms => new Promise(r => setTimeout(r, ms)), t0 = Date.now();
+  while (Date.now() - t0 < 90e3 && !(cloud && slipsLoaded && S.data && S.source !== 'sample')) await wait(500);
+  const t1 = Date.now(); while (Date.now() - t1 < 20e3 && (typeof labDocs === 'undefined' || !labDocs.length)) await wait(500);
+  try { await autoGrade(); } catch(e){} while (grading) await wait(300);
+  try { await cacheLegInfo(); } catch(e){}
+  try { parent.postMessage({plBgDone: SPORT}, location.origin); } catch(e){}
+})();
 async function autoGrade(){
   if (grading) { gradeAgain = true; return; }
   if (!S.data || S.source === 'sample' || !S.slips.length) return;
@@ -4193,7 +4319,7 @@ async function autoGrade(){
       if (upd.status === 'pending') toast('Fixed a parlay that was graded too early: it\u2019s waiting for the games again');   // same results (stored key order can differ)
       Object.assign(s, upd); if (upd.status) n++;
       if (cloud) { try { await cloud.slipsCol.doc(s.id).update(upd); continue; } catch(e){ failed++; } }
-      else lsSet(LSP+'slips', S.slips);
+      else saveLocalSlips(S.slips);
     }
     if (n) toast(`Graded ${n} parlay${n>1?'s':''} from the latest games`);
     if (failed) toast('Couldn\u2019t save some results. Open the Tracker again in a moment.');
@@ -4204,12 +4330,12 @@ async function setSlipStatus(id, status){
   const s = S.slips.find(x=>x.id===id); if (!s) return;
   const next = s.status===status ? 'pending' : status;
   if (cloud) { try { await cloud.slipsCol.doc(id).update({status:next}); return; } catch(e){} }
-  s.status = next; lsSet(LSP+'slips', S.slips); renderTracker();
+  s.status = next; saveLocalSlips(S.slips); renderTracker();
 }
 async function deleteSlip(id){
   if (!confirm('Delete this saved parlay?')) return;
   if (cloud) { try { await cloud.slipsCol.doc(id).delete(); return; } catch(e){} }
-  S.slips = S.slips.filter(x=>x.id!==id); lsSet(LSP+'slips', S.slips); renderTracker();
+  S.slips = S.slips.filter(x=>x.id!==id); saveLocalSlips(S.slips); renderTracker();
 }
 let resView = 'parlays';
 // a leg's result: the graded box score if we have it, otherwise what your Hit / Missed mark tells us
@@ -5141,7 +5267,7 @@ function betLeg(l, i, s){
 }
 function betLegTail(l, i, s, k, v, sw){
   const r = s.results && s.results[i];
-  return `${catHtml(l, s)}
+  return `${catHtml(l, s, i)}
     <button class="bl-ed" data-legedit="${s.id}|${i}">Fix result</button>
     <div class="bl-form" data-legform="${s.id}|${i}" hidden>
       <label>He had <input class="num" type="number" step="0.5" min="0" inputmode="decimal" value="${v ?? ''}" data-legv> ${esc(sw)}</label>
@@ -5151,7 +5277,7 @@ function betLegTail(l, i, s, k, v, sw){
     </div>`;
 }
 /* ---------- PrizePicks-style bet cards (Bets tab > Card style) ---------- */
-let CARD_STYLE = 'pp'; try { CARD_STYLE = localStorage.getItem(LSP + 'cardStyle') || 'pp'; } catch(e) {}
+let CARD_STYLE = 'pl'; try { CARD_STYLE = localStorage.getItem('proplab:cardStyle') || localStorage.getItem(LSP + 'cardStyle') || 'pl'; if (CARD_STYLE === 'classic') CARD_STYLE = 'pl'; } catch(e) {}
 const ppFace = mod => { const c = mod === 'demon' ? '#ff4d5e' : '#43d65a', h = mod === 'demon' ? '#c7283a' : '#2a9e3d';
   return `<svg width="22" height="22" viewBox="0 0 24 24" aria-label="${mod}"><path d="M4 3l4 5M20 3l-4 5" stroke="${h}" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="14" r="8.5" fill="${c}"/><circle cx="9" cy="12.5" r="1.3" fill="#10230f"/><circle cx="15" cy="12.5" r="1.3" fill="#10230f"/><path d="M8.5 16.2q3.5 2.6 7 0" stroke="#10230f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`; };
 function ppLogo(app){ const a = String(app || '').toLowerCase();
@@ -5191,8 +5317,68 @@ function ppCard(s){
     <div class="pp-foot"><b>${esc((s.app || 'Prop Lab').toUpperCase())}</b><span>${esc(date)}</span></div>
     ${betCardTail(s)}</div>`;
 }
+/* ---------- Prop Lab view: our own bet card ---------- */
+const SP_CLR = {nba: '#FF8A3D', nfl: '#2BFF88', nhl: '#00EAFF', mlb: '#FF4D6D', ufc: '#C77DFF'};
+function plLegAi(l, i, s){
+  const sp = l.sport || s.sport || SPORT, r = s.results && s.results[i];
+  if (sp === SPORT && s.status === 'pending' && !(r && r.res !== 'na')) { const p = S.players.find(x => normName(x.name) === normName(l.name));
+    if (p && STATS[l.stat]) { try { const a = evalProp(p, l.stat, +l.line, l.side).prob; if (isFinite(a)) return a; } catch(e){} } }
+  const x = s.lx && s.lx[i]; if (x && isFinite(x.ai)) return x.ai;
+  return isFinite(l.pr) ? +l.pr : NaN;
+}
+function plRing(v, sz){ const r = sz/2 - 5, c = 2*Math.PI*r, ok = isFinite(v);
+  return `<svg class="pl-ring" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}"><defs><linearGradient id="plg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00EAFF"/><stop offset="1" stop-color="#024BEA"/></linearGradient></defs>
+    <circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="rgba(143,169,199,.18)" stroke-width="6"/>
+    ${ok ? `<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="url(#plg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c*Math.max(.02, Math.min(1, v))).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>` : ''}
+    <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#EEF6FF" font-size="${sz*.25}" font-weight="800">${ok ? Math.round(v*100) + '%' : '—'}</text></svg>`; }
+function plLeg(l, i, s){
+  const r = s.results && s.results[i], k = r ? r.res : 'pend', v = r && r.v != null ? +r.v : null, sp = l.sport || s.sport || SPORT;
+  const sw = sp === SPORT ? statWord(l.stat) : l.stat, ai = plLegAi(l, i, s), clr = SP_CLR[sp] || '#00EAFF';
+  const fill = v == null ? (k === 'hit' ? 1 : 0) : l.line > 0 ? Math.min(1, v / l.line) : v > 0 ? 1 : 0;
+  const pp = k === 'pend' && s.status === 'pending' && sp === SPORT ? S.players.find(x => normName(x.name) === normName(l.name)) : null;
+  const when = pp && pp.next && (!l.date || pp.next.date === l.date) ? `${gameWhen(pp.next)} ${pp.next.home ? 'vs' : '@'} ${pp.next.opp}` : (l.date ? fmtDate(l.date) : '');
+  const mod = l.ltype === 'goblin' || l.ltype === 'dn' ? 'Goblin' : l.ltype === 'demon' || l.ltype === 'up' ? 'Demon' : '';
+  const st = k === 'hit' ? ['hit', 'HIT'] : k === 'miss' ? ['miss', 'MISS'] : k === 'void' ? ['void', 'VOID'] : s.status === 'pending' ? ['live', 'LIVE'] : ['void', 'NO RESULT'];
+  const need = v != null && k === 'pend' ? (l.side === 'over' ? Math.max(0, Math.floor(l.line) + 1 - v) : null) : null;
+  return `<div class="pl-leg ${st[0]}" style="--sc:${clr}">
+    <div class="pl-lrow"><div class="pl-av">${esc(initials(l.name))}<b class="pl-sp">${esc(sp.toUpperCase())}</b></div>
+      <div class="pl-who"><div class="pl-nm">${esc(l.name)}</div><div class="pl-meta">${[l.team, when, mod, l.m ? l.m + 'x' : ''].filter(Boolean).map(esc).join(' · ')}${r && r.man ? ' · set by you' : ''}</div></div>
+      <div class="pl-pick ${l.side === 'over' ? 'o' : 'u'}"><span>${l.side === 'over' ? 'OVER' : 'UNDER'}</span><b>${l.line}</b><small>${esc(sw)}</small></div></div>
+    <div class="pl-track">${k === 'void' ? '<span class="pl-voidtxt">Did not play, leg is void</span>' : `<div class="pl-bar"><div class="f" style="width:${(fill*100).toFixed(1)}%"></div><i class="mk" style="left:${Math.min(100, l.line > 0 ? 100 : 0)}%"></i>${v != null || k === 'hit' ? `<span class="v" style="left:${Math.min(94, Math.max(6, fill*100)).toFixed(1)}%">${v != null ? v : '✓'}</span>` : ''}</div>`}
+      <span class="pl-st ${st[0]}">${st[1]}</span>${isFinite(ai) ? `<span class="pl-ai ${ai >= .55 ? 'g' : ai < .48 ? 'b' : ''}" title="Prop Lab AI chance for your side">AI ${Math.round(ai*100)}%</span>` : ''}</div>
+    ${need ? `<div class="pl-need">Needs ${need} more</div>` : ''}
+    ${betLegTail(l, i, s, k, v, sw)}</div>`;
+}
+function plCard(s){
+  const pay = s.stake * s.dec, won = s.status === 'won', lost = s.status === 'lost', vd = s.status === 'void';
+  const res = s.legs.map((l, i) => (s.results && s.results[i] && s.results[i].res) || 'pend');
+  const hits = res.filter(x => x === 'hit').length, miss = res.filter(x => x === 'miss').length, left = res.filter(x => x === 'pend' || x === 'na').length;
+  const ais = s.legs.map((l, i) => plLegAi(l, i, s)), allAi = ais.every(isFinite);
+  const chance = s.status === 'pending' && allAi ? ais.reduce((m, a, i) => m * (res[i] === 'hit' ? 1 : res[i] === 'void' ? 1 : a), 1) : s.pModel != null ? s.pModel : allAi ? ais.reduce((m, a) => m*a, 1) : NaN;
+  const be = s.dec > 1 ? 1 / s.dec : NaN, edge = isFinite(chance) && isFinite(be) ? chance - be : NaN;
+  const sports = [...new Set(s.legs.map(l => (l.sport || s.sport || SPORT).toUpperCase()))];
+  const promo = s.promoName || (s.boost ? `${s.boost}% boost` : s.promo ? PROMO_NM[s.promo] : '');
+  const placed = new Date(s.at).toLocaleString([], {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+  const badge = won ? ['won', 'CASHED'] : lost ? ['lost', 'MISSED'] : vd ? ['void', 'VOID'] : ['pending', 'LIVE'];
+  return `<div class="pl-card st-${s.status}">
+    <div class="pl-head">
+      <div class="pl-mark">PL</div>
+      <div class="pl-money"><span class="pl-badge ${badge[0]}">${badge[0] === 'pending' ? '<i></i>' : ''}${badge[1]}</span><div class="pl-pay ${won ? 'w' : lost ? 'l' : ''}">${money(pay)}</div><div class="pl-stk">${money(s.stake)} ${won ? 'paid' : lost ? 'risked' : 'to win'} · <b>${s.dec.toFixed(2)}x</b>${promo ? ` · <span class="pl-promo">${esc(promo)}</span>` : ''}</div></div>
+      <button class="bc-more" data-more="${s.id}" aria-label="Bet options" aria-expanded="false">⋯</button></div>
+    <div class="pl-dash">
+      ${plRing(chance, 64)}
+      <div class="pl-dstats">
+        <div><b>${hits}</b><span>hit</span></div><div><b class="${miss ? 'l' : ''}">${miss}</b><span>missed</span></div><div><b>${left}</b><span>to go</span></div>
+        <div class="pl-edge ${isFinite(edge) ? (edge >= 0 ? 'g' : 'b') : ''}">${isFinite(edge) ? `${edge >= 0 ? '+' : ''}${Math.round(edge*100)}% <span>vs ${Math.round(be*100)}% needed</span>` : `<span>Needs ${isFinite(be) ? Math.round(be*100) + '%' : '?'} to break even</span>`}</div>
+      </div></div>
+    <div class="pl-segs">${res.map(x => `<i class="${x === 'hit' ? 'hit' : x === 'miss' ? 'miss' : x === 'void' ? 'void' : 'pend'}"></i>`).join('')}</div>
+    <div class="pl-legs">${s.legs.map((l, i) => plLeg(l, i, s)).join('')}</div>
+    <div class="pl-foot"><span>${s.app ? `<b>${esc(s.app)}</b> · ` : ''}${s.legs.length}-pick ${sports.length > 1 ? 'mixed ' + sports.join('/') : sports[0]}</span><span>${esc(placed)}${s.graded === 'auto' ? ' · auto-graded' : ''}</span></div>
+    ${betCardTail(s)}</div>`;
+}
 function betCard(s){
   if (CARD_STYLE === 'pp') return ppCard(s);
+  if (CARD_STYLE === 'pl') return plCard(s);
   const pay = s.stake*s.dec, won = s.status === 'won', lost = s.status === 'lost';
   const promo = s.promoName || (s.boost ? `${s.boost}% boost` : s.promo ? PROMO_NM[s.promo] : '');
   const placed = new Date(s.at).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'});
@@ -5534,7 +5720,7 @@ async function addSlips(arr){
     ['promo','promoName','app','boost'].forEach(k => { if (x[k] != null && x[k] !== '') slip[k] = x[k]; });
     let ok = false;
     if (cloud) { try { await cloud.slipsCol.doc(id).set(slip); ok = true; } catch(e){} }
-    if (!ok) { S.slips.unshift(slip); lsSet(LSP+'slips', S.slips); }
+    if (!ok) { S.slips.unshift(slip); saveLocalSlips(S.slips); }
     added++;
   }
   if (added) { renderTracker(); setTimeout(autoGrade, 300); }
@@ -5580,7 +5766,7 @@ async function savePastBet(){
   if (promo) { slip.promo = promo; if (pname && !boost) slip.promoName = pname; else if (promo === 'moneyball') slip.promoName = 'Moneyball'; }
   let saved = false;
   if (cloud) { try { await cloud.slipsCol.doc(slip.id).set(slip); saved = true; } catch(e){} }
-  if (!saved) { S.slips.unshift(slip); lsSet(LSP+'slips', S.slips); }
+  if (!saved) { S.slips.unshift(slip); saveLocalSlips(S.slips); }
   toast('Bet added to your tracker');
   PB = null; $('#pbMult').value = ''; $('#pbPromo').value = ''; $('#pbPromoName').value = ''; $('#pbRes').value = 'auto';
   $('#pastBet').open = false; renderPastBet(); renderTracker(); if (res === 'auto') setTimeout(autoGrade, 300);
@@ -5611,9 +5797,11 @@ function legCat(l, s){
   if (row.side !== l.side) return {against: true, flags: []};
   return {flags: row.flags};
 }
-const catName = id => (stratById(id) || {n: id}).n;
-function catHtml(l, s){
-  const c = legCat(l, s); if (!c) return `<span class="lcat">Strategy fit shows on the ${esc(String(l.sport || s.sport || '').toUpperCase())} page</span>`;
+const catName = id => (stratById(id) || {n: id}).n; window.__catName = catName;
+function catHtml(l, s, i){
+  let c = legCat(l, s), catName = window.__catName || (id => id);
+  if (!c) { const x = s.lx && s.lx[i]; if (x && x.c) { c = x.c; const ids = c.flags || [], nm = x.n || []; catName = id => nm[ids.indexOf(id)] || id; } }
+  if (!c) return `<span class="lcat">${cloud ? 'Checking' : 'Open the'} ${esc(String(l.sport || s.sport || '').toUpperCase())} ${cloud ? 'strategies in the background\u2026' : 'page once to check its strategies'}</span>`;
   if (c.none) return '<span class="lcat">No Strategy-lab record for this pick that day</span>';
   if (c.against) return `<span class="lcat against"><b>Against</b> the model’s lean${c.live ? ' right now' : ' that day'}</span>`;
   if (c.live) return `<span class="lcat">${c.flags.length ? `Fits now: <b>${c.flags.slice(0, 4).map(catName).map(esc).join('</b>, <b>')}</b>${c.flags.length > 4 ? ` +${c.flags.length - 4} more` : ''}` : 'Model leans your way, no strategy flags it'}</span>`;
@@ -5874,6 +6062,7 @@ function renderTracker(){
   const shown = sl.filter(s => S.betF === 'all' || s.status === S.betF || (S.betF === 'pending' && !['won','lost','void'].includes(s.status)));
   $('#betCount').textContent = `${shown.length} bet${shown.length === 1 ? '' : 's'}`;
   $$('#cardStyle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CARD_STYLE));
+  setTimeout(bgHelpers, 400);
   $('#slipList').innerHTML = shown.length ? shown.map(betCard).join('') : `<div class="empty"><b>${sl.length ? 'No bets match this filter' : 'No saved bets'}</b>${sl.length ? 'Try All or a longer time period.' : 'Build one with the Parlay button and save it, or add one you placed above.'}</div>`;
 }
 
@@ -6232,6 +6421,7 @@ async function pushOff(){
 }
 // tokens can change: refresh this device's entry when the app opens
 async function pushRefresh(){
+  if (BG) return;
   if (!pushKey() || !window.__WEBAPP || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   try { const C = window.PROPLAB_CONFIG || {}, reg = await navigator.serviceWorker.register('firebase-messaging-sw.js'); await navigator.serviceWorker.ready;
     const tok = await firebase.messaging().getToken({vapidKey: C.vapidKey, serviceWorkerRegistration: reg});
@@ -7068,7 +7258,7 @@ $('#clearSlip').addEventListener('click', () => { if (!S.slip.length) return; S.
 async function updateSlip(id, upd){
   const i = S.slips.findIndex(x => x.id === id); if (i < 0) return; const s = S.slips[i] = JSON.parse(JSON.stringify(S.slips[i]));
   if (cloud) { try { await cloud.slipsCol.doc(id).update(upd); Object.assign(s, upd); renderTracker(); return; } catch(e){ toast('Couldn\u2019t save. Try again in a moment.'); return; } }
-  Object.assign(s, upd); lsSet(LSP+'slips', S.slips); renderTracker();
+  Object.assign(s, upd); saveLocalSlips(S.slips); renderTracker();
 }
 $('#gradeBtn').addEventListener('click', () => { checkResults(); labSync(); });
 document.addEventListener('click', e => {
@@ -7117,7 +7307,7 @@ $('#slipList').addEventListener('click', e => {
   if (b.dataset.legres === 'num' && !isFinite(v)) { toast('Type what he had, like 24'); return; }
   saveLegResult(id, +i, b.dataset.legres, v);
 });
-$('#cardStyle').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; CARD_STYLE = b.dataset.v; try { localStorage.setItem(LSP + 'cardStyle', CARD_STYLE); } catch(x) {} renderTracker(); });
+$('#cardStyle').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; CARD_STYLE = b.dataset.v; try { localStorage.setItem('proplab:cardStyle', CARD_STYLE); } catch(x) {} renderTracker(); });
 $$('#cardStyle button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === CARD_STYLE));
 $('#slipList').addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (!m) return; const a = $(`[data-acts="${m.dataset.more}"]`); if (a) { a.hidden = !a.hidden; m.setAttribute('aria-expanded', !a.hidden); } });
 $('#view-bets').addEventListener('click', e => { const pb = e.target.closest('[data-bper]'), fb = e.target.closest('[data-bfil]'); if (pb) { S.betPer = pb.dataset.bper; lsSet(LSP+'betPer', S.betPer); renderTracker(); } if (fb) { S.betF = fb.dataset.bfil; lsSet(LSP+'betF', S.betF); renderTracker(); } });
@@ -7403,20 +7593,24 @@ $('#shareChk').addEventListener('change', async e => {
       }
     } catch(e){}
     // move device-only slips up once, then follow the synced list
-    const localSlips = lsGet(LSP+'slips') || [];
+    // bets saved on this device (any sport page, or while offline) go up to the account so every page shows them
+    const localSlips = loadLocalSlips();
     let first = true;
     cloud.slipsCol.onSnapshot(async snap => {
       if (first) { first = false;
-        if (snap.empty && localSlips.length) {
-          let ok = true; for (const s of localSlips) { try { await cloud.slipsCol.doc(s.id).set(s); } catch(e){ ok = false; } }
-          if (ok) lsSet(LSP+'slips', []); else { cloud = null; S.slips = localSlips; if (S.tab==='bets') renderTracker(); }
-          return;
+        const have = new Set(snap.docs.map(d => d.id)), up = localSlips.filter(x => x && x.id && !x.sample && !have.has(x.id));
+        if (localSlips.length) {
+          let ok = true; for (const x of up) { try { await cloud.slipsCol.doc(x.id).set(JSON.parse(JSON.stringify(x))); } catch(e){ ok = false; } }
+          if (ok) saveLocalSlips([]);
+          else if (snap.empty) { cloud = null; S.slips = localSlips; slipsLoaded = true; if (S.tab==='bets') renderTracker(); return; }
+          if (up.length && ok) return;   // the next update brings them back with the rest
         }
       }
       S.slips = snap.docs.map(d => d.data()).filter(Boolean).map(x => JSON.parse(JSON.stringify(x)));
-      setTimeout(autoGrade, 300);
+      slipsLoaded = true;
+      setTimeout(async () => { try { await autoGrade(); } catch(e){} try { await cacheLegInfo(); } catch(e){} }, 300);
       if (S.tab==='bets') renderTracker();
-    }, () => { cloud = null; S.slips = lsGet(LSP+'slips') || []; if (S.tab==='bets') renderTracker(); });
+    }, () => { cloud = null; S.slips = loadLocalSlips(); slipsLoaded = true; if (S.tab==='bets') renderTracker(); });
   } catch(e){ cloud = null; }
 })();
 })();
