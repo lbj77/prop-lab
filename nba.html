@@ -876,8 +876,17 @@ main{padding-bottom:90px}
 .pjc-who b{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pjc-who b small{font-weight:600;color:var(--muted);font-size:12px;margin-left:3px}
 .pjc-who .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pjc-line{text-align:right}
-.pjc-line .ln{font-family:var(--cond);font-weight:800;font-size:24px;line-height:1}
+.pjc-line{--sc:var(--over);position:relative;text-align:center;width:112px;padding:7px 8px 8px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--sc) 20%,transparent),transparent 70%),linear-gradient(180deg,#0F2F56,#071D36);
+  border:1px solid color-mix(in srgb,var(--sc) 45%,var(--line));box-shadow:0 0 16px color-mix(in srgb,var(--sc) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.06)}
+.pjc-line.u{--sc:var(--under)}
+.pjc-who .tag-row>*{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.pjc-line .sd{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:900;letter-spacing:.12em;color:var(--sc);padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--sc) 14%,transparent)}
+.pjc-line .sd i{font-style:normal;font-size:8px}
+.pjc-line .ln{font-family:var(--cond);font-weight:800;font-size:30px;line-height:1;margin:5px 0 3px;color:#fff;text-shadow:0 0 14px rgba(0,234,255,.35)}
+.pjc-line .pk{font-weight:800;font-size:11.5px;line-height:1.2;color:var(--ball);text-transform:uppercase;letter-spacing:.06em;padding-top:5px;border-top:1px solid rgba(143,169,199,.2)}
+.pjc-line .pr{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;color:var(--ink);padding:1px 8px;border-radius:7px;background:rgba(238,246,255,.08);border:1px solid var(--line)}
+.pj-pk{font-weight:800;color:var(--ball);text-transform:uppercase;font-size:12.5px;letter-spacing:.02em}
 .pjc-apps{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
 .pjc-apps .lg{width:20px;height:20px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;color:#fff}
 .pjc-apps .apl{display:inline-flex;align-items:center;gap:2px}.pjc-apps .apl i{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}
@@ -2944,7 +2953,7 @@ function renderProj(){
       const logos = uniq.slice(0, 7).map(e => { const pr = e.alt ? priceOf(e, P.side) : null;
         return `<span class="apl" title="${esc(bookName(e.book))} ${e.line}">${bkLogo(e.book)}${!e.alt && e.line !== x.line ? `<i>${e.line}</i>` : ''}</span>` + (pr != null && isFinite(pr) ? `<span class="mult">${P.side === 'over' ? 'O' : 'U'} ${amToDec(pr).toFixed(2)}x</span>` : ''); }).join('') + (uniq.length > 7 ? `<span class="meta">+${uniq.length - 7}</span>` : '');
       return `<tr><td class="st"><button class="pj-star ${inSlip(x) ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${inSlip(x) ? '★' : '☆'}</button></td>
-        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2">${x.line} ${esc(STATS[x.k].n)} · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
+        <td class="pl"><div class="who" data-pjopen="${i}">${esc(x.p.name)}${x.p.pos ? `<small>(${esc(x.p.pos)})</small>` : ''}</div><div class="sub2"><span class="pj-pk">${P.side === 'over' ? 'O' : 'U'} ${x.line} ${esc(statWord(x.k))}</span> · ${esc(mu)} ${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div></td>
         <td class="ln">${x.line}</td>
         <td><div class="apps">${logos}${x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? '↓ easier' : '↑ harder'}</span>` : ''}</div></td>
         <td class="ln" style="font-size:15px">${x.price != null ? `${fmtOdds(x.price)}<div class="sub2" style="font-size:11px">${esc(bookName(x.priceBk))}</div>` : '<span class="meta">pick\u2019em</span>'}</td>
@@ -2964,8 +2973,8 @@ function renderProj(){
     const modTag = x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? 'Easier' : 'Harder'}</span>` : '';
     const on = inSlip(x);
     return `<div class="pjc"><div class="pjc-top"><button class="pj-star ${on ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${on ? '★' : '☆'}</button>
-      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(STATS[x.k].n)} · ${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}</div></div>
-      <div class="pjc-line"><div class="ln">${x.line}</div><div class="meta" style="font-size:11px">${P.side === 'over' ? 'Over' : 'Under'}${x.price != null ? ` <b style="color:var(--ink)">${fmtOdds(x.price)}</b>` : ''}</div></div></div>
+      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}</div></div>
+      <div class="pjc-line ${P.side === 'over' ? 'o' : 'u'}"><div class="sd"><i>${P.side === 'over' ? '\u25B2' : '\u25BC'}</i>${P.side === 'over' ? 'OVER' : 'UNDER'}</div><div class="ln">${x.line}</div><div class="pk">${esc(statWord(x.k))}</div>${x.price != null ? `<div class="pr">${fmtOdds(x.price)}</div>` : ''}</div></div>
       <div class="pjc-grid">
         ${heat(!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3', 'AI %', isFinite(x.ai) ? pct(x.ai) : '—')}
         ${heat(x.diff >= 2 ? 'hc-g3' : x.diff > 0 ? 'hc-g2' : x.diff <= -2 ? 'hc-r3' : x.diff < 0 ? 'hc-r2' : 'hc-n', 'AVG L10', f1(x.a10))}
