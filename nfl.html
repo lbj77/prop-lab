@@ -567,6 +567,8 @@ tr.bd-out td{opacity:.45}
 /* Floating slip */
 .fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ball);color:var(--on-accent);border:0;border-radius:999px;padding:12px 18px;font-family:var(--cond);font-weight:700;font-size:18px;box-shadow:0 6px 20px rgba(10,20,40,.28)}
 .fab[hidden]{display:none}
+.fab{transition:opacity .2s,transform .2s}
+body.fab-tuck .fab{opacity:0;pointer-events:none;transform:translateY(24px)}
 /* ---------- simple redesign ---------- */
 .tab[hidden]{display:none!important}
 .bb-key{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin-top:8px}
@@ -2283,6 +2285,7 @@ function validate(d){
   const players = d.players.filter(p => p && p.name && Array.isArray(p.games) && p.games.length).map((p,i) => ({
     id: String(p.id ?? 'p'+i), name:String(p.name), team:String(p.team||''), pos:String(p.pos||''), status: p.status ? String(p.status) : '', prevTeam: p.prev_team ? String(p.prev_team) : '',
     next: p.next && p.next.opp ? {opp:String(p.next.opp), home:!!p.next.home, date:String(p.next.date||''), time:String(p.next.time||''), total: isFinite(+p.next.total) && p.next.total !== null && p.next.total !== '' ? +p.next.total : null} : null,
+    inc: Array.isArray(p.inc) ? p.inc.filter(i => i && i.what).slice(0, 8) : null, tstat: p.tstat ? String(p.tstat) : '',
     lines: normLines(p.lines), mu: p.mu && typeof p.mu === "object" && Array.isArray(p.mu.defs) ? p.mu : null,
     games: p.games.filter(g => g && g.d).map(g => { const o = {d:String(g.d).slice(0,10), opp:String(g.opp||''), h:g.h?1:0, tm: g.tm ? String(g.tm) : '', min: SHOWMIN ? (+g.min||0) : 60}; BASE.forEach(f => o[f] = +g[f]||0); if (g.ga != null) o.ga = +g.ga || 0; return o; })
                 .sort((a,b) => a.d < b.d ? 1 : -1)
@@ -2819,11 +2822,34 @@ function rowMu(x){
 function muDir(x){ const V = rowMu(x); if (!V || !V.lean || V.status === 'conflict') return 0; return V.lean === S.pj.side ? 1 : -1; }
 
 // every signal for a projection row, read the same way as the Quick look: +1 backs the side, -1 against, 0 neutral
+/* NFL: contract incentives close to paying (Spotrac watch board) and team playoff status (ESPN), from the exporter */
+const INC_STATS = {'Receiving Yards': ['Rec Yds'], 'Receptions': ['Rec'], 'Rushing Yards': ['Rush Yds'], 'Passing Yards': ['Pass Yds'],
+  'Scrimmage Yards': ['Rush+Rec Yds', 'Rush Yds', 'Rec Yds'], 'Receiving TDs': ['TD'], 'Rushing TDs': ['TD'], 'Total TDs': ['TD'], 'Touchdowns': ['TD'],
+  'Passing TDs': ['Pass TDs'], 'Completions': ['Completions']};
+function incFor(p, k){ return (p.inc || []).filter(i => (INC_STATS[i.what] || []).includes(k)); }
+function incAll(p){ return p.inc || []; }
+function incTxt(i){ return `${i.needTxt || i.need} ${i.unit} from a ${i.pays} bonus (${i.target} ${i.what.toLowerCase()})`; }
+function teamFlag(p){
+  const c = p.tstat;
+  if (c === 'e') return {key: 'Eliminated', t: `${p.team} is out of the playoff race: starters can sit or play less, and young players get snaps`};
+  if (c === 'z' || c === '*') return {key: 'Clinched', t: `${p.team} has clinched a top seed: starters may rest in the last weeks`};
+  return null;
+}
+function extraTag(x){
+  let h = '';
+  const inc = incFor(x.p, x.k).filter(i => i.st === 'This Week' || i.st === 'Within 2 Games');
+  if (inc.length) h += `<span class="mv-tag good" title="${esc(inc.map(incTxt).join(' \u00B7 '))}">\uD83D\uDCB0 ${esc(inc[0].pays)} bonus in reach</span>`;
+  const tf = teamFlag(x.p);
+  if (tf) h += `<span class="mv-tag bad" title="${esc(tf.t)}">\u26A0 ${tf.key === 'Eliminated' ? 'Team eliminated' : 'Clinched, may rest'}</span>`;
+  return h;
+}
 function rowSignals(x){
   if (x._sg) return x._sg;
   const side = S.pj.side, out = [], dir = g => !g || g === 'neutral' ? 0 : (g === 'soft') === (side === 'over') ? 1 : -1;
   const V = rowMu(x), opp = x.p.next && x.p.next.opp, noun = (CFG.words && CFG.words[x.k]) || STATS[x.k].n.toLowerCase(), M = rowMk(x);
   const r = x.ev;
+  { const tf = teamFlag(x.p); if (tf) out.push([tf.key, side === 'over' ? -1 : 0, tf.t]); }
+  incFor(x.p, x.k).filter(i => i.st === 'This Week' || i.st === 'Within 2 Games').forEach(i => out.push(['Bonus in reach', side === 'over' ? 1 : 0, incTxt(i)]));
   if (r && r.noSharp) out.push(['No sharp line', -1, 'no sharp-book price on this one: picks like this have hit only about 50%']);
   if (r && r.spot && r.spot.weak) out.push(['Weak spot', -1, `${STATS[x.k].n} ${side}s have hit only ${r.spot.weak} in our record`]);
   if (r && r.spot && r.spot.strong) out.push(['Proven spot', 1, `${STATS[x.k].n} ${side}s have hit ${r.spot.strong} in our record`]);
@@ -2952,7 +2978,7 @@ function renderProj(){
     const modTag = x.mod !== 'std' ? `<span class="mod ${x.mod}">${x.bks[0].mod === 'goblin' ? 'Goblin' : x.bks[0].mod === 'demon' ? 'Demon' : x.mod === 'dn' ? 'Easier' : 'Harder'}</span>` : '';
     const on = inSlip(x);
     return `<div class="pjc"><div class="pjc-top"><button class="pj-star ${on ? 'on' : ''}" data-pjstar="${i}" aria-label="Add to parlay">${on ? '★' : '☆'}</button>
-      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}</div></div>
+      <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` · <span class="neg">${esc(x.p.status)}</span>` : ''}</div><div class="tag-row">${ppTag(x)}${mkTag(x)}${edgeTag(x)}${sigTag(x)}${muTag(x)}${extraTag(x)}</div></div>
       <div class="pjc-line ${P.side === 'over' ? 'o' : 'u'}"><div class="sd"><i>${P.side === 'over' ? '\u25B2' : '\u25BC'}</i>${P.side === 'over' ? 'OVER' : 'UNDER'}</div><div class="ln">${x.line}</div><div class="pk">${esc(statWord(x.k))}</div>${x.price != null ? `<div class="pr">${fmtOdds(x.price)}</div>` : ''}</div></div>
       <div class="pjc-grid">
         ${heat(!isFinite(x.ai) ? 'hc-n' : x.ai >= .65 ? 'hc-g3' : x.ai > .55 ? 'hc-g2' : x.ai >= .45 ? 'hc-n' : x.ai >= .35 ? 'hc-r2' : 'hc-r3', 'AI %', isFinite(x.ai) ? pct(x.ai) : '—')}
@@ -3562,6 +3588,9 @@ function renderQuick(p, r){
   if (r.nextRest === 1) rows.push([side === 'over' ? 'bad' : 'good', 'Back-to-back', `Second game in two nights: players usually put up a bit less${r.B2B.h + r.B2B.m ? ` (he's gone ${side} in ${r.B2B.h} of ${r.B2B.h + r.B2B.m} back-to-backs)` : ''}.`]);
   if (r.oa && r.oa.det && r.oa.det.length) rows.push([Math.abs(r.oa.adj) < .25 ? 'mid' : (r.oa.adj >= 0) === (side === 'over') ? 'good' : 'bad', 'Teammates out',
     `With ${r.oa.det.map(x => x.t.name.split(' ').slice(-1)[0]).join(', ')} out, he usually gets ${Math.abs(r.oa.adj) < .25 ? 'about the same' : (r.oa.adj > 0 ? 'more' : 'less') + ` (${r.oa.adj >= 0 ? '+' : ''}${f1(r.oa.adj)} ${noun})`}.`]);
+  { const tf = teamFlag(p); if (tf) rows.push([side === 'over' ? 'bad' : 'mid', tf.key === 'Eliminated' ? 'Team is eliminated' : 'Team has clinched', tf.t + '.']); }
+  { const all = incAll(p), mine = incFor(p, k);
+    if (all.length) rows.push([mine.length && side === 'over' ? 'good' : 'mid', 'Contract bonus', all.map(i => `${esc(incTxt(i))}${i.st ? ` · ${esc(i.st)}` : ''}`).join('<br>') + (mine.length ? '' : ' (not this stat)')]); }
   const edge = r.prob - implied(S.odds);
   const goodN = rows.filter(x => x[0] === 'good').length, badN = rows.filter(x => x[0] === 'bad').length;
   const vcls = edge >= .03 && (badN === 0 || goodN >= badN + 2) ? 'good' : edge < 0 || badN > goodN ? 'bad' : 'mid';
@@ -7653,6 +7682,9 @@ $('#shareChk').addEventListener('change', async e => {
     }, () => { cloud = null; S.slips = loadLocalSlips(); slipsLoaded = true; if (S.tab==='bets') renderTracker(); });
   } catch(e){ cloud = null; }
 })();
+try { const pf = document.querySelector('#view-proj .pj-f');
+  if (pf && 'IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => document.body.classList.toggle('fab-tuck', e.isIntersecting)), {threshold: 0}).observe(pf);
+} catch(e) {}
 })();
 </script>
 </body>
