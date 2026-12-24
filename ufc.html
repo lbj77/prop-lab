@@ -1531,7 +1531,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
         <select class="ghost" id="pjGame" aria-label="Game"></select>
         <select class="ghost" id="pjStat" aria-label="Stat"></select>
         <select class="ghost" id="pjApp" aria-label="App"></select>
-        <select class="ghost" id="pjEdge" aria-label="Edge"><option value="">Any edge</option><option value="edge">Edge: AI % beats the price (+3%)</option><option value="edgemkt">Edge + market agrees</option><option value="agree">Everything agrees: edge, no signal against, 2+ for</option><option value="noconf">No conflicts: nothing against this side</option><option value="all3">Edge + market + matchup lean</option><option value="mu">Matchup backs it</option><option value="nomkt">Hide lines the market moved against</option></select><select class="ghost" id="pjOdds" aria-label="Odds"><option value="">Any odds</option><option value="plus">Plus money (+100 or more)</option><option value="even">Near even (-120 to +120)</option><option value="fav">Favorites (-121 to -200)</option><option value="heavy">Heavy favorites (-201 or shorter)</option></select>
+        <select class="ghost" id="pjEdge" aria-label="Edge"><option value="">Any edge</option><option value="best">⭐ Best bets: sharp books 55%+ and grade A/B</option><option value="edge">Edge: AI % beats the price (+3%)</option><option value="edgemkt">Edge + market agrees</option><option value="agree">Everything agrees: edge, no signal against, 2+ for</option><option value="noconf">No conflicts: nothing against this side</option><option value="all3">Edge + market + matchup lean</option><option value="mu">Matchup backs it</option><option value="nomkt">Hide lines the market moved against</option></select><select class="ghost" id="pjOdds" aria-label="Odds"><option value="">Any odds</option><option value="plus">Plus money (+100 or more)</option><option value="even">Near even (-120 to +120)</option><option value="fav">Favorites (-121 to -200)</option><option value="heavy">Heavy favorites (-201 or shorter)</option></select>
         <select class="ghost" id="pjMod" aria-label="Line type"><option value="">Any modifier</option><option value="std">Standard lines</option><option value="dn">Goblins (easier)</option><option value="up">Demons (harder)</option></select>
         <div id="pjSortBox"><select class="ghost" id="pjSort" aria-label="Sort by"><option value="ai|-1">Sort: AI % (best first)</option><option value="edge|-1">Sort: Edge (best first)</option><option value="l10|-1">Sort: L10 hit rate</option><option value="l5|-1">Sort: L5 hit rate</option><option value="l15|-1">Sort: L15 hit rate</option><option value="h2h|-1">Sort: H2H hit rate</option><option value="streak|-1">Sort: Streak</option><option value="diff|-1">Sort: Avg vs line</option><option value="price|-1">Sort: Best price (biggest payout)</option><option value="line|-1">Sort: Line (high to low)</option><option value="name|1">Sort: Name (A to Z)</option></select></div>
       </div>
@@ -2850,6 +2850,8 @@ function muTag(x){
     + (GM ? `<span class="mv-tag ${gs}" title="${esc(GM.tip)}">${esc(GM.short)}</span>` : '');
 }
 const EDGE_F = {
+  // backed by the record: sharp books give this side 55%+ and the pick grades A or B (hit about 62–65% in every sport so far)
+  best: x => x.mod === 'std' && x.ev && x.ev.sharp != null && x.ev.sharp >= .55 && /^[AB]/.test(String(gradeOf(x.ev.scoreRaw ?? x.ev.score, (x.ev.probRaw ?? x.ev.prob) - implied(x.price ?? -110)))),
   edge: x => x.edge >= .03,
   edgemkt: x => x.edge >= .03 && !(rowMk(x) || {}).against,
   all3: x => x.edge >= .03 && !(rowMk(x) || {}).against && muDir(x) >= 0,
@@ -5026,9 +5028,10 @@ async function labSync(){
     const latest = latestGame(), byName = {}; S.players.forEach(p => byName[normName(p.name)] = p);
     const teamDays = {}; S.players.forEach(p => p.games.forEach(g => { const t = g.tm || p.team; (teamDays[t] = teamDays[t] || new Set()).add(g.d); }));
     for (const doc of labDocs) {
-      if (!doc.res || !doc.res.includes('.') || doc.date > latest) continue;
+      if (!doc.res || !/[.v]/.test(doc.res) || doc.date > latest) continue;
       const res = doc.rows.map((row, i) => {
-        if (doc.res[i] !== '.') return doc.res[i];
+        if (doc.res[i] !== '.' && doc.res[i] !== 'v') return doc.res[i];
+        if (doc.res[i] === 'v') { const [nm, , kk, sd2, ln2] = row.split('|'); const pp = byName[normName(nm)], gg = pp && STATS[kk] && pp.games.find(g => g.d === doc.date); if (!gg) return 'v'; const vv = statVal(gg, kk); return vv === +ln2 ? 'v' : (sd2 === 'o' ? vv > +ln2 : vv < +ln2) ? 'h' : 'm'; }
         const [name, team, k, sd, line] = row.split('|'); const p = byName[normName(name)]; if (!p || !STATS[k]) return 'v';
         const g = p.games.find(g => g.d === doc.date);
         if (!g) return (teamDays[team] && teamDays[team].has(doc.date)) || latest > doc.date ? 'v' : '.';
