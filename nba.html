@@ -2124,7 +2124,29 @@ const STATS = CFG.stats;
 const YESNO = CFG.yesno || [], POIS = CFG.poisson || [];
 const SHOWMIN = NBA || SPORT === 'nhl';
 // chance of at least k events when the average is lam (hockey shots, baseball hits: small counts)
-const SHARP_W = .65;   // how much the sharp market counts vs our own model (it's the better guess)
+const SHARP_W = .8;    // how much the sharp market counts vs our own model. Raised from .65 (Dec 24): in the graded record
+                       // sharp-backed sides hit 62-65% in every sport, while the model's own edge added little
+const NOSHARP_K = .6;  // no sharp price: those picks hit only ~50%, so the chance is pulled 40% of the way back to 50/50
+/* what the graded record says about whole groups of props (Strategy lab, Oct 29 - Dec 23, 2026) */
+const RECORD_SPOTS = {
+  nba: {weak: {'PRA o': '47% (1,271 picks)', 'PTS o': '50% (1,418 picks)'},
+        strong: {'AST o': '57% (1,146 picks)', 'REB u': '56% (1,747 picks)'}},
+  nfl: {weak: {'Pass Yds o': '40% (65 picks)', 'Pass Yds u': '41% (115 picks)', 'TD o': '44% (172 picks)', 'Rush Yds o': '44% (184 picks)'},
+        strong: {'Rec o': '56% (387 picks)'}},
+  nhl: {weak: {'SOG o': '51% (950 picks)', 'Blocks o': '51% (275 picks)', 'Saves o': '46% (69 picks)', 'Saves u': '48% (84 picks)'},
+        strong: {'Assists u': '69% (1,995 picks)', 'Points u': '60% (1,509 picks)'}},
+};
+function recordSpot(stat, side){
+  const R = RECORD_SPOTS[SPORT] || {}, key = stat + ' ' + side[0];
+  return (R.weak || {})[key] ? {weak: R.weak[key]} : (R.strong || {})[key] ? {strong: R.strong[key]} : null;
+}
+/* goblin / demon lines: the model was overconfident on both (demons it called 70%+ hit about a third of the time) */
+function altCal(prob, mod){
+  if (!isFinite(prob)) return prob;
+  if (mod === 'demon') return Math.min(.45, .07 + .63 * prob);
+  if (mod === 'goblin') return Math.min(.9, .33 + .5 * prob);
+  return prob;
+}
 const clip3 = v => Math.max(-3, Math.min(3, v));
 // move a sharp over-chance from the sharp book's line to another line, using this stat's shape
 function fairShift(fo, shLine, line, stat, s){
@@ -2795,7 +2817,7 @@ function pjRows(){
         const first = vals.length ? true : null;
         const a10 = mean(vals.slice(0, 10));
         let price = null, priceBk = null; bks.forEach(e => { if (e.dfs && !e.alt) return; const pr = priceOf(e, side); if (pr != null && isFinite(pr) && pr !== 0 && (price == null || amToDec(pr) > amToDec(price))) { price = pr; priceBk = e.book; } });
-        let ai = NaN, proj = NaN, ev = null; try { ev = evalProp(p, k, line, side, {minMin: S.minMin}); ai = ev.prob; proj = ev.proj; } catch(e) {}
+        let ai = NaN, proj = NaN, ev = null; try { ev = evalProp(p, k, line, side, {minMin: S.minMin}); ai = altCal(ev.prob, mod); proj = ev.proj; } catch(e) {}
         out.push({p, k, line, mod, bks, a10, ai, proj, ev, price, priceBk, diff: side === 'over' ? a10 - line : line - a10, l5: hr(vals.slice(0, 5)), l10: hr(vals.slice(0, 10)), l15: hr(vals.slice(0, 15)), h2h: vs.length ? hr(vs) : NaN, h2hN: vs.length, streak: first === null ? NaN : streak});
       });
     });
@@ -2851,6 +2873,10 @@ function rowSignals(x){
   const side = S.pj.side, out = [], dir = g => !g || g === 'neutral' ? 0 : (g === 'soft') === (side === 'over') ? 1 : -1;
   const V = rowMu(x), opp = x.p.next && x.p.next.opp, noun = (CFG.words && CFG.words[x.k]) || STATS[x.k].n.toLowerCase(), M = rowMk(x);
   const r = x.ev;
+  if (r && r.noSharp) out.push(['No sharp line', -1, 'no sharp-book price on this one: picks like this have hit only about 50%']);
+  if (r && r.spot && r.spot.weak) out.push(['Weak spot', -1, `${STATS[x.k].n} ${side}s have hit only ${r.spot.weak} in our record`]);
+  if (r && r.spot && r.spot.strong) out.push(['Proven spot', 1, `${STATS[x.k].n} ${side}s have hit ${r.spot.strong} in our record`]);
+  if (x.mod === 'demon') out.push(['Demon line', -1, 'demons the AI liked hit only about a third of the time']);
   if (r && r.L10 && r.L10.n >= 3) out.push(['Recent form', r.L10.pct >= .6 ? 1 : r.L10.pct <= .4 ? -1 : 0, `${f1(x.a10)} avg last 10, ${side} in ${r.L10.h} of ${r.L10.n}`]);
   if (V) V.sig.forEach(([name, g]) => { let t = name;
     if (name === 'Defenders') t = g === 'soft' ? 'his defenders give up more' : g === 'tough' ? 'his defenders are tough' : 'average defenders';
@@ -3430,12 +3456,14 @@ function evalProp(p, stat, line, side, opts={}){
   if (r.sharp != null) {   // lean on the sharp market (Pinnacle/Novig, house cut removed): our model only nudges it
     const wS = SHARP_W*(Math.abs(line - sh.line) <= 2*s ? 1 : .5);
     r.modelProb = r.prob; r.prob = Math.max(.02, Math.min(.98, wS*r.sharp + (1 - wS)*r.prob));
-  }
+  } else if (!opts.noSharp) { r.noSharp = true; r.modelProb = r.prob; r.prob = .5 + (r.prob - .5) * NOSHARP_K; }
+  { const sp = recordSpot(stat, side); if (sp) { r.spot = sp; if (sp.weak) r.prob = Math.max(.02, r.prob - .03); } }
   if (!opts.noMkt) {   // the app's own line moved today: books lower a number when they expect less
     const em = entries(p, stat).filter(e => !e.mod && e.line === +line && e.o != null);
     const e0 = em.find(e => e.base === 'prizepicks') || em[0];
     if (e0 && Math.abs(e0.line - e0.o) <= Math.max(.5, Math.abs(+line) * .15)) { const mv = e0.line - e0.o, dir = side === 'over' ? 1 : -1;
-      const adj = Math.max(-.06, Math.min(.06, dir * (mv / s) * .15)) * (r.sharp != null ? .5 : 1);
+      // line moved with us -> about 59% in the record, against -> about 46% (NBA): counts more than it used to
+      const adj = Math.max(-.08, Math.min(.08, dir * (mv / s) * .25)) * (r.sharp != null ? .75 : 1);
       r.moved = mv; r.mktAdj = adj; r.prob = Math.max(.02, Math.min(.98, r.prob + adj)); }
   }
   // composite score: model chance + recent hit rates (+ matchup when it exists)
