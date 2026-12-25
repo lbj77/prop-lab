@@ -1415,6 +1415,37 @@ nav.league a,nav.league span{white-space:nowrap}
 body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transparent 55%) fixed,var(--bg)}
 .panel{box-shadow:0 0 0 1px rgba(0,126,255,.06)}
 
+
+/* Player tab: decision card + tabs + fold-outs */
+.pf2{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.pf2-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
+.pf2-card .pf-line{margin-top:0}
+.pf2-prop{display:flex;align-items:center;gap:10px;margin-top:12px}
+.pf2-prop label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pf2-prop select{flex:1;min-width:0;min-height:44px;border-radius:12px;background:var(--panel2);color:var(--ink);border:1px solid #2A3340;padding:0 12px;font-size:15px;font-weight:700}
+.pf2-br{margin-top:10px}.pf2-br>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);list-style:none;padding:6px 0}.pf2-br>summary::-webkit-details-marker{display:none}
+.pf2-br>.panel{margin:6px 0 0!important;border:0!important;padding:0!important;background:none!important}
+.pf2-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.pf2-tabs button{min-height:42px;border:0;border-radius:10px;font-weight:800;font-size:13px;background:transparent;color:var(--ink);cursor:pointer;padding:0 2px}
+.pf2-tabs button[aria-pressed="true"]{background:#00EAFF;color:#000}
+.pf2-pan{display:flex;flex-direction:column;gap:8px}.pf2-pan[hidden]{display:none}
+.pfo{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pfo[open]{border-color:rgba(0,126,255,.7)}
+.pfo>summary{list-style:none;display:grid;grid-template-columns:28px minmax(0,1fr) 18px;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.pfo>summary::-webkit-details-marker{display:none}
+.pfo>summary .ic{font-size:18px;text-align:center}
+.pfo>summary>span>b{display:block;font-size:15px}
+.pfo>summary small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.pfo>summary small:empty{display:none}
+.pfo>summary i{font-style:normal;color:var(--muted);transition:transform .15s}
+.pfo[open]>summary i{transform:rotate(180deg)}
+.pfo-b{padding:10px 14px 14px;border-top:1px solid #161C24}
+.pfo-b>.panel,.pfo-b>.pf-card{margin:0!important;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.pfo-b>.panel>h2:first-child{display:none}
+.pfo-b .strips{margin:0}.pfo-b .stratfit{margin:0}
+#fo-quick .qk{margin:0;border:0;background:none;padding:0}
+#fo-quick .qk-hd,#fo-quick .qk-nums{display:none}
+.pfo-b .pfs-note:first-child{margin-top:0}
 /* Player tab: verdict + sections (E/F/G) */
 .pfv{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:12px}
 .pfv:empty{display:none}
@@ -7371,6 +7402,54 @@ $('#pfSetBtn').addEventListener('click', e => { const m = $('#pfMore'); m.hidden
 $('#lnMinus').addEventListener('click', () => setLine(S.line - .5));
 $('#lnPlus').addEventListener('click', () => setLine(S.line + .5));
 $('#pfStar').addEventListener('click', () => $('#addBtn').click());
+/* ---------- Player tab layout: decision card on top, then Bet / Lines / Matchup / Stats / Model, each with fold-out sections ---------- */
+(function pfLayout(){
+  const V = $('#view-analyzer'), old = V && V.querySelector('.pf'); if (!old || $('#pf2')) return;
+  const mv = (el, to) => { if (el && to) to.appendChild(el); };
+  const TABS = [['bet', 'Bet'], ['lines', 'Lines'], ['mu', 'Matchup'], ['stats', 'Stats'], ['model', 'Model']];
+  const W = document.createElement('div'); W.className = 'pf2'; W.id = 'pf2';
+  W.innerHTML = `<div class="pf2-card" id="pf2Top"></div><div class="pf2-card" id="pf2Dec"></div>
+    <div class="pf2-tabs" role="tablist" aria-label="Player sections">${TABS.map(([k, n]) => `<button role="tab" data-pf2t="${k}" aria-pressed="${k === 'bet'}">${n}</button>`).join('')}</div>
+    ${TABS.map(([k]) => `<div class="pf2-pan" data-pan="${k}"${k === 'bet' ? '' : ' hidden'}></div>`).join('')}`;
+  V.insertBefore(W, V.firstChild);
+  const fold = (tab, id, ic, title, open) => { const d = document.createElement('details'); d.className = 'pfo'; d.id = 'pfo-' + id; if (open) d.open = true;
+    d.innerHTML = `<summary><span class="ic" aria-hidden="true">${ic}</span><span><b>${title}</b><small id="sum-${id}"></small></span><i aria-hidden="true">\u25BE</i></summary><div class="pfo-b" id="fo-${id}"></div>`;
+    W.querySelector(`[data-pan="${tab}"]`).appendChild(d); return d.querySelector('.pfo-b'); };
+  const box = id => { const d = document.createElement('div'); d.id = id; return d; };
+  const panelOf = id => { const el = $('#' + id); return el && el.closest('.panel'); };
+  const top = $('#pf2Top'), dec = $('#pf2Dec');
+  mv(V.querySelector('.pick'), top); mv(V.querySelector('.pf-hd'), top);
+  const pr = document.createElement('div'); pr.className = 'pf2-prop'; pr.innerHTML = '<label for="pfStatSel">Prop</label><select id="pfStatSel"></select>'; top.appendChild(pr);
+  const br = panelOf('rosterList'); if (br) { const d = document.createElement('details'); d.className = 'pf2-br'; d.innerHTML = '<summary>Browse a game or team \u25BE</summary>'; d.appendChild(br); top.appendChild(d); }
+  mv(V.querySelector('.pf-line'), dec); mv($('#lineRange'), dec); mv($('#pfV'), dec); mv($('#chartSub'), dec);
+  const ch = V.querySelector('.pf-chart'), lg = ch && ch.nextElementSibling; mv(ch, dec); if (lg && lg.classList.contains('legend')) mv(lg, dec);
+  mv($('#pfHr'), dec);
+  { const d = document.createElement('details'); d.className = 'pf2-br'; d.innerHTML = '<summary>Filter games (opponent, season, home/away) \u25BE</summary>'; mv(V.querySelector('.pf-filt'), d); mv($('#pfMore'), d); dec.appendChild(d); }
+  mv($('#pfQuick'), fold('bet', 'quick', '\u2696\uFE0F', 'What moves it', true));
+  { const f = fold('bet', 'strips', '\uD83C\uDFAF', 'Every hit rate'); mv($('#hrHead'), f); mv($('#strips'), f); }
+  mv($('#stratFit'), fold('bet', 'strat', '\uD83E\uDDEA', 'Strategies he fits'));
+  { const c = document.createElement('div'); c.className = 'pf2-card'; mv($('#pfBooks'), c); W.querySelector('[data-pan="lines"]').appendChild(c); }
+  fold('lines', 'lines', '\uD83D\uDCB2', 'Every app\u2019s line', true).appendChild(box('pfsLines'));
+  fold('lines', 'ladder', '\uD83E\uDE9C', 'Line ladder', true).appendChild(box('pfsLadder'));
+  { const c = $('#pfTop') && $('#pfTop').closest('.pf-card'); if (c) { mv(c, fold('lines', 'move', '\uD83D\uDCC8', 'Line movement & prop history')); $('#sum-move').textContent = 'How his line and results have moved'; } }
+  { const c = panelOf('shopTbl'); if (c) { mv(c, fold('lines', 'shop', '\uD83D\uDED2', 'Line shopping')); $('#sum-shop').textContent = 'Every app side by side'; } }
+  { const f = fold('mu', 'mu', '\uD83D\uDEE1\uFE0F', 'Matchup', true); mv($('#pfCt'), f); mv($('#pfCtBody') && $('#pfCtBody').closest('.pf-card'), f); }
+  { mv($('#pMeta'), fold('mu', 'info', '\uD83D\uDCCB', 'Status & next game', true)); }
+  { const c = panelOf('mateTbl'); if (c) { mv(c, fold('mu', 'mates', '\uD83D\uDC65', 'When teammates sit')); $('#sum-mates').textContent = 'How he does with teammates out'; } }
+  fold('stats', 'splits', '\uD83D\uDCCA', 'Splits', true).appendChild(box('pfsSplits'));
+  fold('stats', 'log', '\uD83D\uDDD3\uFE0F', 'Last 10 games', true).appendChild(box('pfsLog'));
+  { const c = panelOf('histChart'); if (c) { mv(c, fold('stats', 'hist', '\uD83D\uDCC9', 'How often it clears')); $('#sum-hist').textContent = 'Spread of his results vs the line'; } }
+  { const c = panelOf('logTbl'); if (c) { mv(c, fold('stats', 'flog', '\uD83D\uDCDC', 'Full game log')); $('#sum-flog').textContent = 'Every game on file'; } }
+  { const c = panelOf('projBig'); if (c) mv(c, fold('model', 'proj', '\uD83E\uDDE0', 'How the AI got its number', true)); }
+  old.style.display = 'none';
+  V.querySelectorAll(':scope > .grid, :scope > .panel').forEach(g => { if (!g.querySelector('table, canvas, input, select, button, dl')) g.hidden = true; });
+  W.addEventListener('click', e => { const t = e.target.closest('[data-pf2t]'); if (!t) return; S.pf2Tab = t.dataset.pf2t;
+    W.querySelectorAll('[data-pf2t]').forEach(b => b.setAttribute('aria-pressed', b === t)); W.querySelectorAll('.pf2-pan').forEach(p => p.hidden = p.dataset.pan !== S.pf2Tab);
+    try { renderAnalyzer(); } catch(err) { console.error(err); } });
+  W.addEventListener('toggle', () => { try { window.dispatchEvent(new Event('resize')); } catch(e) {} }, true);
+  $('#pfStatSel').addEventListener('change', e => { const b = $$('#statChips .chip').find(x => x.dataset.k === e.target.value); if (b) b.click(); });
+})();
+
 /* ---------- Player tab: AI verdict (E), sections (F) and line ladder (G) ---------- */
 function pfEntry(p){ if (!S.lineIsBook) return null; return entries(p, S.stat).find(e => e.book === S.lineBk && +e.line === +S.line) || null; }
 function pfPick(p, e){ S.line = +e.line; const o = priceOf(e, S.side); if (o != null) S.odds = o; S.lineIsBook = true; S.lineBk = e.book; renderAnalyzer(); }
@@ -7398,10 +7477,10 @@ function renderPfPlus(p, r){
     <button class="pfv-add ${inSlip ? 'on' : ''}" data-pfvadd>${inSlip ? '\u2713 In your slip' : `+ Add ${over ? 'over' : 'under'} ${S.line}`}</button></div>`;
   // sections
   const gs = gamesFor(p, {minMin: S.minMin}), val = g => +statVal(g, k) || 0, hit = (v, t) => over ? v > t : v < t;
-  const T = S.pfSec || 'lines';
   const tabs = [['lines', 'Lines'], ['ladder', 'Ladder'], ['splits', 'Splits'], ['log', 'Log']];
   let body = '';
-  if (T === 'lines') {
+  const put = (id, h) => { const el = $('#' + id); if (el) el.innerHTML = h; };
+  {
     const ord = es.filter(e => !e.mod).sort((a, b) => (BOOK_ORDER.indexOf(a.base) - BOOK_ORDER.indexOf(b.base)) || a.line - b.line);
     const std = ord.filter(e => !e.mod && sideOpen(e, side));
     const bestLn = std.length ? (over ? Math.min(...std.map(e => +e.line)) : Math.max(...std.map(e => +e.line))) : null;
@@ -7412,7 +7491,8 @@ function renderPfPlus(p, r){
       ord.map(e => { const i = es.indexOf(e), on = S.lineIsBook && S.lineBk === e.book && +S.line === +e.line;
         const bd = e.mod === 'goblin' ? '<span class="pfs-bdg gob">Goblin</span>' : e.mod === 'demon' ? '<span class="pfs-bdg dem">Demon</span>' : !e.mod && +e.line === bestLn && std.length > 1 ? `<span class="pfs-bdg">Best ${side}</span>` : '';
         return `<button class="pfs-row ${on ? 'cur' : ''}" data-pfsb="${i}"><span class="pfs-app">${bkLogo(e.book)}<span>${esc(bookName(e.book))}</span>${bd}</span><span class="r"><b>${e.line}</b></span>${cell(e, 'over')}${cell(e, 'under')}</button>`; }).join('');
-  } else if (T === 'ladder') {
+  put('pfsLines', body); body = '';
+  } {
     const v10 = gs.slice(0, 10).map(val), v20 = gs.slice(0, 20).map(val);
     if (v10.length < 3) body = '<p class="pfs-note">Not enough games on file.</p>';
     else {
@@ -7429,23 +7509,44 @@ function renderPfPlus(p, r){
           return `<button class="pfs-row pfs-lad ${+t === +S.line ? 'cur' : ''}" data-pfsl="${t}"><span><b>${t}</b></span><span style="display:flex;align-items:center;gap:8px"><span class="pfs-hb" style="flex:1"><i style="width:${Math.round(rr * 100)}%;background:${c}"></i></span><b style="min-width:38px">${h}/${v10.length}</b></span><span class="r">${pct(h2 / v20.length)}</span><span class="r">${lab}</span></button>`; }).join('') +
         `<p class="pfs-note" style="margin-top:8px">Goblins pay less and hit about 80% in our records even when he cleared them every game. Demons pay more, but ones the AI liked at 70%+ hit only about a third of the time.</p>`;
     }
-  } else if (T === 'splits') {
+  put('pfsLadder', body); body = '';
+  } {
     const cs = curSeason(), opp = p.next && p.next.opp;
     const rows = [['Home', gs.filter(g => g.h)], ['Away', gs.filter(g => !g.h)], opp ? [`Vs ${opp}`, gs.filter(g => g.opp === opp)] : null, [seaLabel(cs), gs.filter(g => seasonOf(g.d) === cs)], [seaLabel(cs - 1), gs.filter(g => seasonOf(g.d) === cs - 1)], NBA && r.B2B ? ['Back-to-backs', null, r.B2B] : null].filter(Boolean);
     body = `<p class="pfs-note">${esc(STATS[k] ? STATS[k].n : k)} ${side} ${S.line}, split up.</p><div class="pfs-row pfs-sp hd"><span>Split</span><span class="r">Hit</span><span class="r">Avg</span><span class="r">Games</span></div>` +
       rows.map(([nm, g, hi]) => { const v = g ? g.map(val) : [], h = hi ? hi.h : v.filter(x => hit(x, S.line)).length, n = hi ? hi.h + hi.m : v.length, rr = n ? h / n : NaN;
         return `<div class="pfs-row pfs-sp"><span>${esc(nm)}</span><span class="r ${!n ? 'x' : rr >= .6 ? 'g' : ''}" ${n && rr < .45 ? 'style="color:#FF9BAE;font-weight:800"' : ''}>${n ? `${h} of ${n}` : '\u2014'}</span><span class="r">${v.length ? f1(mean(v)) : '\u2014'}</span><span class="r">${n || 0}</span></div>`; }).join('');
-  } else {
+  put('pfsSplits', body); body = '';
+  } {
     const L10 = gs.slice(0, 10), hasMin = (NBA || SPORT === 'nhl') && L10.some(g => +g.min > 0);
     body = !L10.length ? '<p class="pfs-note">No games on file.</p>' : `<div class="pfs-row pfs-lg hd"><span>Date</span><span>Opp</span><span class="r">${esc(k)}</span><span class="r"></span><span class="r">${hasMin ? 'Min' : ''}</span></div>` +
       L10.map(g => { const v = val(g), ok = hit(v, S.line), d = String(g.d || '').slice(5).replace('-', '/');
         return `<div class="pfs-row pfs-lg"><span>${esc(d)}</span><span>${g.h ? 'vs' : '@'} ${esc(g.opp || '')}</span><span class="r"><b>${Math.round(v * 10) / 10}</b></span><span class="r ${ok ? 'g' : ''}" ${ok ? '' : 'style="color:#FF9BAE;font-weight:800"'}>${ok ? '\u2713' : '\u2717'}</span><span class="r x">${hasMin ? Math.round(+g.min || 0) : ''}</span></div>`; }).join('') +
-      `<p class="pfs-note" style="margin-top:8px">The full log is further down the page.</p>`;
+      `<p class="pfs-note" style="margin-top:8px">The full game log is in the section below.</p>`;
   }
-  sec.innerHTML = `<div class="pfs-tabs" role="tablist">${tabs.map(([v, n]) => `<button data-pfst="${v}" aria-pressed="${v === T}">${n}</button>`).join('')}</div>${body}`;
+  put('pfsLog', body);
+  // one-line summaries on each fold
+  const sum = (id, t) => { const el = $('#sum-' + id); if (el) el.innerHTML = t; };
+  const h10 = gs.slice(0, 10).map(val), hh = h10.filter(v => hit(v, S.line)).length;
+  const gb = es.filter(e => e.mod === 'goblin').sort((a, b) => a.line - b.line)[0];
+  sum('lines', bp ? `Best at ${S.line}: <b class="pos">${esc(bookName(bp.book))} ${fmtOdds(priceOf(bp, side))}</b> \u00B7 ${es.filter(e => !e.mod).length} apps` : `${es.filter(e => !e.mod).length} apps posted this stat`);
+  sum('ladder', h10.length ? `${hh}/${h10.length} ${side} ${S.line} his last ${h10.length}${gb && over ? ` \u00B7 goblin ${gb.line}: ${h10.filter(v => v > gb.line).length}/${h10.length}` : ''}` : 'Not enough games');
+  { const hm = gs.filter(g => g.h), aw = gs.filter(g => !g.h), c = a => `${a.filter(g => hit(val(g), S.line)).length} of ${a.length}`;
+    sum('splits', `Home ${c(hm)} \u00B7 Away ${c(aw)} `); }
+  { const g0 = gs[0]; sum('log', g0 ? `Last game: ${Math.round(val(g0) * 10) / 10} ${g0.h ? 'vs' : '@'} ${esc(g0.opp || '')} ${hit(val(g0), S.line) ? '\u2713' : '\u2717'}` : 'No games on file'); }
+  { const q = $('#pfQuick .qk-v'); sum('quick', q ? esc(q.textContent) : ''); }
+  sum('strips', r.L20 && r.ALL ? `Last 20: ${pct(r.L20.pct)} \u00B7 every game on file: ${pct(r.ALL.pct)}` : '');
+  sum('proj', `Projects ${f1(r.proj)} \u00B7 model chance ${pct(r.prob)}${grade && grade !== '\u2013' ? ` \u00B7 grade ${esc(grade)}` : ''}`);
+  sum('strat', 'Saved strategies this pick matches');
+  sum('info', isOut(p.id) ? '<span class="neg">Marked out tonight</span>' : p.status ? esc(p.status) : p.next ? `Next: ${p.next.home ? 'vs' : '@'} ${esc(p.next.opp)}, ${esc(gameWhen(p.next))}` : 'No game on the next slate');
+  sum('mu', p.next && p.next.opp ? `${p.next.home ? 'vs' : '@'} ${esc(p.next.opp)}: defense, his position, defenders, schedule, injuries` : 'No game on the next slate');
+  // prop dropdown
+  { const ss = $('#pfStatSel'); if (ss) { const op = b => { const kk = b.dataset.k, n = entries(p, kk).length; return `<option value="${esc(kk)}">${esc(STATS[kk] ? STATS[kk].n : kk)}${n ? ` \u00B7 ${n} app${n > 1 ? 's' : ''}` : ''}</option>`; }, cs = $$('#statChips .chip'), wl = cs.filter(b => entries(p, b.dataset.k).length), nl = cs.filter(b => !entries(p, b.dataset.k).length);
+    const html = (wl.length ? `<optgroup label="On the apps tonight">${wl.map(op).join('')}</optgroup>` : '') + (nl.length ? `<optgroup label="No lines yet">${nl.map(op).join('')}</optgroup>` : '');
+    if (ss.dataset.h !== html) { ss.innerHTML = html; ss.dataset.h = html; } ss.value = S.stat; } }
 }
 $('#pfV').addEventListener('click', e => { if (e.target.closest('[data-pfvadd]')) $('#addBtn').click(); });
-$('#pfSec').addEventListener('click', e => {
+$('#view-analyzer').addEventListener('click', e => {
   const p = S.byId[S.pid]; if (!p) return;
   const t = e.target.closest('[data-pfst]'); if (t) { S.pfSec = t.dataset.pfst; renderAnalyzer(); return; }
   const b = e.target.closest('[data-pfsb]'); if (b) { const x = entries(p, S.stat)[+b.dataset.pfsb]; if (x) pfPick(p, x); return; }
