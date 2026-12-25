@@ -1508,6 +1508,22 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .l2-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
 .l2-sz{display:grid;grid-template-columns:72px 1fr 62px 60px;gap:8px;align-items:center;font-size:13px}.l2-sz b,.l2-sz span:last-child{text-align:right}
 .l2-tips{border-color:rgba(255,176,32,.45)}.l2-tips .x2-lbl{margin:0}.l2-tip{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:13.5px}.l2-tip.good span{color:var(--over)}.l2-tip.bad span{color:#FF9BAE}
+
+/* Lab leaderboard */
+.lab-tblwrap{display:none}
+.lr-sort{display:flex;gap:6px;margin:6px 0 10px}.lr-sort button{border:1px solid #232C38;background:#12171E;color:var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;font-size:12.5px;cursor:pointer}.lr-sort button[aria-pressed="true"]{background:#00EAFF;border-color:#00EAFF;color:#000}
+.lr-base{font-size:13px;color:var(--muted);margin:0 2px 8px}.lr-base b{color:var(--ink)}
+.lr{border:1px solid var(--line);border-radius:16px;background:var(--panel2);margin-bottom:8px;overflow:hidden}.lr.open{border-color:rgba(0,234,255,.5)}.lr.use{border-color:rgba(43,255,136,.45)}
+.lr-h{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.lr-rk{font-family:var(--cond);font-size:22px;font-weight:800;color:#5D6878}
+.lr-mid b{font-size:14.5px}.lr-mid small{display:block;font-size:11.5px;color:var(--muted);margin-top:5px}
+.lr-tag{font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:999px;background:rgba(0,234,255,.12);color:#00EAFF;vertical-align:2px}.lr-tag.on{background:rgba(43,255,136,.14);color:var(--over)}
+.lr-bar{position:relative;display:block;height:7px;border-radius:999px;background:#1A2029;margin-top:8px}.lr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#007EFF,#00EAFF)}.lr-bar>b{position:absolute;left:52.4%;top:-3px;bottom:-3px;width:2px;background:#F2F6FA}
+.lr-r{text-align:right}.lr-r>b{display:block;font-family:var(--cond);font-size:28px;line-height:1}.lr-r small{font-size:12px;font-weight:800}
+.lr-b{border-top:1px solid #161C24;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
+.lr-g{display:grid;grid-template-columns:20px 1fr 62px 40px;gap:8px;align-items:center;font-size:13px}.lr-g .lr-bar{margin:0;height:8px}.lr-g>.meta,.lr-g>b:last-child{text-align:right}
+.lr-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lr-t>div{background:#12171E;border-radius:12px;padding:8px;text-align:center}.lr-t small{display:block;font-size:11.5px;color:var(--muted)}.lr-t b{font-family:var(--cond);font-size:18px;white-space:nowrap}
+.lr-use{min-height:44px;border:0;border-radius:12px;font-weight:800;font-size:14px;background:linear-gradient(90deg,#00EAFF,#007EFF);color:#000;cursor:pointer}.lr-use.on{background:rgba(43,255,136,.12);color:var(--over);border:1px solid var(--over)}
 /* Teams: game cards */
 .tm-more{grid-column:1/-1}.tm-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--muted);padding:4px 2px}.tm-more>summary::-webkit-details-marker{display:none}
 .tm-more-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}
@@ -2145,7 +2161,7 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
       <div id="stratMatches"></div>
       <div class="ctrl-row"><span class="f" style="margin:0;font-weight:800">Line type</span><span id="labLtSeg"><div class="seg lltSeg" aria-label="Line type"><button data-llt="std">Standard lines</button><button data-llt="g">Goblins</button><button data-llt="d">Demons</button></div></span><span class="meta">Switches the strategy table, combos and confluence</span></div>
       <div class="ctrl-row"><div class="seg" id="labPer"><button data-lp="7">Last 7 days</button><button data-lp="30">Last 30 days</button><button data-lp="0">All time</button></div><span class="meta" id="labInfo"></span></div>
-      <div class="tbl-wrap"><table id="labTbl" class="res lab"></table></div>
+      <div id="labRank"></div><div class="tbl-wrap lab-tblwrap"><table id="labTbl" class="res lab"></table></div>
       <div id="labLt"></div>
       <div id="schedBox"></div>
       <details class="fold" style="margin-top:18px"><summary>More: best combinations and how many strategies agree</summary>
@@ -5538,6 +5554,7 @@ function renderLab(){
     <td class="r">${x.n}${x.n && x.n < 30 ? '<div class="meta" style="font-size:11px">small sample</div>' : ''}</td><td class="r">${x.w}\u2013${x.l}</td>
     <td><div class="wbar"><i style="width:${(x.wp*100).toFixed(0)}%"></i><span>${x.n ? pct(x.wp) : '\u2014'}</span></div></td>
     <td class="r ${x.prof>=0?'pos':'neg'}"><b>${x.prof>=0?'+':''}${money(x.prof)}</b></td><td class="r ${x.roi>=0?'pos':'neg'}">${x.n ? `${x.roi>=0?'+':''}${(x.roi*100).toFixed(1)}%` : '\u2014'}</td><td class="r">${(c => c && c.n >= 10 ? `<b class="${c.beat/c.n >= .5 ? 'pos' : 'neg'}">${pct(c.beat/c.n)}</b><div class="meta" style="font-size:11px">${c.n} picks</div>` : '\u2014')(CL[x.st.id])}</td><td>${gradeChips(x.g, x.st.id)}</td><td>${x.st.id === 'all' ? '' : `<button class="add ${S.strat===x.st.id?'on':''}" data-usestrat="${x.st.id}">${S.strat===x.st.id?'In use':'Use'}</button>`}</td></tr>`).join('')}</tbody>`;
+  LAB_RANK = {rows, best, CL}; try { renderLabRank(); } catch(e) { console.error('Lab ranking:', e); }
 }
 
 /* ---------- Moneyball (Chalkboard): every made 3 adds 1 point to points props ---------- */
@@ -7796,6 +7813,37 @@ $('#pfSetBtn').addEventListener('click', e => { const m = $('#pfMore'); m.hidden
 $('#lnMinus').addEventListener('click', () => setLine(S.line - .5));
 $('#lnPlus').addEventListener('click', () => setLine(S.line + .5));
 $('#pfStar').addEventListener('click', () => $('#addBtn').click());
+/* ---------- Strategy lab: leaderboard (tap a strategy for grades, closing line and Use) ---------- */
+var LAB_RANK;
+function renderLabRank(){
+  const el = $('#labRank'); if (!el || !LAB_RANK) return;
+  const {rows, best, CL} = LAB_RANK, sort = S.labSort || 'win';
+  const base = rows.find(x => x.st.id === 'all');
+  const empty = rows.filter(x => x.st.id !== 'all' && !x.n), list = rows.filter(x => x.st.id !== 'all' && x.n).slice().sort((a, b) => sort === 'prof' ? b.prof - a.prof : sort === 'picks' ? b.n - a.n : ((b.n >= 20) - (a.n >= 20)) || b.wp - a.wp);
+  const gc = (w, l) => { const n = w + l, p = n ? w / n : 0; return n < 15 ? '#5D6878' : p >= .6 ? 'var(--over)' : p < .5 ? '#FF4D6D' : '#C7D0DC'; };
+  const sorts = [['win', 'Win rate'], ['prof', 'Profit'], ['picks', 'Most picks']];
+  el.innerHTML = `<div class="lr-sort">${sorts.map(([k, n]) => `<button data-lrsort="${k}" aria-pressed="${sort === k}">${n}</button>`).join('')}</div>` +
+    (base && base.n ? `<div class="lr-base">Every model lean: <b>${pct(base.wp)}</b> (${base.w}\u2013${base.l}) \u00B7 the bar to beat</div>` : '') +
+    list.map((x, j) => { const open = S.labOpen === x.st.id, c = CL[x.st.id], cl = c && c.n >= 10 ? c.beat / c.n : null, inUse = S.strat === x.st.id;
+      return `<div class="lr ${open ? 'open' : ''} ${inUse ? 'use' : ''}"><button class="lr-h" data-lropen="${esc(x.st.id)}" aria-expanded="${open}">
+        <span class="lr-rk">#${j + 1}</span>
+        <span class="lr-mid"><b>${esc(x.st.n)}</b>${best && best.st.id === x.st.id ? ' <span class="lr-tag">BEST</span>' : ''}${inUse ? ' <span class="lr-tag on">IN USE</span>' : ''}
+          <span class="lr-bar"><i style="width:${(x.wp * 100).toFixed(0)}%;${x.wp < .524 ? 'background:rgba(255,77,109,.8)' : ''}"></i><b></b></span>
+          <small>${x.w}\u2013${x.l} \u00B7 ${x.n} picks${x.n && x.n < 30 ? ' \u00B7 small sample' : ''}</small></span>
+        <span class="lr-r"><b class="${x.wp >= .524 ? 'pos' : 'neg'}">${x.n ? Math.round(x.wp * 100) + '%' : '\u2014'}</b><small class="${x.prof >= 0 ? 'pos' : 'neg'}">${x.prof >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(x.prof)).toLocaleString()}</small></span></button>
+        ${open ? `<div class="lr-b"><div class="meta">${esc(x.st.d)}</div><div class="x2-lbl" style="margin:4px 0 0">By grade</div>
+          ${['A', 'B', 'C', 'D'].map(k => { const o = x.g && x.g[k] || {w: 0, l: 0}, n = o.w + o.l, p = n ? o.w / n : 0, col = gc(o.w, o.l);
+            return `<div class="lr-g"><b>${k}</b><span class="lr-bar"><i style="width:${Math.round(p * 100)}%;background:${col}"></i><b></b></span><span class="meta">${o.w}\u2013${o.l}</span><b style="color:${col}">${n ? Math.round(p * 100) + '%' : '\u2014'}</b></div>`; }).join('')}
+          <div class="lr-t"><div><small>Return</small><b class="${x.roi >= 0 ? 'pos' : 'neg'}">${x.n ? `${x.roi >= 0 ? '+' : ''}${(x.roi * 100).toFixed(1)}%` : '\u2014'}</b></div><div><small>Beat close</small><b class="${cl == null ? '' : cl >= .5 ? 'pos' : 'neg'}">${cl == null ? '\u2014' : pct(cl)}</b></div><div><small>Profit</small><b class="${x.prof >= 0 ? 'pos' : 'neg'}">${x.prof >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(x.prof)).toLocaleString()}</b></div></div>
+          <button class="lr-use ${inUse ? 'on' : ''}" data-usestrat="${esc(x.st.id)}">${inUse ? '\u2713 In use for Best bets (tap to stop)' : 'Use for Best bets'}</button></div>` : ''}</div>`; }).join('') +
+    (empty.length ? `<p class="meta" style="margin-top:8px">No graded picks yet: ${empty.map(x => esc(x.st.n)).join(', ')}.</p>` : '') +
+    `<p class="meta" style="margin-top:8px">Tap a strategy for grades, closing line and the Use button. White mark = 52.4%, break-even at \u2212110. $10 per pick.</p>`;
+}
+$('#labPanel').addEventListener('click', e => {
+  const s2 = e.target.closest('[data-lrsort]'); if (s2) { S.labSort = s2.dataset.lrsort; renderLabRank(); return; }
+  const o = e.target.closest('[data-lropen]'); if (o) { S.labOpen = S.labOpen === o.dataset.lropen ? '' : o.dataset.lropen; renderLabRank(); }
+});
+
 /* ---------- always run the newest version: if the site was updated since this copy loaded (phones keep pages for ~10 min), reload once ---------- */
 (function(){
   if (/[?&]bg=1/.test(location.search)) return;
