@@ -1414,6 +1414,35 @@ nav.league a,nav.league span{white-space:nowrap}
 .btn,.fab{box-shadow:0 0 16px rgba(0,126,255,.45),0 0 4px rgba(0,234,255,.5)}
 body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transparent 55%) fixed,var(--bg)}
 .panel{box-shadow:0 0 0 1px rgba(0,126,255,.06)}
+
+/* Player tab: verdict + sections (E/F/G) */
+.pfv{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:12px}
+.pfv:empty{display:none}
+.pfv-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.pfv-pj{margin-left:auto;font-size:12px;color:var(--muted)}.pfv-pj b{color:var(--ink)}
+.pfv-say{font-size:13px;margin-top:9px;line-height:1.45}.pfv-say b.pos{color:var(--over)}.pfv-say b.neg{color:#FF9BAE}
+.pfv-ft{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
+.pfv-bp{font-size:12px;color:var(--muted);flex:1;min-width:150px}.pfv-bp b{color:var(--over)}
+.pfv-add{border:0;border-radius:12px;padding:10px 16px;font-weight:800;font-size:14px;background:linear-gradient(90deg,#024BEA,#007EFF);color:#fff;cursor:pointer}
+.pfv-add.on{background:#12171E;border:1px solid var(--over);color:var(--over)}
+.pfs{margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:12px}
+.pfs:empty{display:none}
+.pfs-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.pfs-tabs::-webkit-scrollbar{display:none}
+.pfs-tabs button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.pfs-tabs button[aria-pressed="true"]{background:#007EFF;border-color:#007EFF;color:#fff}
+.pfs-note{font-size:12px;color:var(--muted);margin:0 0 8px;line-height:1.45}
+.pfs-row{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr .9fr .9fr;gap:6px;align-items:center;padding:9px 8px;border-radius:10px;border:1px solid transparent;font-size:13px;cursor:pointer;width:100%;background:none;color:var(--ink);text-align:left}
+.pfs-row.hd{cursor:default;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-top:0;padding-bottom:4px}
+.pfs-row:not(.hd):hover{background:#12171E}
+.pfs-row.cur{border-color:#007EFF;background:rgba(0,126,255,.1)}
+.pfs-row .r{text-align:right}.pfs-row .g{color:var(--over);font-weight:800}.pfs-row .x{color:#5D6878}
+.pfs-app{display:flex;align-items:center;gap:7px;min-width:0}.pfs-app span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfs-bdg{font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:rgba(43,255,136,.14);color:var(--over);white-space:nowrap}
+.pfs-bdg.gob{background:rgba(0,234,255,.14);color:#00EAFF}.pfs-bdg.dem{background:rgba(255,77,109,.14);color:#FF9BAE}
+.pfs-lad{grid-template-columns:.8fr 1.7fr .9fr minmax(0,1.3fr)}
+.pfs-hb{position:relative;height:8px;border-radius:999px;background:#1A2029;overflow:hidden}.pfs-hb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.pfs-sp{grid-template-columns:minmax(0,1.5fr) 1fr .8fr .8fr;cursor:default}
+.pfs-lg{grid-template-columns:.9fr minmax(0,1.2fr) .8fr .6fr .7fr;cursor:default}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -1649,7 +1678,6 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
       <div class="pf-hd"><div class="pf-av" id="pfAv"></div><div style="min-width:0"><div class="player-name" id="pName">—</div><div class="pf-mu" id="pfMu"></div></div></div>
       <div class="pf-books" id="pfBooks"></div>
       <div class="chips pf-tabs" id="statChips" role="tablist" aria-label="Stat"></div>
-      <div class="qk" id="pfQuick" aria-live="polite"></div>
       <div class="pf-line">
         <h2 id="chartTitle">Game log vs line</h2>
         <div class="pf-step"><button id="lnMinus" aria-label="Lower the line">−</button><div class="lineval" id="lineVal">—</div><button id="lnPlus" aria-label="Raise the line">+</button></div>
@@ -1658,6 +1686,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
         <span class="tag" id="lineTag">est. line</span>
       </div>
       <input type="range" id="lineRange" min="0.5" max="60" step="0.5" aria-label="Prop line">
+      <div class="pfv" id="pfV" aria-live="polite"></div>
       <div class="pf-hr" id="pfHr"></div>
       <div class="pf-filt">
         <label>Opponent<select class="ghost" id="oppSel" aria-label="Opponent filter"></select></label>
@@ -1676,7 +1705,9 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
       <div class="chart-box pf-chart"><canvas id="logChart" aria-label="Game-by-game stat versus the prop line"></canvas></div>
         <div class="legend"><span class="nba-only" style="color:var(--muted)">Under each bar: opponent, date, minutes played (orange = he played a lot less than usual)</span><span><i style="background:var(--over)"></i>Hit</span><span><i style="background:var(--under)"></i>Missed</span><span><i style="background:var(--ball)"></i>Line</span></div>
       <div class="hr-head" id="hrHead"></div>
+      <div class="qk" id="pfQuick" aria-live="polite"></div>
       <div class="meta" id="pMeta"></div>
+      <div class="pfs" id="pfSec"></div>
     </div>
     <div class="pf-r">
       <div class="panel pf-card">
@@ -3727,6 +3758,7 @@ function renderAnalyzer(){
 
   const r = evalProp(p, S.stat, S.line, S.side, {minMin:S.minMin});
   try { renderQuick(p, r); } catch(e) { console.error('Quick look:', e); }
+  try { renderPfPlus(p, r); } catch(e) { console.error('Player sections:', e); }
   // strips
   const sideTxt = S.side==='over' ? 'Over' : 'Under';
   const items = [['Last 5',r.L5],['Last 10',r.L10],['Last 15',r.L15],['Last 20',r.L20],['Last 30',r.L30],['Full log',r.ALL],
@@ -7339,6 +7371,88 @@ $('#pfSetBtn').addEventListener('click', e => { const m = $('#pfMore'); m.hidden
 $('#lnMinus').addEventListener('click', () => setLine(S.line - .5));
 $('#lnPlus').addEventListener('click', () => setLine(S.line + .5));
 $('#pfStar').addEventListener('click', () => $('#addBtn').click());
+/* ---------- Player tab: AI verdict (E), sections (F) and line ladder (G) ---------- */
+function pfEntry(p){ if (!S.lineIsBook) return null; return entries(p, S.stat).find(e => e.book === S.lineBk && +e.line === +S.line) || null; }
+function pfPick(p, e){ S.line = +e.line; const o = priceOf(e, S.side); if (o != null) S.odds = o; S.lineIsBook = true; S.lineBk = e.book; renderAnalyzer(); }
+function renderPfPlus(p, r){
+  const box = $('#pfV'), sec = $('#pfSec'); if (!box || !sec) return;
+  const side = S.side, over = side === 'over', k = S.stat, noun = statWord(k), cur = pfEntry(p), mod = cur && cur.mod || '';
+  const ai = altCal(r.prob, mod), be = implied(S.odds);
+  let grade = ''; try { grade = String(gradeOf(r.scoreRaw ?? r.score, (r.probRaw ?? r.prob) - be)).slice(0, 1); } catch(e) {}
+  const sharp = r.sharp != null ? r.sharp : null;
+  const tag = !mod && sharp != null && sharp >= .55 && /^[AB]/.test(grade) ? ['BEST BET', 'best'] : isFinite(ai) && ai >= be + .04 ? ['STRONG', 'strong'] : isFinite(ai) && ai >= be ? ['LEAN', 'lean'] : ['RISKY', 'risky'];
+  const es = entries(p, k);
+  const play = es.filter(e => +e.line === +S.line && sideOpen(e, side) && priceOf(e, side) != null);
+  const bp = play.sort((a, b) => amToDec(priceOf(b, side)) - amToDec(priceOf(a, side)))[0];
+  const inSlip = S.slip.find(l => mine(l) && l.pid === p.id && l.stat === k);
+  const say = !isFinite(ai) ? 'Not enough games to call this one.' : ai >= be
+    ? `<b class="pos">${tag[1] === 'lean' ? 'Small lean' : 'Lean'} ${side} ${S.line}</b>: the AI gives it ${pct(ai)}, and you need ${pct(be)} at ${fmtOdds(S.odds)} to make money.`
+    : `<b class="neg">Pass at this price</b>: the AI gives the ${side} ${pct(ai)}, but ${fmtOdds(S.odds)} needs ${pct(be)}.${ai < .5 ? ` The ${over ? 'under' : 'over'} looks better.` : ''}`;
+  const sh = sharp != null ? ` Sharp books: ${pct(sharp)}.` : '';
+  const mt = mod === 'goblin' ? ' Goblin line: easier, pays less.' : mod === 'demon' ? ' Demon line: harder, pays more, and the AI tends to be too high on these.' : '';
+  box.innerHTML = `<div class="pfv-hd"><span class="pc2-tag ${tag[1]}">${tag[0]}</span>${grade && grade !== '\u2013' ? `<span class="pc2-gr">Grade ${esc(grade)}</span>` : ''}<span class="pfv-pj">Projects <b>${f1(r.proj)}</b> vs ${S.line}</span></div>
+    <div class="pc2-ai"><div class="pc2-ait"><b>AI chance ${isFinite(ai) ? pct(ai) : '\u2014'}</b><span>needs ${pct(be)} to profit</span></div>
+    <div class="pc2-bar"><i style="width:${isFinite(ai) ? Math.round(ai * 100) : 0}%"></i><b style="left:${Math.round(be * 100)}%"></b></div></div>
+    <div class="pfv-say">${say}${sh}${mt}</div>
+    <div class="pfv-ft"><div class="pfv-bp">${bp ? `Best price at ${S.line}: <b>${esc(bookName(bp.book))} ${fmtOdds(priceOf(bp, side))}</b>` : es.length ? `No app has ${over ? 'an over' : 'an under'} at ${S.line} right now.` : 'No app lines for this stat yet.'}</div>
+    <button class="pfv-add ${inSlip ? 'on' : ''}" data-pfvadd>${inSlip ? '\u2713 In your slip' : `+ Add ${over ? 'over' : 'under'} ${S.line}`}</button></div>`;
+  // sections
+  const gs = gamesFor(p, {minMin: S.minMin}), val = g => +statVal(g, k) || 0, hit = (v, t) => over ? v > t : v < t;
+  const T = S.pfSec || 'lines';
+  const tabs = [['lines', 'Lines'], ['ladder', 'Ladder'], ['splits', 'Splits'], ['log', 'Log']];
+  let body = '';
+  if (T === 'lines') {
+    const ord = es.filter(e => !e.mod).sort((a, b) => (BOOK_ORDER.indexOf(a.base) - BOOK_ORDER.indexOf(b.base)) || a.line - b.line);
+    const std = ord.filter(e => !e.mod && sideOpen(e, side));
+    const bestLn = std.length ? (over ? Math.min(...std.map(e => +e.line)) : Math.max(...std.map(e => +e.line))) : null;
+    const bestAt = {}; ord.forEach(e => ['over', 'under'].forEach(sd => { const o = priceOf(e, sd); if (o != null) { const kk = sd + e.line; bestAt[kk] = Math.max(bestAt[kk] ?? -1e9, amToDec(o)); } }));
+    const cell = (e, sd) => { const o = priceOf(e, sd); if (o == null) return `<span class="r x">${e.mod && sd === 'under' ? 'no under' : '\u2014'}</span>`; const g = amToDec(o) >= bestAt[sd + e.line] - 1e-9 && ord.filter(x => x.line === e.line && priceOf(x, sd) != null).length > 1; return `<span class="r ${g ? 'g' : ''}">${e.dfs && !e.alt ? 'pick\u2019em' : fmtOdds(o)}</span>`; };
+    body = !ord.length ? '<p class="pfs-note">No app has posted this stat yet. Set your own line with \u2212 / + above.</p>' :
+      `<p class="pfs-note">Every app\u2019s line and price. Green = best price at that line. Tap a row to use it.${es.some(e => e.mod) ? ' Goblin and demon lines are in Ladder.' : ''}</p><div class="pfs-row hd"><span>App</span><span class="r">Line</span><span class="r">Over</span><span class="r">Under</span></div>` +
+      ord.map(e => { const i = es.indexOf(e), on = S.lineIsBook && S.lineBk === e.book && +S.line === +e.line;
+        const bd = e.mod === 'goblin' ? '<span class="pfs-bdg gob">Goblin</span>' : e.mod === 'demon' ? '<span class="pfs-bdg dem">Demon</span>' : !e.mod && +e.line === bestLn && std.length > 1 ? `<span class="pfs-bdg">Best ${side}</span>` : '';
+        return `<button class="pfs-row ${on ? 'cur' : ''}" data-pfsb="${i}"><span class="pfs-app">${bkLogo(e.book)}<span>${esc(bookName(e.book))}</span>${bd}</span><span class="r"><b>${e.line}</b></span>${cell(e, 'over')}${cell(e, 'under')}</button>`; }).join('');
+  } else if (T === 'ladder') {
+    const v10 = gs.slice(0, 10).map(val), v20 = gs.slice(0, 20).map(val);
+    if (v10.length < 3) body = '<p class="pfs-note">Not enough games on file.</p>';
+    else {
+      const by = {}; es.forEach(e => { if (!sideOpen(e, side)) return; (by[+e.line] = by[+e.line] || []).push(e); });
+      const avg = mean(v20), step = avg >= 12 ? Math.max(1, Math.round(avg * .08)) : 1, mid = isFinite(+S.line) ? +S.line : Math.round(avg) - .5;
+      const L = new Set(Object.keys(by).map(Number)); [-3, -2, -1, 0, 1, 2, 3].forEach(i => { const t = +(mid + i * step).toFixed(1); if (t > 0) L.add(t); });
+      const lines = [...L].filter(t => v20.some(v => !hit(v, t)) || t >= mid - 3 * step).filter(t => v20.some(v => hit(v, t)) || t <= mid + 3 * step).sort((a, b) => Math.abs(a - mid) - Math.abs(b - mid)).slice(0, 11).sort((a, b) => a - b);
+      body = `<p class="pfs-note">How often he went ${side} each line in his last ${v10.length} games. ${over ? 'Lower lines hit more but pay less.' : 'Higher lines hit more but pay less.'} Tap a line to use it.</p>
+        <div class="pfs-row pfs-lad hd"><span>Line</span><span>Last ${v10.length}</span><span class="r">Last ${v20.length}</span><span class="r">On apps</span></div>` +
+        lines.map(t => { const h = v10.filter(v => hit(v, t)).length, rr = h / v10.length, h2 = v20.filter(v => hit(v, t)).length, bk = by[t] || [];
+          const c = rr >= .7 ? 'var(--over)' : rr >= .5 ? '#00EAFF' : rr >= .3 ? '#FFB020' : '#FF4D6D';
+          const g = bk.find(e => e.mod === 'goblin'), d = bk.find(e => e.mod === 'demon'), stdB = bk.filter(e => !e.mod);
+          const lab = g ? '<span class="pfs-bdg gob">Goblin</span>' : d ? '<span class="pfs-bdg dem">Demon</span>' : stdB.length ? `<span class="pfs-bdg">${stdB.length > 1 ? `${stdB.length} apps` : esc(bookName(stdB[0].book))}</span>` : '<span class="x">\u2014</span>';
+          return `<button class="pfs-row pfs-lad ${+t === +S.line ? 'cur' : ''}" data-pfsl="${t}"><span><b>${t}</b></span><span style="display:flex;align-items:center;gap:8px"><span class="pfs-hb" style="flex:1"><i style="width:${Math.round(rr * 100)}%;background:${c}"></i></span><b style="min-width:38px">${h}/${v10.length}</b></span><span class="r">${pct(h2 / v20.length)}</span><span class="r">${lab}</span></button>`; }).join('') +
+        `<p class="pfs-note" style="margin-top:8px">Goblins pay less and hit about 80% in our records even when he cleared them every game. Demons pay more, but ones the AI liked at 70%+ hit only about a third of the time.</p>`;
+    }
+  } else if (T === 'splits') {
+    const cs = curSeason(), opp = p.next && p.next.opp;
+    const rows = [['Home', gs.filter(g => g.h)], ['Away', gs.filter(g => !g.h)], opp ? [`Vs ${opp}`, gs.filter(g => g.opp === opp)] : null, [seaLabel(cs), gs.filter(g => seasonOf(g.d) === cs)], [seaLabel(cs - 1), gs.filter(g => seasonOf(g.d) === cs - 1)], NBA && r.B2B ? ['Back-to-backs', null, r.B2B] : null].filter(Boolean);
+    body = `<p class="pfs-note">${esc(STATS[k] ? STATS[k].n : k)} ${side} ${S.line}, split up.</p><div class="pfs-row pfs-sp hd"><span>Split</span><span class="r">Hit</span><span class="r">Avg</span><span class="r">Games</span></div>` +
+      rows.map(([nm, g, hi]) => { const v = g ? g.map(val) : [], h = hi ? hi.h : v.filter(x => hit(x, S.line)).length, n = hi ? hi.h + hi.m : v.length, rr = n ? h / n : NaN;
+        return `<div class="pfs-row pfs-sp"><span>${esc(nm)}</span><span class="r ${!n ? 'x' : rr >= .6 ? 'g' : ''}" ${n && rr < .45 ? 'style="color:#FF9BAE;font-weight:800"' : ''}>${n ? `${h} of ${n}` : '\u2014'}</span><span class="r">${v.length ? f1(mean(v)) : '\u2014'}</span><span class="r">${n || 0}</span></div>`; }).join('');
+  } else {
+    const L10 = gs.slice(0, 10), hasMin = (NBA || SPORT === 'nhl') && L10.some(g => +g.min > 0);
+    body = !L10.length ? '<p class="pfs-note">No games on file.</p>' : `<div class="pfs-row pfs-lg hd"><span>Date</span><span>Opp</span><span class="r">${esc(k)}</span><span class="r"></span><span class="r">${hasMin ? 'Min' : ''}</span></div>` +
+      L10.map(g => { const v = val(g), ok = hit(v, S.line), d = String(g.d || '').slice(5).replace('-', '/');
+        return `<div class="pfs-row pfs-lg"><span>${esc(d)}</span><span>${g.h ? 'vs' : '@'} ${esc(g.opp || '')}</span><span class="r"><b>${Math.round(v * 10) / 10}</b></span><span class="r ${ok ? 'g' : ''}" ${ok ? '' : 'style="color:#FF9BAE;font-weight:800"'}>${ok ? '\u2713' : '\u2717'}</span><span class="r x">${hasMin ? Math.round(+g.min || 0) : ''}</span></div>`; }).join('') +
+      `<p class="pfs-note" style="margin-top:8px">The full log is further down the page.</p>`;
+  }
+  sec.innerHTML = `<div class="pfs-tabs" role="tablist">${tabs.map(([v, n]) => `<button data-pfst="${v}" aria-pressed="${v === T}">${n}</button>`).join('')}</div>${body}`;
+}
+$('#pfV').addEventListener('click', e => { if (e.target.closest('[data-pfvadd]')) $('#addBtn').click(); });
+$('#pfSec').addEventListener('click', e => {
+  const p = S.byId[S.pid]; if (!p) return;
+  const t = e.target.closest('[data-pfst]'); if (t) { S.pfSec = t.dataset.pfst; renderAnalyzer(); return; }
+  const b = e.target.closest('[data-pfsb]'); if (b) { const x = entries(p, S.stat)[+b.dataset.pfsb]; if (x) pfPick(p, x); return; }
+  const l = e.target.closest('[data-pfsl]'); if (l) { const v = +l.dataset.pfsl, es = entries(p, S.stat).filter(x => +x.line === v && sideOpen(x, S.side));
+    const x = es.find(x => !x.mod && priceOf(x, S.side) != null) || es[0]; if (x) pfPick(p, x); else setLine(v); }
+});
+
 $('#pfBooks').addEventListener('click', e => { const b = e.target.closest('[data-pfb]'); if (!b) return; const x = pfBooks[+b.dataset.pfb]; if (!x) return; S.line = x.line; const o = priceOf(x, S.side); if (o != null) S.odds = o; S.lineIsBook = true; S.lineBk = x.book; renderAnalyzer(); });
 $('#pfHr').addEventListener('click', e => { const b = e.target.closest('[data-pfh]'); if (!b) return; const a = b.dataset.pfh, p = S.byId[S.pid];
   if (a[0] === 'w') { S.win = +a.slice(1); S.opp = 'ALL'; }
