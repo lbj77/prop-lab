@@ -2711,7 +2711,7 @@ function renderMates(p){
   $('#mateSub').textContent = rows.length ? `How ${p.name}’s ${STATS[S.stat].n.toLowerCase()} change when a teammate misses a game. Mark someone out and it’s folded into the projection and today’s picks.` : 'No teammates of his in this file.';
   $('#mateTbl').innerHTML = rows.length ? `<thead><tr><th>Teammate</th><th class="r">Games without</th><th class="r">Avg with</th><th class="r">Avg without</th><th class="r">Change</th><th class="r">Hit rate without</th><th>Tonight</th></tr></thead><tbody>` +
     rows.map(x => { const o = isOut(x.t.id), ok = x.s.wo.length >= 2 && isFinite(x.d);
-      return `<tr><td class="pname">${esc(x.t.name)}${x.t.status?` <span class="meta">${esc(x.t.status)}</span>`:''}</td><td class="r">${x.s.wo.length}</td><td class="r">${f1(x.aW)}</td><td class="r">${x.s.wo.length?f1(x.aWo):'—'}</td><td class="r ${ok?(x.d>=0?'pos':'neg'):''}">${ok?`${x.d>=0?'+':''}${f1(x.d)}`:'—'}</td><td class="r">${hpCell(x.hi)}</td><td><button class="add ${o?'on':''}" data-mate="${esc(x.t.id)}">${o?'Out':'Playing'}</button></td></tr>`; }).join('') + '</tbody>' : '';
+      return `<tr><td class="pname">${esc(x.t.name)}${x.t.status?` <span class="meta">${esc(x.t.status)}</span>`:''}</td><td class="r">${x.s.wo.length}</td><td class="r">${f1(x.aW)}</td>${x.s.wo.length ? `<td class="r">${f1(x.aWo)}</td><td class="r ${ok?(x.d>=0?'pos':'neg'):''}">${ok?`${x.d>=0?'+':''}${f1(x.d)}`:'—'}</td><td class="r">${hpCell(x.hi)}</td>` : `<td class="r meta" colspan="3">No games yet without him</td>`}<td><button class="add ${o?'on':''}" data-mate="${esc(x.t.id)}">${o?'Out':'Playing'}</button></td></tr>`; }).join('') + '</tbody>' : '';
 }
 
 /* ---------- apps & line shopping ---------- */
@@ -3891,7 +3891,7 @@ function renderAnalyzer(){
     [r.opp?`Average vs ${esc(r.opp)}`:'Average vs opponent', r.vsN ? `${f1(r.aOpp)} in ${r.vsN} game${r.vsN>1?'s':''}` : 'No meetings on file'],
     [r.opp?`${esc(r.opp)} defense vs ${S.stat}`:'Opponent defense', (() => { const d = r.opp && defText(r.opp, S.stat); if (!d) return '—'; const good = S.side==='over' ? d.v>0 : d.v<0; return `<span class="${Math.abs(d.v)<3?'':good?'pos':'neg'}">${d.sv}, ${d.rk}</span>`; })()],
     ['Rest', r.nextRest===1 ? `<span class="neg">Back-to-back</span>${r.B2B.h+r.B2B.m?` (${r.B2B.h} of ${r.B2B.h+r.B2B.m} on B2Bs)`:''}` : r.nextRest ? `${r.nextRest-1} day${r.nextRest===2?'':'s'} off` : '—'],
-    ['Teammates out', r.oa ? r.oa.det.map(x => `${esc(x.t.name.split(' ').slice(-1)[0])} ${isFinite(x.d) ? `${x.d>=0?'+':''}${f1(x.d)} without (${x.n} g)` : `only ${x.n} g without`}`).join(', ') + `, adds <span class="${r.oa.adj>=0?'pos':'neg'}">${r.oa.adj>=0?'+':''}${f1(r.oa.adj)}</span>` : 'None marked'],
+    ['Teammates out', r.oa ? r.oa.det.map(x => `${esc(x.t.name.split(' ').slice(-1)[0])} ${isFinite(x.d) ? `${x.d>=0?'+':''}${f1(x.d)} without (${x.n} g)` : (x.n ? `only ${x.n} g without` : 'no games yet without him')}`).join(', ') + `, adds <span class="${r.oa.adj>=0?'pos':'neg'}">${r.oa.adj>=0?'+':''}${f1(r.oa.adj)}</span>` : 'None marked'],
     ['Spread of results (SD)', f1(r.sd)],
     ['Sharp market (Pinnacle or Novig)', (() => { const sh = sharpFor(p, S.stat, S.side); if (!sh) return '—'; const d = r.prob - sh.fair; return sh.line === S.line ? `${pct(sh.fair)} fair at ${sh.line}, model ${d>=0?'+':''}${(d*100).toFixed(0)} pts ${Math.abs(d) > .12 ? '<span class="neg">(big gap: double-check)</span>' : ''}` : `${pct(sh.fair)} fair at ${sh.line} (different line)`; })()]
   ].map(([k,v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
