@@ -2077,9 +2077,9 @@ const STATS = CFG.stats;
 const YESNO = CFG.yesno || [], POIS = CFG.poisson || [];
 const SHOWMIN = NBA || SPORT === 'nhl';
 // chance of at least k events when the average is lam (hockey shots, baseball hits: small counts)
-const SHARP_W = .8;    // how much the sharp market counts vs our own model. Raised from .65 (Dec 24): in the graded record
+const SHARP_W = .9;    // how much the sharp market counts vs our own model. Raised from .65 (Dec 24): in the graded record
                        // sharp-backed sides hit 62-65% in every sport, while the model's own edge added little
-const NOSHARP_K = .6;  // no sharp price: those picks hit only ~50%, so the chance is pulled 40% of the way back to 50/50
+const NOSHARP_K = .2;  // no sharp price: the chance is pulled toward 50/50 (fit to the graded record per sport)
 /* what the graded record says about whole groups of props (Strategy lab, Oct 29 - Dec 23, 2026) */
 const RECORD_SPOTS = {
   nba: {weak: {'PRA o': '47% (1,271 picks)', 'PTS o': '50% (1,418 picks)'},
@@ -2835,12 +2835,25 @@ function teamFlag(p){
   if (c === 'z' || c === '*') return {key: 'Clinched', t: `${p.team} has clinched a top seed: starters may rest in the last weeks`};
   return null;
 }
+/* bigger role lately: more minutes (NBA, NHL) or touches / pass attempts (NFL) than earlier this season */
+function usageOf(g, p){ return SPORT === 'nfl' ? (p.pos === 'QB' ? (+g.att || 0) : (+g.car || 0) + (+g.rec || 0)) : (+g.min || 0); }
+function roleUp(p){
+  if (p._ru !== undefined) return p._ru;
+  const n = SPORT === 'nfl' ? 3 : 5, cs = curSeason(), gs = p.games.filter(g => seasonOf(g.d) === cs);
+  if (gs.length < n + 4) return p._ru = null;
+  const r = mean(gs.slice(0, n).map(g => usageOf(g, p))), b = mean(gs.slice(n).map(g => usageOf(g, p)));
+  const floor = SPORT === 'nfl' ? 3 : SPORT === 'nhl' ? 2 : 4;
+  return p._ru = (b > 0 && r >= b * 1.25 && r - b >= floor)
+    ? {r, b, n, unit: SPORT === 'nfl' ? (p.pos === 'QB' ? 'pass attempts' : 'touches') : 'minutes'} : null;
+}
+function roleTxt(p, ru){ return `${p.team} is out of the race and he's getting more run: ${f1(ru.r)} ${ru.unit} a game his last ${ru.n} vs ${f1(ru.b)} earlier this season`; }
 function extraTag(x){
   let h = '';
   const inc = incFor(x.p, x.k).filter(i => i.st === 'This Week' || i.st === 'Within 2 Games');
   if (inc.length) h += `<span class="mv-tag good" title="${esc(inc.map(incTxt).join(' \u00B7 '))}">\uD83D\uDCB0 ${esc(inc[0].pays)} bonus in reach</span>`;
-  const tf = teamFlag(x.p);
-  if (tf) h += `<span class="mv-tag bad" title="${esc(tf.t)}">\u26A0 ${tf.key === 'Eliminated' ? 'Team eliminated' : 'Clinched, may rest'}</span>`;
+  const tf = teamFlag(x.p), ru = roleUp(x.p);
+  if (tf && tf.key === 'Eliminated' && ru) h += `<span class="mv-tag good" title="${esc(roleTxt(x.p, ru))}">\uD83D\uDCC8 Bigger role on an eliminated team</span>`;
+  else if (tf) h += `<span class="mv-tag bad" title="${esc(tf.t)}">\u26A0 ${tf.key === 'Eliminated' ? 'Team eliminated' : 'Clinched, may rest'}</span>`;
   return h;
 }
 function rowSignals(x){
@@ -2848,7 +2861,9 @@ function rowSignals(x){
   const side = S.pj.side, out = [], dir = g => !g || g === 'neutral' ? 0 : (g === 'soft') === (side === 'over') ? 1 : -1;
   const V = rowMu(x), opp = x.p.next && x.p.next.opp, noun = (CFG.words && CFG.words[x.k]) || STATS[x.k].n.toLowerCase(), M = rowMk(x);
   const r = x.ev;
-  { const tf = teamFlag(x.p); if (tf) out.push([tf.key, side === 'over' ? -1 : 0, tf.t]); }
+  { const tf = teamFlag(x.p), ru = roleUp(x.p);
+    if (tf && tf.key === 'Eliminated' && ru) out.push(['Bigger role', side === 'over' ? 1 : 0, roleTxt(x.p, ru)]);
+    else if (tf) out.push([tf.key, side === 'over' ? -1 : 0, tf.t]); }
   incFor(x.p, x.k).filter(i => i.st === 'This Week' || i.st === 'Within 2 Games').forEach(i => out.push(['Bonus in reach', side === 'over' ? 1 : 0, incTxt(i)]));
   if (r && r.noSharp) out.push(['No sharp line', -1, 'no sharp-book price on this one: picks like this have hit only about 50%']);
   if (r && r.spot && r.spot.weak) out.push(['Weak spot', -1, `${STATS[x.k].n} ${side}s have hit only ${r.spot.weak} in our record`]);
@@ -3588,7 +3603,10 @@ function renderQuick(p, r){
   if (r.nextRest === 1) rows.push([side === 'over' ? 'bad' : 'good', 'Back-to-back', `Second game in two nights: players usually put up a bit less${r.B2B.h + r.B2B.m ? ` (he's gone ${side} in ${r.B2B.h} of ${r.B2B.h + r.B2B.m} back-to-backs)` : ''}.`]);
   if (r.oa && r.oa.det && r.oa.det.length) rows.push([Math.abs(r.oa.adj) < .25 ? 'mid' : (r.oa.adj >= 0) === (side === 'over') ? 'good' : 'bad', 'Teammates out',
     `With ${r.oa.det.map(x => x.t.name.split(' ').slice(-1)[0]).join(', ')} out, he usually gets ${Math.abs(r.oa.adj) < .25 ? 'about the same' : (r.oa.adj > 0 ? 'more' : 'less') + ` (${r.oa.adj >= 0 ? '+' : ''}${f1(r.oa.adj)} ${noun})`}.`]);
-  { const tf = teamFlag(p); if (tf) rows.push([side === 'over' ? 'bad' : 'mid', tf.key === 'Eliminated' ? 'Team is eliminated' : 'Team has clinched', tf.t + '.']); }
+  { const tf = teamFlag(p), ru = roleUp(p);
+    if (tf && tf.key === 'Eliminated' && ru) rows.push([side === 'over' ? 'good' : 'mid', 'Bigger role on an eliminated team', roleTxt(p, ru) + '.']);
+    else if (tf) rows.push([side === 'over' ? 'bad' : 'mid', tf.key === 'Eliminated' ? 'Team is eliminated' : 'Team has clinched', tf.t + '.']);
+    else if (ru) rows.push(['mid', 'Bigger role lately', `${f1(ru.r)} ${ru.unit} a game his last ${ru.n} vs ${f1(ru.b)} earlier this season.`]); }
   { const all = incAll(p), mine = incFor(p, k);
     if (all.length) rows.push([mine.length && side === 'over' ? 'good' : 'mid', 'Contract bonus', all.map(i => `${esc(incTxt(i))}${i.st ? ` · ${esc(i.st)}` : ''}`).join('<br>') + (mine.length ? '' : ' (not this stat)')]); }
   const edge = r.prob - implied(S.odds);
@@ -7015,7 +7033,13 @@ function renderTeams(){
   if (!teams.length) { $('#tmList').innerHTML = `<p class="meta">${P.when === 'today' ? 'No teams on the next slate. Switch to All teams.' : 'No team data yet.'}</p>`; return; }
   const ks = P.stat ? [P.stat, ...tmMain().filter(k => k !== P.stat)].slice(0, tmMain().length) : tmMain();
   const N = Object.keys(D.all).length;
-  $('#tmList').innerHTML = teams.map(t => {
+  const risers = S.players.filter(p => p.tstat === 'e' && roleUp(p) && (!q || normName(p.team).includes(q) || normName(p.name).includes(q)))
+    .sort((a, b) => roleUp(b).r / roleUp(b).b - roleUp(a).r / roleUp(a).b).slice(0, 24);
+  const riserHtml = risers.length ? `<div class="tmc tm-risers" style="border-color:rgba(43,255,136,.45)"><div class="tmc-hd"><b>\uD83D\uDCC8 Eliminated teams: players getting more run</b></div>
+    <p class="meta" style="margin:4px 0 8px">Nothing left to play for, so young players and backups often get more time. These have had a bigger role the last few games. Tap one to check his lines.</p>
+    <div class="tmc-ppl">${risers.map(p => { const ru = roleUp(p), k = Object.keys(p.lines || {})[0] || tmMain()[0];
+      return `<button data-tmp="${p.id}" data-tms="${esc(k)}">${esc(p.name)} <small>${esc(p.team)} \u00B7 ${f1(ru.b)}\u2192${f1(ru.r)} ${esc(ru.unit)}</small></button>`; }).join('')}</div></div>` : '';
+  $('#tmList').innerHTML = riserHtml + teams.map(t => {
     const nx = playing[t] || (S.players.find(p => p.team === t && p.next) || {}).next, opp = nx && nx.opp;
     const dS = sd(t), oS = so(t);
     const rkD = [...Object.keys(D.all)].sort((a, b) => z(sd(b)) - z(sd(a))).indexOf(t) + 1, rkO = Object.keys(O).sort((a, b) => z(so(b)) - z(so(a))).indexOf(t) + 1;
