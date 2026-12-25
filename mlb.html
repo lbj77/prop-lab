@@ -1416,6 +1416,16 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .panel{box-shadow:0 0 0 1px rgba(0,126,255,.06)}
 
 
+
+.pf2-mini{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:14px;background:var(--panel2);border:1px solid #2A3340;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.pf2-mini[hidden]{display:none}.pf2-mini b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf2-mini-ai{color:var(--muted);font-size:12.5px;white-space:nowrap}.pf2-mini-go{margin-left:auto;color:#00EAFF;font-weight:700;font-size:13px;white-space:nowrap}
+/* matchup card: its sections as a tab row */
+.pfo-b .pf-ct{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:10px}
+.pfo-b .pf-ct::-webkit-scrollbar{display:none}
+.pfo-b .pf-ct button{flex:0 0 auto;flex-direction:row;gap:6px;padding:8px 13px;border-radius:999px;font-size:13px;background:transparent}
+.pfo-b .pf-ct button svg{width:15px;height:15px}
+.pfo-b .pf-ct button[aria-pressed="true"]{background:#00EAFF;border-color:#00EAFF;color:#000}
 /* Player tab: decision card + tabs + fold-outs */
 .pf2{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .pf2-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -7424,9 +7434,10 @@ $('#pfStar').addEventListener('click', () => $('#addBtn').click());
   const mv = (el, to) => { if (el && to) to.appendChild(el); };
   const TABS = [['bet', 'Bet'], ['lines', 'Lines'], ['mu', 'Matchup'], ['stats', 'Stats'], ['model', 'Model']];
   const W = document.createElement('div'); W.className = 'pf2'; W.id = 'pf2';
-  W.innerHTML = `<div class="pf2-card" id="pf2Top"></div><div class="pf2-card" id="pf2Dec"></div>
+  W.innerHTML = `<div class="pf2-card" id="pf2Top"></div>
     <div class="pf2-tabs" role="tablist" aria-label="Player sections">${TABS.map(([k, n]) => `<button role="tab" data-pf2t="${k}" aria-pressed="${k === 'bet'}">${n}</button>`).join('')}</div>
-    ${TABS.map(([k]) => `<div class="pf2-pan" data-pan="${k}"${k === 'bet' ? '' : ' hidden'}></div>`).join('')}`;
+    <button class="pf2-mini" id="pf2Mini" data-pf2t="bet" hidden></button>
+    ${TABS.map(([k]) => `<div class="pf2-pan" data-pan="${k}"${k === 'bet' ? '' : ' hidden'}>${k === 'bet' ? '<div class="pf2-card" id="pf2Dec"></div>' : ''}</div>`).join('')}`;
   V.insertBefore(W, V.firstChild);
   const fold = (tab, id, ic, title, open) => { const d = document.createElement('details'); d.className = 'pfo'; d.id = 'pfo-' + id; if (open) d.open = true;
     d.innerHTML = `<summary><span class="ic" aria-hidden="true">${ic}</span><span><b>${title}</b><small id="sum-${id}"></small></span><i aria-hidden="true">\u25BE</i></summary><div class="pfo-b" id="fo-${id}"></div>`;
@@ -7460,7 +7471,8 @@ $('#pfStar').addEventListener('click', () => $('#addBtn').click());
   old.style.display = 'none';
   V.querySelectorAll(':scope > .grid, :scope > .panel').forEach(g => { if (!g.querySelector('table, canvas, input, select, button, dl')) g.hidden = true; });
   W.addEventListener('click', e => { const t = e.target.closest('[data-pf2t]'); if (!t) return; S.pf2Tab = t.dataset.pf2t;
-    W.querySelectorAll('[data-pf2t]').forEach(b => b.setAttribute('aria-pressed', b === t)); W.querySelectorAll('.pf2-pan').forEach(p => p.hidden = p.dataset.pan !== S.pf2Tab);
+    W.querySelectorAll('.pf2-tabs [data-pf2t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pf2t === S.pf2Tab)); $('#pf2Mini').hidden = S.pf2Tab === 'bet';
+    if (t.id === 'pf2Mini') W.scrollIntoView({block: 'start', behavior: 'smooth'}); W.querySelectorAll('.pf2-pan').forEach(p => p.hidden = p.dataset.pan !== S.pf2Tab);
     try { renderAnalyzer(); } catch(err) { console.error(err); } });
   W.addEventListener('toggle', () => { try { window.dispatchEvent(new Event('resize')); } catch(e) {} }, true);
   $('#pfStatSel').addEventListener('change', e => { const b = $$('#statChips .chip').find(x => x.dataset.k === e.target.value); if (b) b.click(); });
@@ -7573,6 +7585,7 @@ function renderPfPlus(p, r){
   sum('strat', 'Saved strategies this pick matches');
   sum('info', isOut(p.id) ? '<span class="neg">Marked out tonight</span>' : p.status ? esc(p.status) : p.next ? `Next: ${p.next.home ? 'vs' : '@'} ${esc(p.next.opp)}, ${esc(gameWhen(p.next))}` : 'No game on the next slate');
   sum('mu', p.next && p.next.opp ? `${p.next.home ? 'vs' : '@'} ${esc(p.next.opp)}: defense, his position, defenders, schedule, injuries` : 'No game on the next slate');
+  { const mn = $('#pf2Mini'); if (mn) mn.innerHTML = `<span class="pc2-tag ${tag[1]}">${tag[0]}</span><b>${over ? 'Over' : 'Under'} ${S.line}</b><span class="pf2-mini-ai">AI ${isFinite(ai) ? pct(ai) : '\u2014'}${!mod && isFinite(be) ? ` \u00B7 needs ${pct(be)}` : ''}</span><span class="pf2-mini-go">Change \u203A</span>`; }
   // prop dropdown
   { const ss = $('#pfStatSel'); if (ss) { const op = b => { const kk = b.dataset.k, n = entries(p, kk).length; return `<option value="${esc(kk)}">${esc(STATS[kk] ? STATS[kk].n : kk)}${n ? ` \u00B7 ${n} app${n > 1 ? 's' : ''}` : ''}</option>`; }, cs = $$('#statChips .chip'), wl = cs.filter(b => entries(p, b.dataset.k).length), nl = cs.filter(b => !entries(p, b.dataset.k).length);
     const html = (wl.length ? `<optgroup label="On the apps tonight">${wl.map(op).join('')}</optgroup>` : '') + (nl.length ? `<optgroup label="No lines yet">${nl.map(op).join('')}</optgroup>` : '');
