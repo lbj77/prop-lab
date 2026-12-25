@@ -7855,6 +7855,8 @@ $('#labPanel').addEventListener('click', e => {
       if (Date.now() - last > 60000) { sessionStorage.setItem(k, Date.now()); location.replace(location.pathname + '?v=' + Date.now() + location.hash); } }
   } catch(e) {} };
   setTimeout(check, 1500);
+  // sport switcher links always fetch the newest page (phones otherwise reuse a copy for up to 10 minutes)
+  document.addEventListener('click', e => { const l = e.target.closest('a[href]'); if (!l) return; const h = l.getAttribute('href'); if (/^(nba|nfl|nhl|mlb|ufc|index)\.html$/.test(h)) l.setAttribute('href', h + '?v=' + Date.now()); else if (/^(nba|nfl|nhl|mlb|ufc|index)\.html\?v=\d+$/.test(h)) l.setAttribute('href', h.replace(/\?v=\d+$/, '?v=' + Date.now())); }, true);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
 })();
 
