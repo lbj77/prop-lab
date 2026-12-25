@@ -1426,6 +1426,41 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .pfo-b .pf-ct button{flex:0 0 auto;flex-direction:row;gap:6px;padding:8px 13px;border-radius:999px;font-size:13px;background:transparent}
 .pfo-b .pf-ct button svg{width:15px;height:15px}
 .pfo-b .pf-ct button[aria-pressed="true"]{background:#00EAFF;border-color:#00EAFF;color:#000}
+
+/* Teams: game cards */
+.tm-more{grid-column:1/-1}.tm-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--muted);padding:4px 2px}.tm-more>summary::-webkit-details-marker{display:none}
+.tm-more-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}
+.tm2{background:var(--panel);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.tm2-hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tm2-tm{display:flex;align-items:center;gap:9px;min-width:0}.tm2-tm.r{justify-content:flex-end}.tm2-tm b{font-family:var(--cond);font-size:22px}
+.tm2-b{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:grid;place-items:center;font-family:var(--cond);font-weight:800;font-size:15px;color:#fff;background:linear-gradient(135deg,#024BEA,#00EAFF);box-shadow:0 0 14px rgba(0,126,255,.35)}
+.tm2-at{text-align:center}.tm2-at span{font-family:var(--cond);font-size:20px;color:var(--muted);display:block}.tm2-at small{font-size:11px;color:var(--muted)}
+.tm2-seg,.tm2-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;border-radius:14px;background:#000;border:1px solid var(--line)}
+.tm2-seg button,.tm2-tabs button{min-height:38px;border:0;border-radius:10px;font-weight:800;font-size:12.5px;background:transparent;color:var(--ink);cursor:pointer;padding:0 4px}
+.tm2-seg button[aria-pressed="true"]{background:#00EAFF;color:#000}
+.tm2-tabs{background:transparent;border:0;padding:0;gap:6px}.tm2-tabs button{border:1px solid var(--line);border-radius:999px;min-height:34px;color:var(--muted)}
+.tm2-tabs button[aria-pressed="true"]{border-color:#00EAFF;color:#00EAFF;background:rgba(0,234,255,.08)}
+.tm2-body{display:flex;flex-direction:column;gap:10px}
+.tm2-tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tm2-tiles>div{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.tm2-tiles small{display:block;font-size:11.5px;color:var(--muted)}.tm2-tiles b{display:block;font-family:var(--cond);font-size:21px;margin:2px 0;white-space:nowrap}
+.tm2-lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:4px}.tm2-lbl.pos{color:var(--over)}.tm2-lbl.neg{color:#FF9BAE}
+.tm2-spot{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--panel2);display:flex;flex-direction:column;gap:6px}
+.tm2-spot.good{border-color:rgba(43,255,136,.3)}.tm2-spot.bad{border-color:rgba(255,77,109,.3)}
+.tm2-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+.tm2-pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#1A2029;color:#C7D0DC;white-space:nowrap}
+.tm2-pill.good{background:rgba(43,255,136,.14);color:var(--over)}.tm2-pill.bad{background:rgba(255,77,109,.14);color:#FF9BAE}
+.tm2 .tmc-ppl button{padding:6px 11px;font-size:13px;background:#12171E}.tm2 .tmc-ppl button b,.tm2-incbox .tmc-ppl button b{font-family:var(--cond);font-size:16px;color:#00EAFF;margin-left:3px}
+.tm2-heat{display:grid;grid-template-columns:auto repeat(var(--n),minmax(0,1fr));gap:4px;align-items:center}
+.tm2-heat .h{font-size:10.5px;color:var(--muted);text-align:center;font-weight:700}.tm2-heat .rl{font-size:12px;font-weight:800;padding-right:4px;white-space:nowrap}
+.tm2-hc{height:44px;border-radius:10px;border:2px solid transparent;color:var(--ink);font-family:var(--cond);font-size:17px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0}
+span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;font-size:9.5px;font-weight:600;opacity:.8}
+.tm2-hc.na{background:var(--panel2);color:#3A4452;cursor:default}.tm2-hc.on{border-color:#00EAFF}
+.tm2-key{display:flex;gap:12px;font-size:11px;color:var(--muted);flex-wrap:wrap}.tm2-key i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#1A2029;margin-right:4px;vertical-align:-1px}.tm2-key i.g{background:rgba(43,255,136,.5)}.tm2-key i.r{background:rgba(255,77,109,.5)}
+.tm2-det{border:1px solid rgba(0,234,255,.4);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--panel2)}
+.tm2-incbox>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;cursor:pointer}.tm2-incbox>summary::-webkit-details-marker{display:none}
+.tm2-incbox{border-color:rgba(255,196,0,.45)!important}
+.tm2-inc{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid #161C24}.tm2-inc .ic{font-size:18px}
+.tm2-inc-t{font-size:13px;margin-top:2px;line-height:1.4}
 /* Player tab: decision card + tabs + fold-outs */
 .pf2{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .pf2-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -1597,11 +1632,11 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
   <section class="view" id="view-teams" hidden>
     <div class="panel">
       <div class="tm-top"><h2>Teams</h2><span class="meta" id="tmCount"></span></div>
-      <p class="sub" style="margin:4px 0 12px">What every team gives up and puts up, by position, and what to bet against them. <b>Green</b> = easy matchup for that stat (bet overs on players facing them), <b>red</b> = tough (unders).</p>
+      <p class="sub" style="margin:4px 0 12px">Pick a game, then bet what each defense gives up. <b style="color:var(--over)">Green</b> = easy (overs), <b style="color:var(--under)">red</b> = tough (unders).</p>
       <div class="tm-f">
         <div class="seg" id="tmWhen"><button data-v="today">Playing today</button><button data-v="all">All teams</button></div>
         <div class="seg" id="tmWin"><button data-v="season">Season</button><button data-v="10">Last 10</button><button data-v="5">Last 5</button></div>
-        <select class="ghost" id="tmSort" aria-label="Sort teams">
+        <details class="tm-more"><summary>Sort &amp; filters ▾</summary><div class="tm-more-b"><select class="ghost" id="tmSort" aria-label="Sort teams">
           <option value="worstD">Worst defense first (easiest to bet overs against)</option>
           <option value="bestD">Best defense first (unders)</option>
           <option value="bestO">Best offense first</option>
@@ -1609,7 +1644,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
           <option value="az">A to Z</option>
         </select>
         <select class="ghost" id="tmStat" aria-label="Stat"></select>
-        <select class="ghost" id="tmPos" aria-label="Position"></select>
+        <select class="ghost" id="tmPos" aria-label="Position"></select></div></details>
         <input class="inp" id="tmQ" placeholder="Find a team…" autocomplete="off">
       </div>
       <div id="tmList" class="tm-list"></div>
@@ -7208,41 +7243,96 @@ function renderTeams(){
     <p class="meta" style="margin:4px 0 8px">Nothing left to play for, so young players and backups often get more time. These have had a bigger role the last few games. Tap one to check his lines.</p>
     <div class="tmc-ppl">${risers.map(p => { const ru = roleUp(p), k = Object.keys(p.lines || {})[0] || tmMain()[0];
       return `<button data-tmp="${p.id}" data-tms="${esc(k)}">${esc(p.name)} <small>${esc(p.team)} \u00B7 ${f1(ru.b)}\u2192${f1(ru.r)} ${esc(ru.unit)}</small></button>`; }).join('')}</div></div>` : '';
-  $('#tmList').innerHTML = riserHtml + teams.map(t => {
-    const nx = playing[t] || (S.players.find(p => p.team === t && p.next) || {}).next, opp = nx && nx.opp;
-    const dS = sd(t), oS = so(t);
-    const rkD = [...Object.keys(D.all)].sort((a, b) => z(sd(b)) - z(sd(a))).indexOf(t) + 1, rkO = Object.keys(O).sort((a, b) => z(so(b)) - z(so(a))).indexOf(t) + 1;
-    const head = ks.map(k => `<span class="h">${esc(k.length > 9 ? (STATS[k].n.split(' ')[0]) : k)}</span>`).join('');
-    // each cell: a plain word on top (Easy / Hard / Avg, or Strong / Weak for offense), the % and the rank in words below
-    const row = (label, src, g, off) => `<span class="rl">${esc(label)}</span>` + ks.map(k => { const v = src && src[k] && (!g || rel(g, k)) ? src[k] : null;
-      if (!v) return `<span class="c na">—</span>`;
-      const cls = tmCls(v.f), up = v.f >= 1, n = off ? Object.keys(O).length : N;
-      const word = !cls ? 'Avg' : off ? (up ? 'Strong' : 'Weak') : (up ? 'Easy' : 'Hard');
-      const rk = off ? (up ? `#${v.rank} best` : `#${n - v.rank + 1} worst`) : (up ? `#${v.rank} easiest` : `#${n - v.rank + 1} hardest`);
-      return `<span class="c ${cls}" title="${esc(STATS[k].n)}: ${off ? esc(t) + ' puts up' : 'players get'} ${Math.abs(Math.round((v.f - 1) * 100))}% ${up ? 'more' : 'less'} than ${off ? 'an average team' : 'usual'} (${rk} of ${n})"><b>${word}</b>${tmPct(v.f)}<small>${cls ? rk : ''}</small></span>`; }).join('');
-    // the best and worst spots to attack: (position, stat) pairs this defense gives up most / least
-    const spots = [];
-    groups.forEach(([g, gn]) => { const src = (D.pos[g] || {})[t]; if (!src) return; ks.forEach(k => { if (src[k] && isFinite(src[k].f) && rel(g, k)) spots.push({g, gn, k, f: src[k].f, rank: src[k].rank}); }); });
-    if (!groups.length) ks.forEach(k => { const v = D.all[t] && D.all[t][k]; if (v) spots.push({g: '', gn: 'Players', k, f: v.f, rank: v.rank}); });
-    const best = spots.filter(s => s.f >= 1.06).sort((a, b) => b.f - a.f).slice(0, 3), worst = spots.filter(s => s.f <= .94).sort((a, b) => a.f - b.f).slice(0, 2);
-    const vsPlayers = s => opp ? S.players.filter(p => p.team === opp && p.next && p.next.opp === t && (!s.g || posGrp(p) === s.g) && entries(p, s.k).length).slice(0, 4) : [];
-    const betRow = (s, good) => { const ps = vsPlayers(s);
-      return `<div class="${good ? 'good' : 'bad'}"><span class="i">${good ? '✓' : '✗'}</span><span><b>${good ? 'Bet overs' : 'Lean unders'}: ${esc(s.gn)}, ${esc(STATS[s.k].n.toLowerCase())}</b> <span class="meta">${esc(s.gn)} get ${Math.round(Math.abs(s.f - 1) * 100)}% ${good ? 'more' : 'fewer'} ${esc(STATS[s.k].n.toLowerCase())} than usual vs ${esc(t)}${good ? (s.rank <= 5 ? ', one of the easiest teams for it' : '') : (N - s.rank + 1 <= 5 ? ', one of the hardest teams for it' : '')}.</span>
-        ${ps.length ? `<div class="tmc-ppl">${ps.map(p => `<button data-tmp="${p.id}" data-tms="${esc(s.k)}">${esc(p.name)} ${(entries(p, s.k)[0] || {}).line ?? ''}</button>`).join('')}</div>` : ''}</span></div>`; };
-    return `<div class="tmc">
-      <div class="tmc-hd"><b>${esc(t)}</b><span class="nx">${opp ? `${nx.home ? 'vs' : '@'} <b>${esc(opp)}</b>${nx.date ? '<br>' + esc(gameWhen(nx)) : ''}` : 'No game on the next slate'}</span></div>
-      <div class="tmc-badges">
-        <span class="${dS >= 1.04 ? 'good' : dS <= .96 ? 'bad' : ''}" title="Average over ${P.stat ? STATS[P.stat].n : 'the main stats'}${P.pos ? ' vs ' + P.pos : ''}">Defense: ${isFinite(dS) ? (dS >= 1.04 ? 'easy' : dS <= .96 ? 'tough' : 'average') + ' ' + tmPct(dS) : '—'} (${ordn(rkD)} easiest)</span>
-        <span class="${oS >= 1.04 ? 'good' : oS <= .96 ? 'bad' : ''}">Offense: ${isFinite(oS) ? tmPct(oS) : '—'} (${ordn(rkO)} best)</span>
-      </div>
-      ${best.length || worst.length ? `<h4>What to bet against ${esc(t)}</h4><div class="tmc-bet">${best.map(s => betRow(s, true)).join('')}${worst.map(s => betRow(s, false)).join('')}</div>` : ''}
-      <h4>What players get against ${esc(t)}</h4><p class="tm-key"><span class="k g">Easy</span> players get more than usual: lean <b>over</b> · <span class="k r">Hard</span> players get less: lean <b>under</b> · <span class="k">Avg</span> within 5%</p>
-      <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row('All', D.all[t])}${groups.map(([g, gn]) => row('vs ' + gn, (D.pos[g] || {})[t], g)).join('')}</div>
-      <h4>What ${esc(t)} puts up (vs an average team)</h4>
-      <div class="tmc-grid" style="--n:${ks.length}"><span></span>${head}${row(t, O[t], null, true)}</div>
-    </div>`;
-  }).join('');
+  // group the teams into games (both defenses of one game in one card), keeping the sort order
+  const seen = new Set(), games = [];
+  teams.forEach(t => { if (seen.has(t)) return; seen.add(t);
+    const nx = playing[t] || (S.players.find(p => p.team === t && p.next) || {}).next, opp = nx && nx.opp, g = {key: t, sides: [t], nx};
+    if (opp && D.all[opp]) { g.sides.push(opp); seen.add(opp); g.key = [t, opp].sort().join('|'); }
+    games.push(g); });
+  const C = {D, O, groups, rel, ks, N, sd, so, z, playing};
+  $('#tmList').innerHTML = tmIncHtml(q) + riserHtml + games.map(g => { try { return tmGameCard(g, C); } catch(e) { console.error('Team card', g.key, e); return ''; } }).join('');
 }
+/* ---------- Teams: one card per game, Bet these / Heat map / Offense ---------- */
+S.tmUI = {};
+function tmBadge(t){ return `<span class="tm2-b">${esc(t)}</span>`; }
+function tmIncUnit(i){ const n = +i.need, u = String(i.unit || ''); return n === 1 ? ({catches: 'catch', TDs: 'TD', yds: 'yd', sacks: 'sack'}[u] || u.replace(/s$/, '')) : u; }
+function tmIncRows(ps){
+  return ps.map(p => { const L = (p.inc || []).filter(i => i.st === 'This Week' || i.st === 'Within 2 Games'); if (!L.length) return '';
+    const ks = [...new Set(L.flatMap(i => (INC_STATS[i.what] || []).filter(k => entries(p, k).length)))];
+    return `<div class="tm2-inc"><span class="ic">\uD83D\uDCB0</span><div><b>${esc(p.name)}</b> <span class="meta">${esc(p.team)}${p.next ? ` ${p.next.home ? 'vs' : '@'} ${esc(p.next.opp)}` : ''}</span>
+      ${L.map(i => `<div class="tm2-inc-t">Needs <b>${esc(String(i.needTxt || i.need))} ${esc(tmIncUnit(i))}</b> for <b class="pos">${esc(i.pays)}</b> (${esc(i.target)} ${esc(i.what.toLowerCase())}) \u00B7 <span class="${i.st === 'This Week' ? 'pos' : 'meta'}">${i.st === 'This Week' ? 'this week' : 'within 2 games'}</span></div>`).join('')}
+      ${ks.length ? `<div class="tmc-ppl">${ks.map(k => `<button data-tmp="${p.id}" data-tms="${esc(k)}">${esc(STATS[k] ? STATS[k].n : k)} <b>${(entries(p, k)[0] || {}).line ?? ''}</b></button>`).join('')}</div>` : '<div class="meta" style="font-size:12px">No app line for this stat yet.</div>'}</div></div>`; }).join('');
+}
+function tmIncHtml(q){
+  const ps = S.players.filter(p => (p.inc || []).some(i => i.st === 'This Week' || i.st === 'Within 2 Games') && (!q || normName(p.team).includes(q) || normName(p.name).includes(q)))
+    .sort((a, b) => (b.inc.some(i => i.st === 'This Week') - a.inc.some(i => i.st === 'This Week')) || a.name.localeCompare(b.name));
+  if (!ps.length) return '';
+  return `<details class="tmc tm2-incbox" open><summary><b>\uD83D\uDCB0 Contract bonuses in reach</b><span class="meta">${ps.length} player${ps.length > 1 ? 's' : ''} \u25BE</span></summary>
+    <p class="meta" style="margin:6px 0 8px">Players close to a contract bonus may get extra targets or carries to reach it. It counts as a small push toward the over on that stat. Tap a line to check it.</p>${tmIncRows(ps)}</details>`;
+}
+function tmGameCard(g, C){
+  const {D, O, groups, rel, ks, N, sd, so, z} = C;
+  const ui = S.tmUI[g.key] || (S.tmUI[g.key] = {side: g.sides[0], view: 'bet'});
+  if (!g.sides.includes(ui.side)) ui.side = g.sides[0];
+  const t = ui.side, nx0 = g.nx, opp = g.sides.find(x => x !== t) || (nx0 && nx0.opp) || '';
+  const home = nx0 ? (nx0.home ? g.sides[0] : g.sides[1] || nx0.opp) : null, away = nx0 ? (nx0.home ? (g.sides[1] || nx0.opp) : g.sides[0]) : null;
+  const dS = sd(t), oS = so(t);
+  const rkD = Object.keys(D.all).sort((a, b) => z(sd(b)) - z(sd(a))).indexOf(t) + 1, rkO = Object.keys(O).sort((a, b) => z(so(b)) - z(so(a))).indexOf(t) + 1, nO = Object.keys(O).length;
+  const spots = [];
+  groups.forEach(([gg, gn]) => { const src = (D.pos[gg] || {})[t]; if (!src) return; ks.forEach(k => { if (src[k] && isFinite(src[k].f) && src[k].f > .05 && rel(gg, k)) spots.push({g: gg, gn, k, f: src[k].f, rank: src[k].rank}); }); });
+  if (!groups.length) ks.forEach(k => { const v = D.all[t] && D.all[t][k]; if (v && v.f > .05) spots.push({g: '', gn: 'Players', k, f: v.f, rank: v.rank}); });
+  const vsPlayers = s => opp ? S.players.filter(p => p.team === opp && p.next && p.next.opp === t && (!s.g || posGrp(p) === s.g) && entries(p, s.k).length).slice(0, 5) : [];
+  const chips = (s) => { const ps = vsPlayers(s); return ps.length ? `<div class="tmc-ppl">${ps.map(p => `<button data-tmp="${p.id}" data-tms="${esc(s.k)}">${esc(p.name)} <b>${(entries(p, s.k)[0] || {}).line ?? ''}</b></button>`).join('')}</div>` : `<div class="meta" style="font-size:12px;margin-top:4px">${opp ? `No ${esc(opp)} lines for this yet.` : ''}</div>`; };
+  const pctTxt = f => `${f >= 1 ? '+' : '\u2212'}${Math.round(Math.abs(f - 1) * 100)}%`;
+  const rkTxt = s => s.f >= 1 ? `#${s.rank} easiest` : `#${N - s.rank + 1} hardest`;
+  const sName = s => `${s.gn}, ${STATS[s.k].n.toLowerCase()}`;
+  const hdr = `<div class="tm2-hd">${nx0 ? `<div class="tm2-tm">${tmBadge(away)}<b>${esc(away)}</b></div><div class="tm2-at"><span>@</span><small>${esc(gameWhen(nx0) || '')}</small></div><div class="tm2-tm r"><b>${esc(home)}</b>${tmBadge(home)}</div>` : `<div class="tm2-tm">${tmBadge(t)}<b>${esc(t)}</b></div><div class="tm2-at"><small>No game on the next slate</small></div>`}</div>`;
+  const sideSw = g.sides.length > 1 ? `<div class="tm2-seg">${g.sides.map(x => `<button data-tm2side="${esc(g.key)}|${esc(x)}" aria-pressed="${x === t}">Bet vs ${esc(x)} defense</button>`).join('')}</div>` : '';
+  const views = [['bet', 'Bet these'], ['heat', 'Heat map'], ['off', `${esc(t)} offense`]];
+  const viewSw = `<div class="tm2-tabs">${views.map(([v, n]) => `<button data-tm2view="${esc(g.key)}|${v}" aria-pressed="${ui.view === v}">${n}</button>`).join('')}</div>`;
+  const tiles = `<div class="tm2-tiles"><div><small>${esc(t)} defense</small><b class="${dS >= 1.04 ? 'pos' : dS <= .96 ? 'neg' : ''}">${isFinite(dS) ? (dS >= 1.04 ? 'Easy ' : dS <= .96 ? 'Tough ' : 'Avg ') + pctTxt(dS) : '\u2014'}</b><small>${ordn(rkD)} easiest of ${N}</small></div>
+    <div><small>${esc(t)} offense</small><b class="${oS >= 1.04 ? 'pos' : oS <= .96 ? 'neg' : ''}">${isFinite(oS) ? (oS >= 1.04 ? 'Strong ' : oS <= .96 ? 'Weak ' : 'Avg ') + pctTxt(oS) : '\u2014'}</b><small>${rkO ? `${ordn(rkO)} best of ${nO}` : ''}</small></div></div>`;
+  let body = '';
+  if (ui.view === 'bet') {
+    const best = spots.filter(s => s.f >= 1.06).sort((a, b) => b.f - a.f).slice(0, 3), worst = spots.filter(s => s.f <= .94).sort((a, b) => a.f - b.f).slice(0, 3);
+    const incPs = opp ? S.players.filter(p => p.team === opp && (p.inc || []).some(i => i.st === 'This Week' || i.st === 'Within 2 Games')) : [];
+    body = tiles +
+      (best.length ? `<div class="tm2-lbl pos">\u25B2 Attack these (overs)</div>${best.map(s => `<div class="tm2-spot good"><div class="tm2-sh"><b>${esc(sName(s))}</b><span class="tm2-pill good">${pctTxt(s.f)} \u00B7 ${rkTxt(s)}</span></div><div class="meta">${esc(s.gn)} get ${Math.round((s.f - 1) * 100)}% more ${esc(STATS[s.k].n.toLowerCase())} than usual vs ${esc(t)}.</div>${chips(s)}</div>`).join('')}` : '') +
+      (worst.length ? `<div class="tm2-lbl neg">\u25BC Stay away / unders</div><div class="tm2-spot bad">${worst.map(s => `<div class="tm2-sh"><span>${esc(sName(s))}</span><span class="tm2-pill bad">${pctTxt(s.f)} \u00B7 ${rkTxt(s)}</span></div>`).join('')}</div>` : '') +
+      (incPs.length ? `<div class="tm2-lbl">\uD83D\uDCB0 ${esc(opp)} bonus watch</div>${tmIncRows(incPs)}` : '') +
+      (!best.length && !worst.length ? '<p class="meta">Nothing stands out: this defense is close to average across the board.</p>' : '');
+  } else if (ui.view === 'heat') {
+    const cur = ui.cell || (spots.slice().sort((a, b) => b.f - a.f)[0] ? `${spots.slice().sort((a, b) => b.f - a.f)[0].g}|${spots.slice().sort((a, b) => b.f - a.f)[0].k}` : '');
+    const head = ks.map(k => `<span class="h">${esc(k.length > 9 ? STATS[k].n.split(' ')[0] : k)}</span>`).join('');
+    const cell = (gg, k, v) => { if (!v || !isFinite(v.f) || v.f <= .05) return '<span class="tm2-hc na">\u2014</span>';
+      const e = v.f >= 1.05, h = v.f <= .95, a = Math.min(.55, .12 + Math.abs(v.f - 1) * 1.7), on = `${gg}|${k}` === cur;
+      return `<button class="tm2-hc ${on ? 'on' : ''}" data-tm2cell="${esc(g.key)}|${esc(gg)}|${esc(k)}" style="background:${e ? `rgba(43,255,136,${a})` : h ? `rgba(255,77,109,${a})` : '#1A2029'}">${pctTxt(v.f)}</button>`; };
+    const rows = `<span class="rl">All</span>${ks.map(k => cell('', k, D.all[t] && D.all[t][k])).join('')}` + groups.map(([gg, gn]) => `<span class="rl">${esc(gn)}</span>${ks.map(k => cell(gg, k, rel(gg, k) ? ((D.pos[gg] || {})[t] || {})[k] : null)).join('')}`).join('');
+    const [cg, ck] = cur.split('|'), cv = ck ? (cg ? ((D.pos[cg] || {})[t] || {})[ck] : (D.all[t] || {})[ck]) : null;
+    const gn = cg ? ((groups.find(x => x[0] === cg) || [])[1] || cg) : 'Players';
+    const det = cv && isFinite(cv.f) ? (() => { const s = {g: cg, gn, k: ck, f: cv.f, rank: cv.rank}, e = s.f >= 1.05, h = s.f <= .95;
+      return `<div class="tm2-det"><div class="tm2-sh"><b>${esc(sName(s))}</b><span class="tm2-pill ${e ? 'good' : h ? 'bad' : ''}">${pctTxt(s.f)} \u00B7 ${rkTxt(s)}</span></div>
+        <div class="meta">${e ? `${esc(gn)} get ${Math.round((s.f - 1) * 100)}% more ${esc(STATS[ck].n.toLowerCase())} than usual vs ${esc(t)}. Lean overs:` : h ? `${esc(gn)} get ${Math.round((1 - s.f) * 100)}% fewer ${esc(STATS[ck].n.toLowerCase())} than usual vs ${esc(t)}. Lean unders:` : `About normal vs ${esc(t)}. No edge here.`}</div>${chips(s)}</div>`; })() : '';
+    body = `<div class="tm2-lbl">What ${esc(t)} gives up, vs an average team</div><div class="tm2-heat" style="--n:${ks.length}"><span></span>${head}${rows}</div>
+      <div class="tm2-key"><span><i class="g"></i>easy, bet overs</span><span><i class="r"></i>tough, unders</span><span><i></i>about normal</span></div>${det}`;
+  } else {
+    const head = ks.map(k => `<span class="h">${esc(k.length > 9 ? STATS[k].n.split(' ')[0] : k)}</span>`).join('');
+    const o = O[t] || {};
+    body = tiles + `<div class="tm2-lbl">What ${esc(t)} puts up, vs an average team</div><div class="tm2-heat" style="--n:${ks.length}"><span></span>${head}<span class="rl">${esc(t)}</span>${ks.map(k => { const v = o[k]; if (!v || !isFinite(v.f)) return '<span class="tm2-hc na">\u2014</span>';
+      const a = Math.min(.55, .12 + Math.abs(v.f - 1) * 1.7); return `<span class="tm2-hc" style="background:${v.f >= 1.05 ? `rgba(43,255,136,${a})` : v.f <= .95 ? `rgba(255,77,109,${a})` : '#1A2029'}">${pctTxt(v.f)}<small>${v.f >= 1 ? `#${v.rank} best` : `#${nO - v.rank + 1} worst`}</small></span>`; }).join('')}</div>
+      <p class="meta" style="margin-top:8px">Green = ${esc(t)} puts up more than an average team (overs on ${esc(t)} players), red = less.</p>`;
+  }
+  return `<div class="tmc tm2">${hdr}${sideSw}${viewSw}<div class="tm2-body">${body}</div></div>`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-tm2side]'), v = e.target.closest('[data-tm2view]'), c = e.target.closest('[data-tm2cell]');
+  if (!a && !v && !c) return;
+  const raw = (a || v || c).dataset[a ? 'tm2side' : v ? 'tm2view' : 'tm2cell'], i = raw.indexOf('|', raw.indexOf('|') + (raw.split('|').length > (c ? 3 : 2) ? 1 : 0));
+  const parts = raw.split('|'), n = c ? 2 : 1, key = parts.slice(0, parts.length - n).join('|'), rest = parts.slice(parts.length - n);
+  const ui = S.tmUI[key] || (S.tmUI[key] = {});
+  if (a) ui.side = rest[0]; if (v) ui.view = rest[0]; if (c) ui.cell = rest.join('|');
+  try { renderTeams(); } catch(err) { console.error(err); }
+});
 
 document.addEventListener('click', e => {
   const w = e.target.closest('#tmWhen [data-v]'), n = e.target.closest('#tmWin [data-v]'), pb = e.target.closest('[data-tmp]');
