@@ -1449,7 +1449,11 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .i2-q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:6px}
 .i2-tog{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #2A3340;background:none;color:var(--ink);font-weight:800;cursor:pointer;white-space:nowrap}.i2-tog.on{border-color:rgba(255,77,109,.6);background:rgba(255,77,109,.15);color:#FF9BAE}
 #lab2 [data-lpan]>.panel:first-child{margin-top:0!important}
-.l2-per{display:flex;gap:6px;margin-bottom:10px}.l2-per button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}.l2-per button[aria-pressed="true"]{color:#00EAFF;border-color:#00EAFF}
+.l2-per{display:flex;align-items:center;gap:10px;margin-top:4px;padding:6px 6px 6px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+.l2-per-l{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.l2-per-s{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;border-radius:12px;background:#000}
+.l2-per-s button{min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);font-weight:800;font-size:13.5px;cursor:pointer}
+.l2-per-s button[aria-pressed="true"]{background:linear-gradient(90deg,#024BEA,#00EAFF);color:#fff;box-shadow:0 0 14px rgba(0,126,255,.35)}
 .l2-hero{border:1px solid rgba(43,255,136,.45);border-radius:18px;padding:14px;background:linear-gradient(180deg,rgba(43,255,136,.08),var(--panel));display:flex;flex-direction:column;gap:6px}.l2-hero .x2-lbl{margin:0}
 .l2-big{display:flex;align-items:baseline;gap:10px}.l2-big>span:first-child{font-family:var(--cond);font-size:46px;font-weight:800;line-height:1}
 .l2-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:6px}
@@ -1462,7 +1466,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .l2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.l2-tiles>div{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;text-align:center}
 .l2-tiles small{display:block;font-size:12px;color:var(--muted)}.l2-tiles b{font-family:var(--cond);font-size:28px}
 .l2-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
-.l2-sz{display:grid;grid-template-columns:76px 1fr 60px 56px;gap:8px;align-items:center;font-size:13px}.l2-sz b,.l2-sz span:last-child{text-align:right}
+.l2-sz{display:grid;grid-template-columns:72px 1fr 62px 60px;gap:8px;align-items:center;font-size:13px}.l2-sz b,.l2-sz span:last-child{text-align:right}
 .l2-tips{border-color:rgba(255,176,32,.45)}.l2-tips .x2-lbl{margin:0}.l2-tip{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:13.5px}.l2-tip.good span{color:var(--over)}.l2-tip.bad span{color:#FF9BAE}
 /* Teams: game cards */
 .tm-more{grid-column:1/-1}.tm-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--muted);padding:4px 2px}.tm-more>summary::-webkit-details-marker{display:none}
@@ -7639,7 +7643,7 @@ function renderInj2(){
   const V = $('#view-tracker'); if (!V || $('#lab2')) return;
   const W = document.createElement('div'); W.id = 'lab2';
   W.innerHTML = `<div class="panel lab2-hd"><h2>Strategy lab</h2><p class="sub" id="lab2Sub" style="margin:4px 0 12px"></p>
-    <div class="x2-tabs" role="tablist">${[['work', 'What\u2019s working'], ['you', 'Your record'], ['all', 'Customize']].map(([k, n]) => `<button data-lab2="${k}" aria-pressed="${k === 'work'}">${n}</button>`).join('')}</div></div>
+    <div class="x2-tabs" role="tablist">${[['work', 'What\u2019s working'], ['you', 'Your record'], ['all', 'Customize']].map(([k, n]) => `<button data-lab2="${k}" aria-pressed="${k === 'work'}">${n}</button>`).join('')}</div><div id="lab2Per"></div></div>
     <div data-lpan="work"><div id="lab2Work"></div></div><div data-lpan="you" hidden><div id="lab2You"></div></div><div data-lpan="all" hidden></div>`;
   const kids = [...V.children]; V.insertBefore(W, V.firstChild); const all = W.querySelector('[data-lpan="all"]'); kids.forEach(c => all.appendChild(c));
   W.addEventListener('click', e => {
@@ -7679,20 +7683,21 @@ function renderLab2(){
       if (mod === 'goblin') add('goblin', r); if (mod === 'demon') { add('demon', r); if (+P[7] >= .7) add('demon70', r); } }); });
   const rate = o => o && (o.w + o.l) ? o.w / (o.w + o.l) : NaN, cnt = o => o ? o.w + o.l : 0;
   $('#lab2Sub').innerHTML = n ? `${n.toLocaleString()} graded leans ${per ? `in the last ${per} days` : 'all time'}. Every pick is graded the morning after.` : 'Results show up after the first games are graded (the morning after).';
-  const perBtns = `<div class="l2-per">${[[7, '7 days'], [30, '30 days'], [0, 'All time']].map(([v, t]) => `<button data-lab2per="${v}" aria-pressed="${per === v}">${t}</button>`).join('')}</div>`;
+  const perBtns = `<div class="l2-per" role="group" aria-label="Time period"><span class="l2-per-l">Showing</span><div class="l2-per-s">${[[7, '7 days'], [30, '30 days'], [0, 'All time']].map(([v, t]) => `<button data-lab2per="${v}" aria-pressed="${per === v}">${t}</button>`).join('')}</div></div>`;
   const minN = per && per <= 7 ? 15 : 40, side = sd => sd === 'o' ? 'overs' : 'unders';
   const groups = Object.keys(G).filter(k => k.startsWith('s:') && cnt(G[k]) >= minN).map(k => { const [st, sd] = k.slice(2).split('|'); return {name: `${STATS[st] ? STATS[st].n : st} ${side(sd)}`, o: G[k], r: rate(G[k]), key: st + '|' + sd}; });
   const extra = [['goblin', 'Goblins (easier, pay less)'], ['nosharp', 'No sharp line to check against'], ['demon70', 'Demons the AI rated 70%+']].filter(([k]) => cnt(G[k]) >= 10).map(([k, nm]) => ({name: nm, o: G[k], r: rate(G[k])}));
   const pool = groups.concat(extra), good = pool.filter(x => x.r >= .56).sort((a, b) => b.r - a.r).slice(0, 5), bad = pool.filter(x => x.r <= .48).sort((a, b) => a.r - b.r).slice(0, 5);
   const B = G.best, br = rate(B);
-  $('#lab2Work').innerHTML = perBtns + (n ? `<div class="l2-hero"><div class="x2-lbl pos">\u2B50 Best bets rule</div><b>Sharp books 55%+ and grade A/B</b>
+  $('#lab2Per').innerHTML = perBtns;
+  $('#lab2Work').innerHTML = (n ? `<div class="l2-hero"><div class="x2-lbl pos">\u2B50 Best bets rule</div><b>Sharp books 55%+ and grade A/B</b>
       <div class="l2-big"><span class="${br >= .524 ? 'pos' : 'neg'}">${isFinite(br) ? Math.round(br * 100) + '%' : '\u2014'}</span><span class="meta">${cnt(B) ? `${B.w}\u2013${B.l} \u00B7 ${isFinite(br) ? `${br >= .524 ? '+' : ''}${Math.round((br - .524) * 100)} vs break-even` : ''}` : 'no picks yet'}</span></div>
       <button class="l2-find" data-lab2best style="margin-top:4px">\uD83D\uDD0D Find tonight\u2019s best bets</button><div class="meta">All leans together: ${isFinite(rate(G.all)) ? Math.round(rate(G.all) * 100) + '%' : '\u2014'} (${cnt(G.all).toLocaleString()} picks).</div></div>
     <div class="x2-lbl pos">\u25B2 Working</div>${good.length ? good.map(x => lab2Bar(esc(x.name), x.o.w, x.o.l, 'good', x.key)).join('') : '<p class="meta">Nothing clearly above 56% yet with enough picks.</p>'}
     <div class="x2-lbl neg">\u25BC Avoid</div>${bad.length ? bad.map(x => lab2Bar(esc(x.name), x.o.w, x.o.l, 'bad', x.key)).join('') : '<p class="meta">Nothing clearly below 48% with enough picks.</p>'}
     <p class="meta" style="margin-top:8px">White mark = 52.4%, what you need to win at \u2212110. Groups need ${minN}+ graded picks to show.</p>` : '<p class="meta">No graded picks in this period yet.</p>');
   // your record
-  const sl = (S.slips || []).filter(x => !x.sample && (x.status === 'won' || x.status === 'lost'));
+  const sl = (S.slips || []).filter(x => !x.sample && (x.status === 'won' || x.status === 'lost') && (!cut || String(x.at || '').slice(0, 10) >= cut));
   const won = sl.filter(x => x.status === 'won').length, prof = sl.reduce((m, x) => m + slipProfit(x), 0);
   const bk = [['1 pick', x => x === 1], ['2 picks', x => x === 2], ['3 picks', x => x === 3], ['4\u20136 picks', x => x >= 4 && x <= 6], ['7+ picks', x => x >= 7]].map(([nm, f]) => { const a = sl.filter(x => f((x.legs || []).length)); return {nm, n: a.length, w: a.filter(x => x.status === 'won').length, p: a.reduce((m, x) => m + slipProfit(x), 0)}; }).filter(b => b.n);
   const wm = sl.filter(x => x.pModel != null), exp = wm.reduce((m, x) => m + x.pModel, 0), wonM = wm.filter(x => x.status === 'won').length;
@@ -7702,9 +7707,9 @@ function renderLab2(){
   if (isFinite(br) && br > (rate(G.all) || 0)) tips.push(['good', `Use \u2B50 Best bets: they hit ${Math.round(br * 100)}% vs ${Math.round(rate(G.all) * 100)}% for all leans.`]);
   if (cnt(G.demon70) >= 10 && rate(G.demon70) < .45) tips.push(['bad', `Skip demons the AI loves: they hit ${Math.round(rate(G.demon70) * 100)}%.`]);
   if (wm.length >= 5 && wonM < exp * .8) tips.push(['bad', `The AI expected ${exp.toFixed(1)} wins on your slips and you got ${wonM}. Its chances run high on big parlays, so trust smaller slips.`]);
-  $('#lab2You').innerHTML = sl.length ? `<div class="l2-tiles"><div><small>Won</small><b>${won}\u2013${sl.length - won}</b></div><div><small>Profit</small><b class="${prof >= 0 ? 'pos' : 'neg'}">${prof >= 0 ? '+' : '\u2212'}${money(Math.abs(prof))}</b></div><div><small>Win rate</small><b>${Math.round(won / sl.length * 100)}%</b></div></div>
-    <div class="l2-card"><b>By slip size</b>${bk.map(b => `<div class="l2-sz"><span>${b.nm}</span><span class="l2-bar"><i style="width:${Math.max(2, Math.round(b.w / b.n * 100))}%;background:${b.w / b.n >= .3 ? 'linear-gradient(90deg,#007EFF,#2BFF88)' : 'rgba(255,77,109,.8)'}"></i></span><b>${b.w} of ${b.n}</b><span class="${b.p >= 0 ? 'pos' : 'neg'}">${b.p >= 0 ? '+' : '\u2212'}${money(Math.abs(b.p))}</span></div>`).join('')}</div>
-    ${tips.length ? `<div class="l2-card l2-tips"><div class="x2-lbl" style="color:#FFB020">\uD83D\uDCA1 What to change</div>${tips.map(([c, t]) => `<div class="l2-tip ${c}"><span>${c === 'good' ? '\u2713' : '\u2717'}</span>${esc(t)}</div>`).join('')}</div>` : ''}` : '<p class="meta">No settled bets yet. Save slips from the Parlay button and they\u2019re graded here.</p>';
+  $('#lab2You').innerHTML = sl.length ? `<p class="meta" style="margin:0 4px 8px">${sl.length} settled bet${sl.length > 1 ? 's' : ''} ${per ? `in the last ${per} days` : 'all time'}, every sport.</p><div class="l2-tiles"><div><small>Won</small><b>${won}\u2013${sl.length - won}</b></div><div><small>Profit</small><b class="${prof >= 0 ? 'pos' : 'neg'}">${prof >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(prof)).toLocaleString()}</b></div><div><small>Win rate</small><b>${Math.round(won / sl.length * 100)}%</b></div></div>
+    <div class="l2-card"><b>By slip size</b>${bk.map(b => `<div class="l2-sz"><span>${b.nm}</span><span class="l2-bar"><i style="width:${Math.max(2, Math.round(b.w / b.n * 100))}%;background:${b.w / b.n >= .3 ? 'linear-gradient(90deg,#007EFF,#2BFF88)' : 'rgba(255,77,109,.8)'}"></i></span><b>${b.w} of ${b.n}</b><span class="${b.p >= 0 ? 'pos' : 'neg'}">${b.p >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(b.p)).toLocaleString()}</span></div>`).join('')}</div>
+    ${tips.length ? `<div class="l2-card l2-tips"><div class="x2-lbl" style="color:#FFB020">\uD83D\uDCA1 What to change</div>${tips.map(([c, t]) => `<div class="l2-tip ${c}"><span>${c === 'good' ? '\u2713' : '\u2717'}</span>${esc(t)}</div>`).join('')}</div>` : ''}` : `<p class="meta">${per ? `No settled bets in the last ${per} days. Try All time.` : 'No settled bets yet. Save slips from the Parlay button and they\u2019re graded here.'}</p>`;
   const tb = S.lab2Tab || 'work'; $$('#lab2 [data-lab2]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lab2 === tb)); $$('#lab2 [data-lpan]').forEach(p => p.hidden = p.dataset.lpan !== tb);
 }
 { const f0 = renderLab; renderLab = function(){ const r = f0.apply(this, arguments); try { renderLab2(); } catch(e) { console.error('Lab view:', e); } return r; }; }
