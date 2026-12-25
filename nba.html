@@ -8104,20 +8104,21 @@ function renderPfPlus(p, r){
     if (n10 < 3) body = '<p class="pfs-note">Not enough games on file.</p>';
     else {
       const by = {}; es.forEach(e => { if (!sideOpen(e, side)) return; (by[+e.line] = by[+e.line] || []).push(e); });
-      let lines = Object.keys(by).map(Number);
+      let lines = Object.keys(by).map(Number); const noBoard = !lines.length;
+      if (noBoard && isFinite(+S.line)) { const av = mean(v10), step = av >= 12 ? Math.max(1, Math.round(av * .08)) : 1; for (let i = -3; i <= 3; i++) { const t = +(+S.line + i * step).toFixed(1); if (t > 0) lines.push(t); } }
       if (isFinite(+S.line) && !lines.includes(+S.line)) lines.push(+S.line);
       lines.sort((x, y) => x - y);
       const stdN = t => (by[t] || []).filter(e => !e.mod).length, most = Math.max(0, ...lines.map(stdN));
       const info = t => { const bk = by[t] || [], std = bk.filter(e => !e.mod), g = bk.find(e => e.mod === 'goblin'), d = bk.find(e => e.mod === 'demon');
         const n = std.length;
-        const tag = n && n === most && most > 1 ? ['Most apps', '#00EAFF'] : n > 1 ? [`${n} apps`, '#C7D0DC'] : n ? [bookName(std[0].book), '#C7D0DC'] : g ? ['Goblin', '#7DFFB5'] : d ? ['Demon', '#FF9BAE'] : ['Your line', '#8A96A6'];
+        const tag = n && n === most && most > 1 ? ['Most apps', '#00EAFF'] : n > 1 ? [`${n} apps`, '#C7D0DC'] : n ? [bookName(std[0].book), '#C7D0DC'] : g ? ['Goblin', '#7DFFB5'] : d ? ['Demon', '#FF9BAE'] : [+t === +S.line ? 'Your line' : '\u2014', '#8A96A6'];
         const apps = std.map(e => { const o = priceOf(e, side); return `${esc(bookName(e.book))}${o != null && !(e.dfs && !e.alt) ? ` ${fmtOdds(o)}` : ''}`; });
         const h = v10.filter(v => hit(v, t)).length;
         const parts = [];
         if (apps.length) parts.push(`${apps.length > 1 ? 'Posted on' : 'Only on'} ${apps.join(', ')}.`);
         if (g) parts.push(`${apps.length ? 'Also a ' : ''}PrizePicks goblin${apps.length ? '' : ''}: pays less than a standard pick, so it works best as one easy leg.`);
         if (d) parts.push(`${apps.length ? 'Also a ' : ''}PrizePicks demon: pays more, but demons hit far less than they look.`);
-        if (!bk.length) parts.push('No app posts this line right now.');
+        if (!bk.length) parts.push(noBoard ? 'No app has posted this prop yet.' : 'No app posts this line right now.');
         parts.push(`He went ${side} ${t} in ${h} of his last ${n10}.`);
         return { tag, h, note: parts.join(' ') };
       };
@@ -8126,7 +8127,7 @@ function renderPfPlus(p, r){
         return `<button class="pfg-row ${on ? 'cur' : ''}" data-pfsl="${t}"><b class="pfg-ln">${t}</b><span class="pfg-bar"><i style="width:${Math.round(x.h / n10 * 100)}%;background:${bc}"></i></span><b class="pfg-hit" style="color:${hc}">${x.h}/${n10}</b><span class="pfg-tag" style="color:${x.tag[1]}">${esc(x.tag[0])}</span></button>`; }).join('');
       const cx = info(+S.line), chc = cx.h >= .7 * n10 ? 'var(--over)' : cx.h <= .4 * n10 ? '#FF4D6D' : 'var(--ink)';
       const aiTxt = isFinite(ai) ? ` The AI gives it ${pct(ai)}${isFinite(be) && !mod ? `, needs ${pct(be)} to profit` : ''}.` : '';
-      body = `<div class="pfg-hd"><b>Every line on the board</b><span>tap one to pick it</span></div>
+      body = `<div class="pfg-hd"><b>${noBoard ? 'Lines around yours' : 'Every line on the board'}</b><span>tap one to pick it</span></div>${noBoard ? `<p class="pfs-note" style="margin:0 0 8px;color:#FFB020">No app has posted ${esc(noun)} for him yet${p.next ? '' : ' (no game on the next slate)'}. The real board shows here once lines come in.</p>` : ''}
         <div class="pfg-row hd"><span>Line</span><span>Last ${n10} ${side}</span><span class="r">Hit</span><span class="r">Where</span></div>${rows}
         <div class="pfg-pick"><div class="pfg-pt"><div><small>Picked</small><b>${over ? 'Over' : 'Under'} ${S.line} \u00B7 <span style="color:#00EAFF">${esc(cx.tag[0])}</span></b></div><div class="pfg-big"><b style="color:${chc}">${cx.h}/${n10}</b><small>last ${n10}</small></div></div>
           <p>${cx.note}${aiTxt}</p>
