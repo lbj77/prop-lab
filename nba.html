@@ -1462,6 +1462,40 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .pfo-b .pf-ct button svg{width:15px;height:15px}
 .pfo-b .pf-ct button[aria-pressed="true"]{background:#00EAFF;border-color:#00EAFF;color:#000}
 
+
+/* shared tab row + Injuries + Lab views */
+.x2-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:4px 0 12px}.x2-tabs::-webkit-scrollbar{display:none}
+.x2-tabs button{flex:0 0 auto;border:1px solid #232C38;background:#12171E;color:var(--ink);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer}
+.x2-tabs button[aria-pressed="true"]{background:#00EAFF;border-color:#00EAFF;color:#000}.x2-n{opacity:.7;font-weight:700}
+.x2-lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}.x2-lbl.pos{color:var(--over)}.x2-lbl.neg{color:#FF9BAE}
+#injImpact .impact,#injImpact .impwrap>summary{display:none}
+#injPanel>summary,#injPanel .sec-h,#injPanel .sec-h+.meta,#benefits{display:none!important}
+#injPanel{margin-top:0!important;border:0!important;padding:0!important;background:none!important}
+.i2-game{border:1px solid var(--line);border-radius:18px;background:var(--panel2);padding:14px;margin-bottom:10px}
+.i2-gh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.i2-gh b{font-family:var(--cond);font-size:22px}
+.i2-outs{display:flex;flex-wrap:wrap;gap:6px}.i2-out{padding:6px 11px;border-radius:999px;border:1px solid rgba(255,77,109,.45);background:#12171E;font-size:13px;font-weight:700}.i2-out small{color:var(--muted);font-weight:600}
+.i2-up{background:#12171E;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px}.i2-up.tiny{opacity:.7}
+.i2-uh{display:flex;justify-content:space-between;gap:10px}.i2-d{text-align:right}.i2-d b{font-family:var(--cond);font-size:24px;color:var(--over);display:block;line-height:1}.i2-d small{font-size:11px;color:var(--muted)}
+.i2-bars{display:grid;grid-template-columns:62px 1fr 40px;gap:6px 8px;align-items:center;font-size:12px}.i2-bars b{text-align:right}
+.i2-bar,.l2-bar{position:relative;display:block;height:8px;border-radius:999px;background:#1A2029;overflow:hidden}.i2-bar i,.l2-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#007EFF,#00EAFF)}
+.i2-ft{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.i2-chip{border:1px solid #2A3340;background:#0B0E12;color:var(--ink);border-radius:999px;padding:6px 11px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.i2-chip b{font-family:var(--cond);font-size:16px;color:#00EAFF}
+.i2-more{width:100%;border:1px dashed #2A3340;background:none;color:var(--muted);border-radius:14px;padding:10px;font-weight:700;cursor:pointer;margin:4px 0 8px}
+.i2-q{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);margin-bottom:6px}
+.i2-tog{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid #2A3340;background:none;color:var(--ink);font-weight:800;cursor:pointer;white-space:nowrap}.i2-tog.on{border-color:rgba(255,77,109,.6);background:rgba(255,77,109,.15);color:#FF9BAE}
+#lab2 [data-lpan]>.panel:first-child{margin-top:0!important}
+.l2-per{display:flex;gap:6px;margin-bottom:10px}.l2-per button{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}.l2-per button[aria-pressed="true"]{color:#00EAFF;border-color:#00EAFF}
+.l2-hero{border:1px solid rgba(43,255,136,.45);border-radius:18px;padding:14px;background:linear-gradient(180deg,rgba(43,255,136,.08),var(--panel));display:flex;flex-direction:column;gap:6px}.l2-hero .x2-lbl{margin:0}
+.l2-big{display:flex;align-items:baseline;gap:10px}.l2-big>span:first-child{font-family:var(--cond);font-size:46px;font-weight:800;line-height:1}
+.l2-row{display:grid;grid-template-columns:minmax(0,1fr) 64px;gap:10px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-bottom:6px}
+.l2-row.bad{border-color:rgba(255,77,109,.3)}.l2-row b{font-size:14px}.l2-row small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.l2-row .l2-bar{margin-top:8px;overflow:visible}.l2-row .l2-bar>b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#F2F6FA}.l2-row.bad .l2-bar i{background:rgba(255,77,109,.8)}
+.l2-v{font-family:var(--cond);font-size:26px;font-weight:800;text-align:right}.l2-row.good .l2-v{color:var(--over)}.l2-row.bad .l2-v{color:#FF9BAE}
+.l2-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.l2-tiles>div{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:12px;text-align:center}
+.l2-tiles small{display:block;font-size:12px;color:var(--muted)}.l2-tiles b{font-family:var(--cond);font-size:28px}
+.l2-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px;display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.l2-sz{display:grid;grid-template-columns:76px 1fr 60px 56px;gap:8px;align-items:center;font-size:13px}.l2-sz b,.l2-sz span:last-child{text-align:right}
+.l2-tips{border-color:rgba(255,176,32,.45)}.l2-tips .x2-lbl{margin:0}.l2-tip{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:13.5px}.l2-tip.good span{color:var(--over)}.l2-tip.bad span{color:#FF9BAE}
 /* Teams: game cards */
 .tm-more{grid-column:1/-1}.tm-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--muted);padding:4px 2px}.tm-more>summary::-webkit-details-marker{display:none}
 .tm-more-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}
@@ -7752,6 +7786,128 @@ $('#pfSetBtn').addEventListener('click', e => { const m = $('#pfMore'); m.hidden
 $('#lnMinus').addEventListener('click', () => setLine(S.line - .5));
 $('#lnPlus').addEventListener('click', () => setLine(S.line + .5));
 $('#pfStar').addEventListener('click', () => $('#addBtn').click());
+/* ---------- Injuries tab: Tonight's games / Who steps up / Questionable / All out ---------- */
+(function injLayout(){
+  const V = $('#view-injuries'), first = V && V.querySelector('.panel'); if (!first || $('#inj2')) return;
+  const W = document.createElement('div'); W.id = 'inj2'; W.className = 'inj2';
+  const T = [['games', 'Tonight\u2019s games'], ['ups', 'Who steps up'], ['q', 'Questionable'], ['out', 'All out']];
+  W.innerHTML = `<div class="x2-tabs" role="tablist">${T.map(([k, n]) => `<button data-inj2="${k}" aria-pressed="${k === 'games'}">${n} <span class="x2-n" id="inj2n-${k}"></span></button>`).join('')}</div>
+    <div data-ipan="games"><div id="inj2Games"></div></div><div data-ipan="ups" hidden><div id="inj2Ups"></div></div><div data-ipan="q" hidden><div id="inj2Q"></div></div><div data-ipan="out" hidden></div>`;
+  first.appendChild(W);
+  const ip = $('#injPanel'); if (ip) { W.querySelector('[data-ipan="out"]').appendChild(ip); ip.open = true; }
+  S.impOpen = true;
+  W.addEventListener('click', e => {
+    const t = e.target.closest('[data-inj2]'); if (t) { S.inj2Tab = t.dataset.inj2; W.querySelectorAll('[data-inj2]').forEach(b => b.setAttribute('aria-pressed', b === t)); W.querySelectorAll('[data-ipan]').forEach(p => p.hidden = p.dataset.ipan !== S.inj2Tab); return; }
+    const m = e.target.closest('[data-i2out]'); if (m) { markOut(m.dataset.i2out); return; }
+    const a = e.target.closest('[data-i2all]'); if (a) { S.inj2All = !S.inj2All; renderInj2(); return; }
+    const o = e.target.closest('[data-i2open]'); if (o) { const [pid, k] = o.dataset.i2open.split('|'); const p = S.byId[pid]; if (!p) return; S.stat = k; S.side = 'over'; selectPlayer(pid, true); setTab('analyzer'); }
+  });
+})();
+function injSteps(team, outs){
+  const rows = [];
+  for (const t of outs) for (const p of (TM[team] || [])) {
+    if (p.id === t.id || isOut(p.id) || !onDay(p)) continue;
+    const s = splitVs(p, t); if (!s || s.wo.length < 2 || s.w.length < 3) continue;
+    for (const k of (CFG.top5 || PICK_STATS.main)) { if (!STATS[k]) continue;
+      const aW = mean(s.w.map(g => statVal(g, k))), aWo = mean(s.wo.map(g => statVal(g, k))), d = aWo - aW; if (!(d > 0) || !isFinite(aW) || aW <= 0) continue;
+      const rel = aW > 0 ? d / aW : 1, tiny = d < .5 || rel < .15;
+      rows.push({p, t, k, aW, aWo, d, rel, n: s.wo.length, tiny, line: p.lines && p.lines[k] ? p.lines[k].line : null}); }
+  }
+  rows.sort((a, b) => (a.tiny - b.tiny) || (!!b.line - !!a.line) || b.rel * Math.sqrt(b.n) - a.rel * Math.sqrt(a.n));
+  const seen = new Set(); return rows.filter(x => seen.has(x.p.id) ? false : (seen.add(x.p.id), true));
+}
+function injStepHtml(x){
+  const mx = Math.max(x.aW, x.aWo) || 1, sm = x.n < 4;
+  return `<div class="i2-up ${x.tiny ? 'tiny' : ''}"><div class="i2-uh"><div><b>${esc(x.p.name)}</b> <span class="meta">${esc(STATS[x.k].n.toLowerCase())}</span><div class="meta" style="font-size:12px">without ${esc(x.t.name)}</div></div><div class="i2-d"><b>+${f1(x.d)}</b><small>${x.aW > 0 ? '+' + Math.round(x.rel * 100) + '%' : ''}</small></div></div>
+    <div class="i2-bars"><span class="meta">With him</span><span class="i2-bar"><i style="width:${Math.round(x.aW / mx * 100)}%;background:#5B6B80"></i></span><b>${f1(x.aW)}</b>
+    <span class="meta">Without</span><span class="i2-bar"><i style="width:${Math.round(x.aWo / mx * 100)}%"></i></span><b class="pos">${f1(x.aWo)}</b></div>
+    <div class="i2-ft"><span style="color:${sm ? '#FFB020' : 'var(--muted)'}">${x.n} games without him${sm ? ': small sample, bet light' : ''}</span>${x.line != null ? `<button class="i2-chip" data-i2open="${esc(x.p.id)}|${esc(x.k)}">${esc(x.k)} <b>${x.line}</b> \u203A</button>` : '<span class="meta">no line yet</span>'}</div></div>`;
+}
+function renderInj2(){
+  if (!$('#inj2')) return;
+  const slate = S.players.filter(p => onDay(p) && p.next), teams = [...new Set(slate.map(p => p.team))];
+  const games = {}; slate.forEach(p => { const k = gameKey(p); if (!games[k]) games[k] = {teams: new Set(), nx: p.next, home: p.next.home ? p.team : p.next.opp, away: p.next.home ? p.next.opp : p.team}; games[k].teams.add(p.team); });
+  let allUps = [];
+  const cards = Object.values(games).map(g => { const ts = [...g.teams], outs = ts.map(t => [t, teamOuts(t)]).filter(([, o]) => o.length);
+    if (!outs.length) return null;
+    const ups = outs.flatMap(([t, o]) => injSteps(t, o)); allUps = allUps.concat(ups);
+    const good = ups.filter(x => !x.tiny).slice(0, 3);
+    return {g, n: outs.reduce((m, [, o]) => m + o.length, 0), html: `<div class="i2-game"><div class="i2-gh"><b>${esc(g.away)} @ ${esc(g.home)}</b><span class="meta">${esc(gameWhen(g.nx) || '')}</span></div>
+      <div class="x2-lbl neg">Out</div><div class="i2-outs">${outs.flatMap(([t, o]) => o.map(p => `<span class="i2-out">${esc(p.name)} <small>${esc(t)}${p.pos ? ' ' + esc(p.pos) : ''}</small></span>`)).join('')}</div>
+      <div class="x2-lbl pos">Who steps up</div>${good.length ? good.map(injStepHtml).join('') : `<div class="meta">No teammate has a clear bump from this yet.</div>`}</div>`}; }).filter(Boolean).sort((a, b) => b.n - a.n);
+  const outN = S.players.filter(p => isOut(p.id)).length, qs = S.players.filter(p => p.next && p.status && !/^(active|available|out|doubtful)/i.test(p.status));
+  $('#inj2Games').innerHTML = cards.length ? cards.map(c => c.html).join('') + (Object.keys(games).length > cards.length ? `<p class="meta" style="margin-top:8px">${Object.keys(games).length - cards.length} other game${Object.keys(games).length - cards.length === 1 ? '' : 's'} on the slate with no regulars out.</p>` : '') : `<p class="meta">${teams.length ? 'No regulars are out on the next slate.' : 'No games on the next slate.'}</p>`;
+  allUps.sort((a, b) => (a.tiny - b.tiny) || b.rel * Math.sqrt(b.n) - a.rel * Math.sqrt(a.n));
+  const real = allUps.filter(x => !x.tiny), tiny = allUps.filter(x => x.tiny);
+  $('#inj2Ups').innerHTML = `<p class="meta" style="margin:0 0 10px">Teammates who put up more when someone sits, biggest real change first.</p>` + (real.length ? real.map(injStepHtml).join('') : '<p class="meta">No clear bumps on the next slate yet.</p>') +
+    (tiny.length ? `<button class="i2-more" data-i2all>${S.inj2All ? 'Hide' : 'Show'} ${tiny.length} tiny change${tiny.length > 1 ? 's' : ''} (not worth betting on) ${S.inj2All ? '\u25B4' : '\u25BE'}</button>${S.inj2All ? tiny.map(injStepHtml).join('') : ''}` : '');
+  $('#inj2Q').innerHTML = `<p class="meta" style="margin:0 0 10px">Questionable players are still in the picks. Tap one to mark him out, and every pick updates.</p>` + (qs.length ? qs.map(p => { const o = isOut(p.id);
+    return `<div class="i2-q"><div><b>${esc(p.name)}</b> <span class="meta">${esc(p.team)} \u00B7 ${esc(p.status.toLowerCase())}</span></div><button class="i2-tog ${o ? 'on' : ''}" data-i2out="${esc(p.id)}">${o ? 'Out \u2715' : 'Playing'}</button></div>`; }).join('') : '<p class="meta">Nobody on the next slate is questionable.</p>');
+  const setN = (k, v) => { const el = $('#inj2n-' + k); if (el) el.textContent = v ? `(${v})` : ''; };
+  setN('games', cards.length); setN('ups', real.length); setN('q', qs.length); setN('out', outN);
+  const tb = S.inj2Tab || 'games'; $$('#inj2 [data-inj2]').forEach(b => b.setAttribute('aria-pressed', b.dataset.inj2 === tb)); $$('#inj2 [data-ipan]').forEach(p => p.hidden = p.dataset.ipan !== tb);
+}
+{ const f0 = renderInjury; renderInjury = function(){ const r = f0.apply(this, arguments); try { renderInj2(); } catch(e) { console.error('Injuries view:', e); } return r; }; }
+
+/* ---------- Strategy lab: What's working / Your record / Customize ---------- */
+(function labLayout(){
+  const V = $('#view-tracker'); if (!V || $('#lab2')) return;
+  const W = document.createElement('div'); W.id = 'lab2';
+  W.innerHTML = `<div class="panel lab2-hd"><h2>Strategy lab</h2><p class="sub" id="lab2Sub" style="margin:4px 0 12px"></p>
+    <div class="x2-tabs" role="tablist">${[['work', 'What\u2019s working'], ['you', 'Your record'], ['all', 'Customize']].map(([k, n]) => `<button data-lab2="${k}" aria-pressed="${k === 'work'}">${n}</button>`).join('')}</div></div>
+    <div data-lpan="work"><div id="lab2Work"></div></div><div data-lpan="you" hidden><div id="lab2You"></div></div><div data-lpan="all" hidden></div>`;
+  const kids = [...V.children]; V.insertBefore(W, V.firstChild); const all = W.querySelector('[data-lpan="all"]'); kids.forEach(c => all.appendChild(c));
+  W.addEventListener('click', e => {
+    const t = e.target.closest('[data-lab2]'); if (t) { S.lab2Tab = t.dataset.lab2; W.querySelectorAll('[data-lab2]').forEach(b => b.setAttribute('aria-pressed', b === t)); W.querySelectorAll('[data-lpan]').forEach(p => p.hidden = p.dataset.lpan !== S.lab2Tab); return; }
+    const p = e.target.closest('[data-lab2per]'); if (p) { lsSet(LSP + 'labPer', +p.dataset.lab2per); renderLab(); }
+  });
+})();
+function lab2Bar(n, w, l, cls){ const t = w + l, r = t ? w / t : 0;
+  return `<div class="l2-row ${cls}"><div><b>${n}</b><div class="l2-bar"><i style="width:${Math.round(r * 100)}%"></i><b style="left:52.4%"></b></div><small>${w}\u2013${l} \u00B7 ${t.toLocaleString()} picks</small></div><div class="l2-v">${t ? Math.round(r * 100) + '%' : '\u2014'}</div></div>`; }
+function renderLab2(){
+  if (!$('#lab2')) return;
+  const per = +(lsGet(LSP + 'labPer') ?? 30), today = ymd(new Date()), cut = per ? ymd(new Date(Date.now() - per * 864e5)) : '';
+  const docs = labDocs.filter(d => (!cut || d.date >= cut) && d.date <= today);
+  const G = {}, add = (key, r) => { const o = G[key] || (G[key] = {w: 0, l: 0}); r === 'h' ? o.w++ : o.l++; };
+  let n = 0;
+  docs.forEach(d => { (d.rows || []).forEach((row, i) => { const r = d.res && d.res[i]; if (r !== 'h' && r !== 'm') return; n++; const P = row.split('|'), k = P[2], sd = P[3], gr = P[8], sh = P[10];
+      add('all', r); add('s:' + k + '|' + sd, r);
+      if (sh !== '' && sh != null && +sh >= .55 && /^[AB]/.test(gr)) add('best', r);
+      if (sh === '' || sh == null || !isFinite(+sh)) add('nosharp', r); });
+    (d.alt || []).forEach((row, i) => { const r = (d.altRes || '')[i]; if (r !== 'h' && r !== 'm') return; const P = row.split('|'), mod = P[14];
+      if (mod === 'goblin') add('goblin', r); if (mod === 'demon') { add('demon', r); if (+P[7] >= .7) add('demon70', r); } }); });
+  const rate = o => o && (o.w + o.l) ? o.w / (o.w + o.l) : NaN, cnt = o => o ? o.w + o.l : 0;
+  $('#lab2Sub').innerHTML = n ? `${n.toLocaleString()} graded leans ${per ? `in the last ${per} days` : 'all time'}. Every pick is graded the morning after.` : 'Results show up after the first games are graded (the morning after).';
+  const perBtns = `<div class="l2-per">${[[7, '7 days'], [30, '30 days'], [0, 'All time']].map(([v, t]) => `<button data-lab2per="${v}" aria-pressed="${per === v}">${t}</button>`).join('')}</div>`;
+  const minN = per && per <= 7 ? 15 : 40, side = sd => sd === 'o' ? 'overs' : 'unders';
+  const groups = Object.keys(G).filter(k => k.startsWith('s:') && cnt(G[k]) >= minN).map(k => { const [st, sd] = k.slice(2).split('|'); return {name: `${STATS[st] ? STATS[st].n : st} ${side(sd)}`, o: G[k], r: rate(G[k])}; });
+  const extra = [['goblin', 'Goblins (easier, pay less)'], ['nosharp', 'No sharp line to check against'], ['demon70', 'Demons the AI rated 70%+']].filter(([k]) => cnt(G[k]) >= 10).map(([k, nm]) => ({name: nm, o: G[k], r: rate(G[k])}));
+  const pool = groups.concat(extra), good = pool.filter(x => x.r >= .56).sort((a, b) => b.r - a.r).slice(0, 5), bad = pool.filter(x => x.r <= .48).sort((a, b) => a.r - b.r).slice(0, 5);
+  const B = G.best, br = rate(B);
+  $('#lab2Work').innerHTML = perBtns + (n ? `<div class="l2-hero"><div class="x2-lbl pos">\u2B50 Best bets rule</div><b>Sharp books 55%+ and grade A/B</b>
+      <div class="l2-big"><span class="${br >= .524 ? 'pos' : 'neg'}">${isFinite(br) ? Math.round(br * 100) + '%' : '\u2014'}</span><span class="meta">${cnt(B) ? `${B.w}\u2013${B.l} \u00B7 ${isFinite(br) ? `${br >= .524 ? '+' : ''}${Math.round((br - .524) * 100)} vs break-even` : ''}` : 'no picks yet'}</span></div>
+      <div class="meta">All leans together: ${isFinite(rate(G.all)) ? Math.round(rate(G.all) * 100) + '%' : '\u2014'} (${cnt(G.all).toLocaleString()} picks).</div></div>
+    <div class="x2-lbl pos">\u25B2 Working</div>${good.length ? good.map(x => lab2Bar(esc(x.name), x.o.w, x.o.l, 'good')).join('') : '<p class="meta">Nothing clearly above 56% yet with enough picks.</p>'}
+    <div class="x2-lbl neg">\u25BC Avoid</div>${bad.length ? bad.map(x => lab2Bar(esc(x.name), x.o.w, x.o.l, 'bad')).join('') : '<p class="meta">Nothing clearly below 48% with enough picks.</p>'}
+    <p class="meta" style="margin-top:8px">White mark = 52.4%, what you need to win at \u2212110. Groups need ${minN}+ graded picks to show.</p>` : '<p class="meta">No graded picks in this period yet.</p>');
+  // your record
+  const sl = (S.slips || []).filter(x => !x.sample && (x.status === 'won' || x.status === 'lost'));
+  const won = sl.filter(x => x.status === 'won').length, prof = sl.reduce((m, x) => m + slipProfit(x), 0);
+  const bk = [['1 pick', x => x === 1], ['2 picks', x => x === 2], ['3 picks', x => x === 3], ['4\u20136 picks', x => x >= 4 && x <= 6], ['7+ picks', x => x >= 7]].map(([nm, f]) => { const a = sl.filter(x => f((x.legs || []).length)); return {nm, n: a.length, w: a.filter(x => x.status === 'won').length, p: a.reduce((m, x) => m + slipProfit(x), 0)}; }).filter(b => b.n);
+  const wm = sl.filter(x => x.pModel != null), exp = wm.reduce((m, x) => m + x.pModel, 0), wonM = wm.filter(x => x.status === 'won').length;
+  const big = bk.filter(b => /4|7/.test(b.nm)), bigN = big.reduce((m, b) => m + b.n, 0), bigW = big.reduce((m, b) => m + b.w, 0);
+  const tips = [];
+  if (bigN >= 5 && bigW / bigN < .15) tips.push(['good', `Stick to 2\u20133 pick slips. Your 4+ pick slips won ${bigW} of ${bigN}.`]);
+  if (isFinite(br) && br > (rate(G.all) || 0)) tips.push(['good', `Use \u2B50 Best bets: they hit ${Math.round(br * 100)}% vs ${Math.round(rate(G.all) * 100)}% for all leans.`]);
+  if (cnt(G.demon70) >= 10 && rate(G.demon70) < .45) tips.push(['bad', `Skip demons the AI loves: they hit ${Math.round(rate(G.demon70) * 100)}%.`]);
+  if (wm.length >= 5 && wonM < exp * .8) tips.push(['bad', `The AI expected ${exp.toFixed(1)} wins on your slips and you got ${wonM}. Its chances run high on big parlays, so trust smaller slips.`]);
+  $('#lab2You').innerHTML = sl.length ? `<div class="l2-tiles"><div><small>Won</small><b>${won}\u2013${sl.length - won}</b></div><div><small>Profit</small><b class="${prof >= 0 ? 'pos' : 'neg'}">${prof >= 0 ? '+' : '\u2212'}${money(Math.abs(prof))}</b></div><div><small>Win rate</small><b>${Math.round(won / sl.length * 100)}%</b></div></div>
+    <div class="l2-card"><b>By slip size</b>${bk.map(b => `<div class="l2-sz"><span>${b.nm}</span><span class="l2-bar"><i style="width:${Math.max(2, Math.round(b.w / b.n * 100))}%;background:${b.w / b.n >= .3 ? 'linear-gradient(90deg,#007EFF,#2BFF88)' : 'rgba(255,77,109,.8)'}"></i></span><b>${b.w} of ${b.n}</b><span class="${b.p >= 0 ? 'pos' : 'neg'}">${b.p >= 0 ? '+' : '\u2212'}${money(Math.abs(b.p))}</span></div>`).join('')}</div>
+    ${tips.length ? `<div class="l2-card l2-tips"><div class="x2-lbl" style="color:#FFB020">\uD83D\uDCA1 What to change</div>${tips.map(([c, t]) => `<div class="l2-tip ${c}"><span>${c === 'good' ? '\u2713' : '\u2717'}</span>${esc(t)}</div>`).join('')}</div>` : ''}` : '<p class="meta">No settled bets yet. Save slips from the Parlay button and they\u2019re graded here.</p>';
+  const tb = S.lab2Tab || 'work'; $$('#lab2 [data-lab2]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lab2 === tb)); $$('#lab2 [data-lpan]').forEach(p => p.hidden = p.dataset.lpan !== tb);
+}
+{ const f0 = renderLab; renderLab = function(){ const r = f0.apply(this, arguments); try { renderLab2(); } catch(e) { console.error('Lab view:', e); } return r; }; }
+
 /* ---------- Player tab layout: decision card on top, then Bet / Lines / Matchup / Stats / Model, each with fold-out sections ---------- */
 (function pfLayout(){
   const V = $('#view-analyzer'), old = V && V.querySelector('.pf'); if (!old || $('#pf2')) return;
