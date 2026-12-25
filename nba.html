@@ -1453,7 +1453,7 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 
 
 .pf2-mini{display:flex;align-items:center;gap:8px;width:100%;padding:10px 12px;border-radius:14px;background:var(--panel2);border:1px solid #2A3340;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
-.pf2-mini[hidden]{display:none}.pf2-mini b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf2-mini[hidden]{display:none}.pf2-mini .pc2-tag{white-space:nowrap;flex:0 0 auto}.pf2-mini b{flex:0 0 auto}.pf2-mini .pf2-mini-ai{min-width:0;overflow:hidden;text-overflow:ellipsis}.pf2-mini b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pf2-mini-ai{color:var(--muted);font-size:12.5px;white-space:nowrap}.pf2-mini-go{margin-left:auto;color:#00EAFF;font-weight:700;font-size:13px;white-space:nowrap}
 /* matchup card: its sections as a tab row */
 .pfo-b .pf-ct{display:flex!important;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-bottom:10px}
@@ -1497,6 +1497,10 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .tm2-inc{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid #161C24}.tm2-inc .ic{font-size:18px}
 .tm2-inc-t{font-size:13px;margin-top:2px;line-height:1.4}
 /* Player tab: decision card + tabs + fold-outs */
+.pf2-h{margin:0 0 10px;font-size:16px;font-weight:800}
+.pf2-full>.panel,.pf2-full>.pf-card{margin:0!important;border:0!important;background:none!important;padding:0!important;box-shadow:none!important}
+.pf2-full>.panel>h2:first-child{display:none}
+
 .pf2{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
 .pf2-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px}
 .pf2-card .pf-line{margin-top:0}
@@ -1505,7 +1509,7 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .pf2-prop select{flex:1;min-width:0;min-height:44px;border-radius:12px;background:var(--panel2);color:var(--ink);border:1px solid #2A3340;padding:0 12px;font-size:15px;font-weight:700}
 .pf2-br{margin-top:10px}.pf2-br>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--muted);list-style:none;padding:6px 0}.pf2-br>summary::-webkit-details-marker{display:none}
 .pf2-br>.panel{margin:6px 0 0!important;border:0!important;padding:0!important;background:none!important}
-.pf2-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.pf2-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
 .pf2-tabs button{min-height:42px;border:0;border-radius:10px;font-weight:800;font-size:13px;background:transparent;color:var(--ink);cursor:pointer;padding:0 2px}
 .pf2-tabs button[aria-pressed="true"]{background:#00EAFF;color:#000}
 .pf2-pan{display:flex;flex-direction:column;gap:8px}.pf2-pan[hidden]{display:none}
@@ -7752,7 +7756,7 @@ $('#pfStar').addEventListener('click', () => $('#addBtn').click());
 (function pfLayout(){
   const V = $('#view-analyzer'), old = V && V.querySelector('.pf'); if (!old || $('#pf2')) return;
   const mv = (el, to) => { if (el && to) to.appendChild(el); };
-  const TABS = [['bet', 'Bet'], ['lines', 'Lines'], ['mu', 'Matchup'], ['stats', 'Stats'], ['model', 'Model']];
+  const TABS = [['bet', 'Bet'], ['lines', 'Lines'], ['move', 'Movement'], ['shop', 'Shopping'], ['mu', 'Matchup'], ['stats', 'Stats'], ['model', 'Model']];
   const W = document.createElement('div'); W.className = 'pf2'; W.id = 'pf2';
   W.innerHTML = `<div class="pf2-card" id="pf2Top"></div>
     <div class="pf2-tabs" role="tablist" aria-label="Player sections">${TABS.map(([k, n]) => `<button role="tab" data-pf2t="${k}" aria-pressed="${k === 'bet'}">${n}</button>`).join('')}</div>
@@ -7778,8 +7782,9 @@ $('#pfStar').addEventListener('click', () => $('#addBtn').click());
   { const c = document.createElement('div'); c.className = 'pf2-card'; mv($('#pfBooks'), c); W.querySelector('[data-pan="lines"]').appendChild(c); }
   fold('lines', 'lines', '\uD83D\uDCB2', 'Every app\u2019s line', true).appendChild(box('pfsLines'));
   fold('lines', 'ladder', '\uD83E\uDE9C', 'Line ladder', true).appendChild(box('pfsLadder'));
-  { const c = $('#pfTop') && $('#pfTop').closest('.pf-card'); if (c) { mv(c, fold('lines', 'move', '\uD83D\uDCC8', 'Line movement & prop history')); $('#sum-move').textContent = 'How his line and results have moved'; } }
-  { const c = panelOf('shopTbl'); if (c) { mv(c, fold('lines', 'shop', '\uD83D\uDED2', 'Line shopping')); $('#sum-shop').textContent = 'Every app side by side'; } }
+  const card = (tab, el, title) => { if (!el) return; const c = document.createElement('div'); c.className = 'pf2-card pf2-full'; c.innerHTML = `<h3 class="pf2-h">${title}</h3>`; c.appendChild(el); W.querySelector(`[data-pan="${tab}"]`).appendChild(c); };
+  card('move', $('#pfTop') && $('#pfTop').closest('.pf-card'), '\uD83D\uDCC8 Line movement & prop history');
+  card('shop', panelOf('shopTbl'), '\uD83D\uDED2 Line shopping: every app side by side');
   { const f = fold('mu', 'mu', '\uD83D\uDEE1\uFE0F', 'Matchup', true); mv($('#pfCt'), f); mv($('#pfCtBody') && $('#pfCtBody').closest('.pf-card'), f); }
   { mv($('#pMeta'), fold('mu', 'info', '\uD83D\uDCCB', 'Status & next game', true)); }
   { const c = panelOf('mateTbl'); if (c) { mv(c, fold('mu', 'mates', '\uD83D\uDC65', 'When teammates sit')); $('#sum-mates').textContent = 'How he does with teammates out'; } }
