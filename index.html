@@ -47,6 +47,6 @@ a.wide .ar{position:static;margin-left:auto}
 <script>
 (function(){var K='proplab:lastSport';
 try{var v=localStorage.getItem(K),a=v&&document.querySelector('a.sp[data-s="'+v+'"]');if(a){var c=document.getElementById('cont');c.href=a.getAttribute('href');document.getElementById('contN').textContent=v;c.classList.add('on');}}catch(e){}
-document.querySelectorAll('a.sp').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem(K,a.dataset.s)}catch(e){}});});})();
+document.querySelectorAll('a.sp,a.cont').forEach(function(a){a.addEventListener('click',function(){try{if(a.dataset.s)localStorage.setItem(K,a.dataset.s)}catch(e){} var h=(a.getAttribute('href')||'').split('?')[0]; if(/\.html$/.test(h)) a.setAttribute('href',h+'?v='+Date.now());});});})();
 </script>
 </body></html>
