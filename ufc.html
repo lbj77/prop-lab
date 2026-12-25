@@ -851,6 +851,10 @@ main{padding-bottom:90px}
 .pc2.best{border-color:rgba(0,234,255,.45);box-shadow:0 0 24px rgba(0,234,255,.14)}
 .pc2-hd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .pc2-tag{font-size:11px;font-weight:800;letter-spacing:.08em;padding:3px 9px;border-radius:999px;border:1px solid #2A3340;color:var(--ink)}
+.pc2-tag.gob{background:rgba(43,255,136,.14);border-color:rgba(43,255,136,.6);color:var(--over)}.pc2-tag.dem{background:rgba(255,77,109,.14);border-color:rgba(255,77,109,.6);color:#FF9BAE}
+.pjc-line.md-goblin{box-shadow:inset 0 0 0 2px rgba(43,255,136,.7)!important}.pjc-line.md-demon{box-shadow:inset 0 0 0 2px rgba(255,77,109,.7)!important}
+.pjc-line .mdx{margin-top:3px;font-size:10px;font-weight:900;letter-spacing:.14em;padding:2px 8px;border-radius:999px;display:inline-block}.md-goblin .mdx{background:#2BFF88;color:#000}.md-demon .mdx{background:#FF4D6D;color:#fff}
+.pc2-note{font-size:12px;line-height:1.4;color:#FFB020;background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-radius:12px;padding:8px 10px}
 .pc2-tag.best{background:#00EAFF;border-color:#00EAFF;color:#000}.pc2-tag.strong{border-color:rgba(43,255,136,.55);color:var(--over)}.pc2-tag.risky{color:#FF9BAE;border-color:rgba(255,77,109,.4)}
 .pc2-gr{font-size:11px;font-weight:700;color:var(--muted);border:1px solid #222A35;padding:3px 8px;border-radius:999px}
 .pc2-tags{display:contents}.pc2-tags .mv-tag{margin:0;font-size:11px}
@@ -2782,9 +2786,25 @@ function normLines(L){
     if (!Object.keys(books).length && isFinite(+v.line)) books[v.book || 'book'] = {line:+v.line, over: +v.over || null, under: +v.under || null};
     if (!Object.keys(books).length) continue;
     const mains = Object.entries(books).filter(([,x]) => !x.alt);
-    const sb = mains.filter(([b]) => !DFS.has(b)).map(([,x]) => x.line), all = (mains.length ? mains : Object.entries(books)).map(([,x]) => x.line);
-    const med = median(sb.length ? sb : all);
-    const near = (sb.length ? sb : all).reduce((a,b) => Math.abs(b-med) < Math.abs(a-med) ? b : a);
+    // chance of the over that a book's price implies (no-vig when both sides are posted)
+    const pOver = x => { const io = x.over ? 1 / amToDec(x.over) : null, iu = x.under ? 1 / amToDec(x.under) : null;
+      return io != null && iu != null ? io / (io + iu) : io != null ? io : iu != null ? 1 - iu : null; };
+    // exchanges and books sometimes post only a far rung (e.g. over 4.5 at -178): that's an alternate, not the main line
+    const fair = mains.filter(([, x]) => { const q = pOver(x); return q == null || (q >= .38 && q <= .62); });
+    // vote: big sportsbooks count most, pick'em apps least (their prices are placeholders); ties go to the line priced closest to even
+    const MAJ = new Set(['draftkings', 'fanduel', 'bovada', 'pinnacle', 'betmgm', 'caesars']), vote = {}, gap = {};
+    fair.forEach(([b, x]) => { const w = MAJ.has(b) ? 1.5 : b === 'prizepicks' ? 1 : DFS.has(b) ? .5 : 1; vote[x.line] = (vote[x.line] || 0) + w;
+      if (x.over && x.under && !DFS.has(b)) (gap[x.line] = gap[x.line] || []).push(Math.abs(pOver(x) - .5)); });
+    const gp = ln => gap[ln] ? mean(gap[ln]) : .5;
+    let near;
+    const vl = Object.keys(vote).map(Number);
+    if (vl.length) near = vl.sort((a, b) => (vote[b] - vote[a]) || (gp(a) - gp(b)))[0];
+    else {
+      const pool = fair.length ? fair : mains;
+      const sb = pool.filter(([b]) => !DFS.has(b)).map(([,x]) => x.line), all = (pool.length ? pool : Object.entries(books)).map(([,x]) => x.line);
+      const med = median(sb.length ? sb : all);
+      near = (sb.length ? sb : all).reduce((a,b) => Math.abs(b-med) < Math.abs(a-med) ? b : a);
+    }
     out[k] = {line: isFinite(+v.line) && v.line !== null ? +v.line : near, books};
   }
   return out;
@@ -2999,7 +3019,7 @@ function pjRows(){
     if (!onDay(p) || !p.lines || isOut(p.id)) return;
     Object.keys(p.lines).forEach(k => {
       if (!STATS[k]) return; const L = p.lines[k], es = entries(p, k); if (!es.length) return;
-      const byLine = {}, std = es.filter(e => !e.alt && sideOpen(e, side));          /* only apps that actually offer this side */
+      const byLine = {}, std = es.filter(e => !e.alt && sideOpen(e, side) && +e.line === +L.line);   /* only apps posting the main line itself */          /* only apps that actually offer this side */
       if (std.length) byLine['m' + L.line] = std;
       es.filter(e => e.alt && e.mod && sideOpen(e, side)).forEach(e => { const kk = e.mod + e.line;   /* goblins/demons only; sportsbook alt ladders are left out */ (byLine[kk] = byLine[kk] || []).push(e); });
       const vals = p.games.map(g => statVal(g, k)), opp = p.next && p.next.opp, vs = opp ? p.games.filter(g => g.opp === opp).map(g => statVal(g, k)) : [];
@@ -3188,7 +3208,9 @@ function pc2Card(x, i, mu, apps, modTag, on){
   const be = implied(x.price ?? -110), ai = x.ai;
   let best = false; try { best = EDGE_F.best(x); } catch(e) {}
   const against = sigAgainst(x);
-  const tag = best ? ['BEST BET', 'best'] : isFinite(ai) && ai >= be + .02 && against === 0 ? ['STRONG', 'strong'] : isFinite(ai) && ai >= be ? ['LEAN', 'lean'] : ['RISKY', 'risky'];
+  const md = x.mod !== 'std' && x.bks && x.bks[0] ? x.bks[0].mod : '';
+  const tag = md === 'goblin' ? ['\uD83D\uDFE2 GOBLIN', 'gob'] : md === 'demon' ? ['\uD83D\uDD34 DEMON', 'dem'] : best ? ['BEST BET', 'best'] : isFinite(ai) && ai >= be + .02 && against === 0 ? ['STRONG', 'strong'] : isFinite(ai) && ai >= be ? ['LEAN', 'lean'] : ['RISKY', 'risky'];
+  const ppStd = (() => { const pp = entries(x.p, x.k).filter(e => e.base === 'prizepicks'); return pp.length && !pp.some(e => !e.mod) ? pp : null; })();
   let grade = ''; try { grade = String(gradeOf(ev.scoreRaw ?? ev.score, (ev.probRaw ?? ev.prob) - be)).slice(0, 1); } catch(e) {}
   const sg = rowSignals(x).filter(s => s[1]), fo = sg.filter(s => s[1] > 0), ag = sg.filter(s => s[1] < 0);
   const chips = [...fo.slice(0, 3).map(s => `<span class="pc2-c g">\u2713 ${esc(PC2_LAB[s[0]] || s[0])}</span>`), ...ag.slice(0, 2).map(s => `<span class="pc2-c r">\u2717 ${esc(PC2_LAB[s[0]] || s[0])}</span>`)].join('');
@@ -3196,14 +3218,15 @@ function pc2Card(x, i, mu, apps, modTag, on){
   const sharp = ev.sharp != null ? pct(ev.sharp) : '\u2014';
   return `<div class="pjc pc2 ${tag[1]}">
     <div class="pc2-hd"><span class="pc2-tag ${tag[1]}">${tag[0]}</span>${grade && grade !== '\u2013' ? `<span class="pc2-gr">Grade ${esc(grade)}</span>` : ''}<span class="pc2-tags">${extraTag(x)}</span>
-      <span class="pc2-app">${x.price != null ? `${esc(bookName(x.priceBk))} \u00B7 ${fmtOdds(x.price)}` : 'pick\u2019em'}</span></div>
+      <span class="pc2-app">${md ? `PrizePicks ${md} \u00B7 ${md === 'goblin' ? 'pays less' : 'pays more'}` : x.price != null ? `${esc(bookName(x.priceBk))} \u00B7 ${fmtOdds(x.price)}` : 'pick\u2019em'}</span></div>
     <div class="pc2-top">
       <div class="pc2-av" aria-hidden="true">${esc(ini.toUpperCase())}</div>
       <div class="pjc-who" data-pjopen="${i}"><b>${esc(x.p.name)}${x.p.pos ? `<small>${esc(x.p.pos)}</small>` : ''}</b><div class="s">${esc(x.p.team)} ${esc(mu)}${x.p.status ? ` \u00B7 <span class="neg">${esc(x.p.status)}</span>` : ''}</div></div>
-      <div class="pjc-line ${over ? 'o' : 'u'}"><div class="sd"><i>${over ? '\u25B2' : '\u25BC'}</i>${over ? 'OVER' : 'UNDER'}</div><div class="ln">${x.line}</div><div class="pk">${esc(statWord(x.k))}</div></div>
+      <div class="pjc-line ${over ? 'o' : 'u'} ${md ? 'md-' + md : ''}"><div class="sd"><i>${over ? '\u25B2' : '\u25BC'}</i>${over ? 'OVER' : 'UNDER'}</div><div class="ln">${x.line}</div><div class="pk">${esc(statWord(x.k))}</div>${md ? `<div class="mdx">${md === 'goblin' ? 'GOBLIN' : 'DEMON'}</div>` : ''}</div>
     </div>
-    <div class="pc2-ai"><div class="pc2-ait"><b>AI chance ${isFinite(ai) ? pct(ai) : '\u2014'}</b><span>needs ${pct(be)} to profit</span></div>
-      <div class="pc2-bar"><i style="width:${isFinite(ai) ? Math.round(ai * 100) : 0}%"></i><b style="left:${Math.round(be * 100)}%"></b></div></div>
+    <div class="pc2-ai"><div class="pc2-ait"><b>AI chance ${isFinite(ai) ? pct(ai) : '\u2014'}</b><span>${md === 'goblin' ? 'goblin: easier line, smaller payout' : md === 'demon' ? 'demon: harder line, bigger payout' : `needs ${pct(be)} to profit`}</span></div>
+      <div class="pc2-bar"><i style="width:${isFinite(ai) ? Math.round(ai * 100) : 0}%"></i>${md ? '' : `<b style="left:${Math.round(be * 100)}%"></b>`}</div></div>
+    ${!md && ppStd ? `<div class="pc2-note">\u26A0\uFE0F PrizePicks' standard line for this prop isn't in the data feed. PrizePicks shows ${ppStd.sort((a, b) => a.line - b.line).map(e => `${e.line} ${e.mod}`).join(', ')}: those are goblins/demons, not the standard line.</div>` : ''}
     ${n ? `<div class="pc2-ch" style="--lp:${Math.round(ln / max * H) + 14}px">${bars}</div>
     <div class="pc2-ax"><span>${n} games ago</span><span>- - - line ${x.line}</span><span>last game</span></div>` : ''}
     <div class="pc2-st"><div><b>${f1(x.a10)}</b><span>avg last ${Math.min(10, n) || 10}</span></div><div><b class="${nh >= n * .6 ? 'g' : nh <= n * .4 ? 'r' : ''}">${nh}/${n}</b><span>last ${n} ${side}</span></div><div><b>${sharp}</b><span>sharp books</span></div></div>
