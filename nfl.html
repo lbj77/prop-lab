@@ -1369,7 +1369,7 @@ nav.league a,nav.league span{white-space:nowrap}
   .actions .btn,.actions .ghost{min-height:40px}
   /* bottom bar: 4 main sections + More, big tap targets */
   .tabs{justify-content:stretch;padding-top:4px}
-  .tabs .tab[data-tab="alerts"],.tabs .tab[data-tab="injuries"],.tabs .tab[data-tab="finder"],.tabs .tab[data-tab="tracker"]{display:none!important}
+  .tabs .tab[data-tab="alerts"],.tabs .tab[data-tab="today"],.tabs .tab[data-tab="finder"],.tabs .tab[data-tab="bets"]{display:none!important}
   .tabs .tab{font-size:11.5px;padding:7px 2px 8px;min-height:56px;border-top-width:3px}
   .tabs .tab svg{width:23px;height:23px}
   .tabs .tab span{font-size:11.5px!important}
@@ -1634,13 +1634,11 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
     <div class="data-badge" id="dataBadge"><i class="dot"></i><span>Loading…</span></div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button class="tab" role="tab" data-tab="proj" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 5h18M3 10h18M3 15h18M3 20h18M9 5v15"/></svg><span>Projections</span></button>
-      <button class="tab" role="tab" data-tab="analyzer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Player</span></button><button class="tab" role="tab" data-tab="teams" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Teams</span></button>
+      <button class="tab" role="tab" data-tab="analyzer" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Player</span></button><button class="tab" role="tab" data-tab="teams" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg><span>Teams</span></button><button class="tab" role="tab" data-tab="injuries" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Injuries</span></button><button class="tab" role="tab" data-tab="tracker" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Lab</span></button>
       <button class="tab" role="tab" data-tab="today" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.8 5.8 21l1.4-7L2 9.3l7-.8z"/></svg><span>Today</span></button>
       <button class="tab" role="tab" data-tab="alerts" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>Alerts</span></button>
-      <button class="tab" role="tab" data-tab="injuries" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg><span>Injuries</span></button>
       <button class="tab" role="tab" data-tab="finder" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Odds</span></button>
       <button class="tab" role="tab" data-tab="bets" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg><span>Bets</span></button>
-      <button class="tab" role="tab" data-tab="tracker" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Lab</span></button>
       <button class="tab" hidden role="tab" data-tab="parlay" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span>Parlay</span> <span class="count" id="tabCount" hidden>0</span></button>
       <button class="tab" hidden role="tab" data-tab="defense" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/></svg><span>Defense</span></button>
     </nav>
@@ -7420,8 +7418,8 @@ $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab))
 
 /* ---------- Neon redesign: More sheet + filter drawer ---------- */
 (function(){
-  const MORE = [['alerts','Alerts','Sharp line moves'],['injuries','Injuries','Who’s out, who gains'],['finder','Odds','Odds board & finder'],
-                ['tracker','Lab','How the picks are doing'],['defense','Defense','Matchups vs each team'],['parlay','Parlay','Build a parlay']];
+  const MORE = [['today','Today','Top picks for today'],['bets','Bets','Your slips and results'],['alerts','Alerts','Sharp line moves'],['finder','Odds','Odds board & finder'],
+                ['defense','Defense','Matchups vs each team'],['parlay','Parlay','Build a parlay']];
   const bar = document.querySelector('.tabs'); if (!bar) return;
   const icon = t => { const b = bar.querySelector(`.tab[data-tab="${t}"] svg`); return b ? b.outerHTML : ''; };
   const more = document.createElement('button');
