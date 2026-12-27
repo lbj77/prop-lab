@@ -1493,6 +1493,10 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .lr-g{display:grid;grid-template-columns:20px 1fr 62px 40px;gap:8px;align-items:center;font-size:13px}.lr-g .lr-bar{margin:0;height:8px}.lr-g>.meta,.lr-g>b:last-child{text-align:right}
 .lr-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lr-t>div{background:#12171E;border-radius:12px;padding:8px;text-align:center}.lr-t small{display:block;font-size:11.5px;color:var(--muted)}.lr-t b{font-family:var(--cond);font-size:18px;white-space:nowrap}
 .lr-use{min-height:44px;border:0;border-radius:12px;font-weight:800;font-size:14px;background:linear-gradient(90deg,#00EAFF,#007EFF);color:#000;cursor:pointer}.lr-use.on{background:rgba(43,255,136,.12);color:var(--over);border:1px solid var(--over)}
+/* live bets */
+.lv-note{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:6px 0 10px}
+.lv-note[hidden]{display:none}.lv-dot{width:9px;height:9px;border-radius:50%;background:#5D6878;flex:0 0 9px}.lv-dot.on{background:#FF4D6D;box-shadow:0 0 0 0 rgba(255,77,109,.6);animation:lvp 1.6s infinite}
+@keyframes lvp{70%{box-shadow:0 0 0 8px rgba(255,77,109,0)}100%{box-shadow:0 0 0 0 rgba(255,77,109,0)}}
 /* Teams: game cards */
 .tm-more{grid-column:1/-1}.tm-more>summary{cursor:pointer;list-style:none;font-size:13px;font-weight:700;color:var(--muted);padding:4px 2px}.tm-more>summary::-webkit-details-marker{display:none}
 .tm-more-b{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px}
@@ -2062,6 +2066,7 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
     <div class="panel">
       <h2>Your bets</h2>
       <div class="bet-ctl"><div id="betPerBox"></div></div>
+      <div class="lv-note" id="liveNote" hidden></div>
       <p class="sub" id="trackSub">Every sport in one place: NBA, NFL, NHL, MLB and UFC parlays, including mixed ones. Each pick is graded when its sport’s page loads the latest games.</p>
       <div class="stats4" id="trackStats"></div>
       <div id="betAn"></div>
@@ -5711,11 +5716,13 @@ function plRing(v, sz){ const r = sz/2 - 5, c = 2*Math.PI*r, ok = isFinite(v);
     ${ok ? `<circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="url(#plg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(c*Math.max(.02, Math.min(1, v))).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/>` : ''}
     <text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="#EEF6FF" font-size="${sz*.25}" font-weight="800">${ok ? Math.round(v*100) + '%' : '—'}</text></svg>`; }
 function plLeg(l, i, s){
-  const r = s.results && s.results[i], k = r ? r.res : 'pend', v = r && r.v != null ? +r.v : null, sp = l.sport || s.sport || SPORT;
+  const r = s.results && s.results[i], lv = (!r || !r.res || r.res === 'na') && s.status === 'pending' ? LIVEB[s.id + '|' + i] : null;
+  const v = lv ? lv.v : r && r.v != null ? +r.v : null, sp = l.sport || s.sport || SPORT;
+  const k = lv ? (v === l.line && lv.final ? 'void' : l.side === 'over' ? (v > l.line ? 'hit' : lv.final ? 'miss' : 'pend') : (v > l.line ? 'miss' : lv.final ? 'hit' : 'pend')) : r ? r.res : 'pend';
   const sw = sp === SPORT ? statWord(l.stat) : l.stat, ai = plLegAi(l, i, s), clr = SP_CLR[sp] || '#00EAFF';
   const fill = v == null ? (k === 'hit' ? 1 : 0) : l.line > 0 ? Math.min(1, v / l.line) : v > 0 ? 1 : 0;
   const pp = k === 'pend' && s.status === 'pending' && sp === SPORT ? S.players.find(x => normName(x.name) === normName(l.name)) : null;
-  const when = pp && pp.next && (!l.date || pp.next.date === l.date) ? `${gameWhen(pp.next)} ${pp.next.home ? 'vs' : '@'} ${pp.next.opp}` : (l.date ? fmtDate(l.date) : '');
+  const when = lv ? `\uD83D\uDD34 ${lv.detail}` : pp && pp.next && (!l.date || pp.next.date === l.date) ? `${gameWhen(pp.next)} ${pp.next.home ? 'vs' : '@'} ${pp.next.opp}` : (l.date ? fmtDate(l.date) : '');
   const mod = l.ltype === 'goblin' || l.ltype === 'dn' ? 'Goblin' : l.ltype === 'demon' || l.ltype === 'up' ? 'Demon' : '';
   const st = k === 'hit' ? ['hit', 'HIT'] : k === 'miss' ? ['miss', 'MISS'] : k === 'void' ? ['void', 'VOID'] : s.status === 'pending' ? ['live', 'LIVE'] : ['void', 'NO RESULT'];
   const need = v != null && k === 'pend' ? (l.side === 'over' ? Math.max(0, Math.floor(l.line) + 1 - v) : null) : null;
@@ -6414,6 +6421,7 @@ async function checkResults(){
   say(firstPending && firstPending > latest ? `Nothing new yet: your data has box scores through ${fmtDate(latest)}. Import the next morning\u2019s file to grade ${fmtDate(firstPending)} games.` : left.length ? 'No new results in this file yet.' : 'Everything is graded.');
 }
 function renderTracker(){
+  setTimeout(() => livePoll(false), 300);
   renderBetCtl();
   { const lg = latestGame(); $('#gradeInfo').textContent = S.source !== 'sample' && lg ? `Box scores through ${fmtDate(lg)}` : ''; }
   if (!$('#resWrap').hidden) setTimeout(renderResultsTable, 0);
@@ -7606,6 +7614,105 @@ $('#pfSetBtn').addEventListener('click', e => { const m = $('#pfMore'); m.hidden
 $('#lnMinus').addEventListener('click', () => setLine(S.line - .5));
 $('#lnPlus').addEventListener('click', () => setLine(S.line + .5));
 $('#pfStar').addEventListener('click', () => $('#addBtn').click());
+/* ---------- live bets: your legs' numbers from ESPN box scores while games are on ----------
+   Free and keyless, fetched by your own phone/browser only while the Bets tab is open and the screen is on.
+   About 20-50 KB per game every 90 seconds, only for games that have one of your pending legs. Finals are saved as results. */
+var LIVEB = {}, LIVE_EV = {}, LIVE_SB = {}, LIVE_BUSY = false, LIVE_AT = 0;
+const ESPN_SP = {nba: 'basketball/nba', nfl: 'football/nfl', nhl: 'hockey/nhl'};
+const ESPN_AB = {nba: {NYK: 'NY', GSW: 'GS', NOP: 'NO', SAS: 'SA', UTA: 'UTAH', WAS: 'WSH'}, nhl: {NJD: 'NJ', TBL: 'TB', SJS: 'SJ', LAK: 'LA'}, nfl: {WAS: 'WSH'}};
+const LIVE_F = {
+  nba: {PTS: ['pts'], REB: ['reb'], AST: ['ast'], '3PM': ['fg3m'], PRA: ['pts', 'reb', 'ast'], PR: ['pts', 'reb'], PA: ['pts', 'ast'], RA: ['reb', 'ast'], STL: ['stl'], BLK: ['blk'], 'S+B': ['stl', 'blk'], TOV: ['tov']},
+  nfl: {'Pass Yds': ['pyd'], 'Pass TD': ['ptd'], 'Comp': ['cmp'], 'Pass Att': ['att'], 'INT': ['int'], 'Rush Yds': ['ryd'], 'Rush Att': ['car'], 'Rec': ['rec'], 'Rec Yds': ['wyd'], 'Rush+Rec Yds': ['ryd', 'wyd'], 'TD': ['rtd', 'wtd']},
+  nhl: {'Points': ['gl', 'a'], 'Goals': ['gl'], 'Assists': ['a'], 'SOG': ['sog'], 'Blocks': ['blk'], 'Hits': ['hit'], 'Saves': ['sv']}
+};
+function espnBox(sp, j){
+  const out = {}, num = x => parseFloat(x) || 0, made = x => parseFloat(String(x || '').split(/[-\/]/)[0]) || 0;
+  for (const t of (j.boxscore && j.boxscore.players) || []) for (const grp of t.statistics || []) {
+    const keys = grp.keys || [];
+    for (const a of grp.athletes || []) {
+      const nm = normName((a.athlete && a.athlete.displayName) || ''); if (!nm || !(a.stats || []).length) continue;
+      const g = out[nm] || (out[nm] = {}), st = a.stats, val = k => { const i = keys.indexOf(k); return i < 0 ? null : st[i]; };
+      if (sp === 'nba') Object.assign(g, {pts: num(val('points')), reb: num(val('rebounds')), ast: num(val('assists')), fg3m: made(val('threePointFieldGoalsMade-threePointFieldGoalsAttempted')), stl: num(val('steals')), blk: num(val('blocks')), tov: num(val('turnovers'))});
+      else if (sp === 'nhl') { if (grp.name === 'goalies') g.sv = num(val('saves')); else Object.assign(g, {gl: num(val('goals')), a: num(val('assists')), sog: num(val('shotsTotal')), blk: num(val('blockedShots')), hit: num(val('hits'))}); }
+      else if (sp === 'nfl') {
+        if (grp.name === 'passing') { const ca = String(val('completions/passingAttempts') || '0/0').split('/'); Object.assign(g, {cmp: +ca[0] || 0, att: +ca[1] || 0, pyd: num(val('passingYards')), ptd: num(val('passingTouchdowns')), int: num(val('interceptions'))}); }
+        if (grp.name === 'rushing') Object.assign(g, {car: num(val('rushingAttempts')), ryd: num(val('rushingYards')), rtd: num(val('rushingTouchdowns'))});
+        if (grp.name === 'receiving') Object.assign(g, {rec: num(val('receptions')), wyd: num(val('receivingYards')), wtd: num(val('receivingTouchdowns'))});
+      }
+    }
+  }
+  return out;
+}
+function liveLegs(){
+  const out = [], today = ymd(new Date()), yest = ymd(new Date(Date.now() - 864e5));
+  (S.slips || []).forEach(s => { if (s.sample || s.status !== 'pending') return;
+    s.legs.forEach((l, i) => { const r = s.results && s.results[i]; if (r && r.res && r.res !== 'na') return;
+      const sp = l.sport || s.sport || SPORT; if (!ESPN_SP[sp] || !(LIVE_F[sp] || {})[l.stat]) return;
+      const d = l.date || null; if (d && (d < yest || d > today)) return;
+      if (!d && Date.now() - new Date(s.at).getTime() > 6 * 864e5) return;
+      out.push({s, l, i, sp, d: d || today}); }); });
+  return out;
+}
+async function livePoll(force){
+  if (LIVE_BUSY || document.hidden || S.tab !== 'bets') return;
+  if (!force && Date.now() - LIVE_AT < 85000) return;
+  const legs = liveLegs(), note = $('#liveNote'); if (!legs.length) { if (note) note.hidden = true; return; }
+  LIVE_BUSY = true; LIVE_AT = Date.now();
+  let changed = false, nGames = 0, anyIn = false;
+  try {
+    const groups = {}; legs.forEach(x => (groups[x.sp + '|' + x.d] = groups[x.sp + '|' + x.d] || []).push(x));
+    const finals = {};
+    for (const key of Object.keys(groups)) {
+      const [sp, d] = key.split('|'), G = groups[key];
+      let sb = LIVE_SB[key];
+      if (!sb || Date.now() - sb.t > 10 * 60000) { const j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SP[sp]}/scoreboard?dates=${d.replace(/-/g, '')}`)).json();
+        sb = LIVE_SB[key] = {t: Date.now(), evs: (j.events || []).map(e => ({id: e.id, st: e.status.type.state, teams: (e.competitions[0].competitors || []).map(c => c.team.abbreviation)}))}; }
+      const want = new Set(G.map(x => (ESPN_AB[sp] || {})[x.l.team] || x.l.team).filter(Boolean));
+      let evs = sb.evs.filter(e => e.teams.some(t => want.has(t)));
+      const al = t => (ESPN_AB[sp] || {})[t] || t;
+      if (G.some(x => !x.l.team || !sb.evs.some(e => e.teams.includes(al(x.l.team))))) evs = sb.evs;   // team unknown or spelled differently: look in every game
+      for (const e of evs) {
+        const c = LIVE_EV[e.id];
+        if (c && (c.final || (Date.now() - c.t < 80000))) continue;
+        if (!c && e.st === 'pre' && Date.now() - sb.t < 10 * 60000) continue;   // not started yet
+        const j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/${ESPN_SP[sp]}/summary?event=${e.id}`)).json();
+        const stt = (((j.header || {}).competitions || [])[0] || {}).status || {}, ty = stt.type || {};
+        LIVE_EV[e.id] = {t: Date.now(), box: espnBox(sp, j), final: ty.state === 'post' && ty.completed !== false, state: ty.state, detail: ty.state === 'post' ? 'Final' : (ty.shortDetail || ty.detail || 'Live')};
+        nGames++;
+      }
+      for (const x of G) {
+        let hit = null;
+        for (const e of evs) { const c = LIVE_EV[e.id]; if (!c || c.state === 'pre') continue; const g = c.box[normName(x.l.name)]; if (g) { hit = {c, g}; break; } }
+        const k = x.s.id + '|' + x.i;
+        if (!hit) { if (LIVEB[k]) { delete LIVEB[k]; changed = true; } continue; }
+        if (hit.c.state === 'in') anyIn = true;
+        const v = (LIVE_F[x.sp][x.l.stat] || []).reduce((m, f) => m + (+hit.g[f] || 0), 0);
+        const prev = LIVEB[k], nw = {v, detail: hit.c.detail, final: hit.c.final};
+        if (!prev || prev.v !== v || prev.detail !== nw.detail) { LIVEB[k] = nw; changed = true; }
+        if (hit.c.final) (finals[x.s.id] = finals[x.s.id] || []).push({i: x.i, v, d: x.d});
+      }
+    }
+    // final box scores become the leg's result (the nightly grading leaves results you already have alone)
+    for (const id of Object.keys(finals)) {
+      const s = S.slips.find(z => z.id === id); if (!s) continue;
+      const results = Array.from({length: s.legs.length}, (_, n) => (s.results && s.results[n]) || {res: 'na'}).map(z => JSON.parse(JSON.stringify(z)));
+      let any = false;
+      finals[id].forEach(({i, v, d}) => { const l = s.legs[i], cur = results[i]; if (cur && cur.res && cur.res !== 'na') return;
+        results[i] = {res: v === l.line ? 'void' : (l.side === 'over' ? v > l.line : v < l.line) ? 'hit' : 'miss', v, d, live: 1}; any = true; });
+      if (!any) continue;
+      const status = legStatus(results, s.legs.length);
+      try { await updateSlip(id, {results, status, graded: status === 'pending' ? null : 'auto'}); finals[id].forEach(({i}) => delete LIVEB[id + '|' + i]); changed = true; } catch(e) { console.error('Live result save:', e); }
+    }
+  } catch(e) { console.warn('Live bets:', e); }
+  LIVE_BUSY = false;
+  const n2 = $('#liveNote');
+  if (n2) { const cnt = Object.keys(LIVEB).length; n2.hidden = !cnt && !anyIn;
+    n2.innerHTML = `<span class="lv-dot ${anyIn ? 'on' : ''}"></span>${anyIn ? 'Live' : 'Box scores'}: ${cnt} of your picks updating from ESPN \u00B7 ${new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}. Refreshes every 90 seconds while this tab is open.`; }
+  if (changed && S.tab === 'bets') { try { renderTracker(); } catch(e) {} }
+}
+setInterval(() => livePoll(false), 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) livePoll(false); });
+
 /* ---------- Strategy lab: leaderboard (tap a strategy for grades, closing line and Use) ---------- */
 var LAB_RANK;
 function renderLabRank(){
