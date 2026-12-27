@@ -1490,7 +1490,9 @@ body{background:radial-gradient(ellipse at 50% -10%,rgba(2,75,234,.28),transpare
 .lr-bar{position:relative;display:block;height:7px;border-radius:999px;background:#1A2029;margin-top:8px}.lr-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#007EFF,#00EAFF)}.lr-bar>b{position:absolute;left:52.4%;top:-3px;bottom:-3px;width:2px;background:#F2F6FA}
 .lr-r{text-align:right}.lr-r>b{display:block;font-family:var(--cond);font-size:28px;line-height:1}.lr-r small{font-size:12px;font-weight:800}
 .lr-b{border-top:1px solid #161C24;padding:10px 12px 12px;display:flex;flex-direction:column;gap:8px}
-.lr-g{display:grid;grid-template-columns:20px 1fr 62px 40px;gap:8px;align-items:center;font-size:13px}.lr-g .lr-bar{margin:0;height:8px}.lr-g>.meta,.lr-g>b:last-child{text-align:right}
+.lr-g{display:grid;grid-template-columns:20px 16px 1fr 60px 38px 44px;gap:7px;align-items:center;font-size:13px;width:100%;background:none;border:1px solid transparent;border-radius:10px;padding:5px 4px;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.lr-g.off{opacity:.45}.lr-g small{font-size:11.5px;font-weight:800;text-align:right}
+.lr-ck{width:18px;height:18px;border-radius:6px;border:1.5px solid #2A3340;display:grid;place-items:center;font-size:12px;font-weight:900;color:#000}.lr-g:not(.off) .lr-ck{background:#00EAFF;border-color:#00EAFF}
+.lr-gn{margin:0;font-size:12px;line-height:1.45}.lr-g .lr-bar{margin:0;height:8px}.lr-g>.meta,.lr-g>b:last-child{text-align:right}
 .lr-t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lr-t>div{background:#12171E;border-radius:12px;padding:8px;text-align:center}.lr-t small{display:block;font-size:11.5px;color:var(--muted)}.lr-t b{font-family:var(--cond);font-size:18px;white-space:nowrap}
 .lr-use{min-height:44px;border:0;border-radius:12px;font-weight:800;font-size:14px;background:linear-gradient(90deg,#00EAFF,#007EFF);color:#000;cursor:pointer}.lr-use.on{background:rgba(43,255,136,.12);color:var(--over);border:1px solid var(--over)}
 /* live bets */
@@ -5516,7 +5518,7 @@ function renderLab(){
   days.forEach(doc => doc.rows.forEach((row, i) => {
     const r = doc.res && doc.res[i]; if (r !== 'h' && r !== 'm') return; graded++;
     const parts = row.split('|'), odds = +parts[5], flags = parts[6].split(','), gr = rowGrade(doc, i);
-    flags.forEach(id => { const o = stats[id]; if (!o) return; if (r === 'h') { o.w++; o.prof += 10*(amToDec(odds)-1); } else { o.l++; o.prof -= 10; } if (o.g[gr]) r === 'h' ? o.g[gr].w++ : o.g[gr].l++; });
+    flags.forEach(id => { const o = stats[id]; if (!o) return; const pl = r === 'h' ? 10*(amToDec(odds)-1) : -10; if (r === 'h') { o.w++; o.prof += pl; } else { o.l++; o.prof -= 10; } if (o.g[gr]) { r === 'h' ? o.g[gr].w++ : o.g[gr].l++; o.g[gr].p = (o.g[gr].p || 0) + pl; } });
   }));
   const all = labDocs.length ? labDocs.map(d => d.date).sort() : [];
   const CL = clvSummary(days, LAB.map(st => st.id)), ca = CL.all;
@@ -7732,14 +7734,29 @@ function renderLabRank(){
           <small>${x.w}\u2013${x.l} \u00B7 ${x.n} picks${x.n && x.n < 30 ? ' \u00B7 small sample' : ''}</small></span>
         <span class="lr-r"><b class="${x.wp >= .524 ? 'pos' : 'neg'}">${x.n ? Math.round(x.wp * 100) + '%' : '\u2014'}</b><small class="${x.prof >= 0 ? 'pos' : 'neg'}">${x.prof >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(x.prof)).toLocaleString()}</small></span></button>
         ${open ? `<div class="lr-b"><div class="meta">${esc(x.st.d)}</div><div class="x2-lbl" style="margin:4px 0 0">By grade</div>
-          ${['A', 'B', 'C', 'D'].map(k => { const o = x.g && x.g[k] || {w: 0, l: 0}, n = o.w + o.l, p = n ? o.w / n : 0, col = gc(o.w, o.l);
-            return `<div class="lr-g"><b>${k}</b><span class="lr-bar"><i style="width:${Math.round(p * 100)}%;background:${col}"></i><b></b></span><span class="meta">${o.w}\u2013${o.l}</span><b style="color:${col}">${n ? Math.round(p * 100) + '%' : '\u2014'}</b></div>`; }).join('')}
+          ${(() => { const sel = lrSel(x.st.id); return ['A', 'B', 'C', 'D'].map(k => { const o = x.g && x.g[k] || {w: 0, l: 0}, n = o.w + o.l, p = n ? o.w / n : 0, col = gc(o.w, o.l), pr = o.p || 0, on = sel.includes(k);
+            return `<button class="lr-g ${on ? '' : 'off'}" data-lrgrade="${esc(x.st.id)}|${k}" aria-pressed="${on}"><span class="lr-ck">${on ? '\u2713' : ''}</span><b>${k}</b><span class="lr-bar"><i style="width:${Math.round(p * 100)}%;background:${col}"></i><b></b></span><span class="meta">${o.w}\u2013${o.l}</span><b style="color:${col}">${n ? Math.round(p * 100) + '%' : '\u2014'}</b><small class="${pr >= 0 ? 'pos' : 'neg'}">${n ? `${pr >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(pr))}` : ''}</small></button>`; }).join(''); })()}
+          ${lrGradeNote(x)}
           <div class="lr-t"><div><small>Return</small><b class="${x.roi >= 0 ? 'pos' : 'neg'}">${x.n ? `${x.roi >= 0 ? '+' : ''}${(x.roi * 100).toFixed(1)}%` : '\u2014'}</b></div><div><small>Beat close</small><b class="${cl == null ? '' : cl >= .5 ? 'pos' : 'neg'}">${cl == null ? '\u2014' : pct(cl)}</b></div><div><small>Profit</small><b class="${x.prof >= 0 ? 'pos' : 'neg'}">${x.prof >= 0 ? '+' : '\u2212'}$${Math.round(Math.abs(x.prof)).toLocaleString()}</b></div></div>
-          <button class="lr-use ${inUse ? 'on' : ''}" data-usestrat="${esc(x.st.id)}">${inUse ? '\u2713 In use for Best bets (tap to stop)' : 'Use for Best bets'}</button></div>` : ''}</div>`; }).join('') +
+          ${(() => { const sel = lrSel(x.st.id), all4 = sel.length === 4, cur = inUse && (gradeOn() ? S.grades.slice().sort().join('') : 'ABCD') === sel.slice().sort().join('');
+            return cur ? `<button class="lr-use on" data-usestrat="${esc(x.st.id)}">\u2713 In use for Best bets${all4 ? '' : ` (grades ${sel.join(', ')})`} \u00B7 tap to stop</button>`
+              : `<button class="lr-use" data-lruse="${esc(x.st.id)}">Use for Best bets${all4 ? '' : ` \u00B7 grades ${sel.join(', ')} only`}</button>`; })()}</div>` : ''}</div>`; }).join('') +
     (empty.length ? `<p class="meta" style="margin-top:8px">No graded picks yet: ${empty.map(x => esc(x.st.n)).join(', ')}.</p>` : '') +
     `<p class="meta" style="margin-top:8px">Tap a strategy for grades, closing line and the Use button. White mark = 52.4%, break-even at \u2212110. $10 per pick.</p>`;
 }
+function lrSel(sid){ S.lrG = S.lrG || {}; if (!S.lrG[sid]) S.lrG[sid] = S.strat === sid && gradeOn() ? S.grades.slice() : ['A', 'B', 'C', 'D']; return S.lrG[sid]; }
+function lrGradeNote(x){
+  const g = x.g || {}, sum = ks => ks.reduce((m, k) => ({w: m.w + ((g[k] || {}).w || 0), l: m.l + ((g[k] || {}).l || 0)}), {w: 0, l: 0});
+  const hi = sum(['A', 'B']), lo = sum(['C', 'D']), nh = hi.w + hi.l, nl = lo.w + lo.l; if (nh < 30 || nl < 30) return '<p class="meta" style="margin:0">Tap grades to choose which ones Best bets uses.</p>';
+  const ph = hi.w / nh, pl = lo.w / nl, se = Math.sqrt(ph * (1 - ph) / nh + pl * (1 - pl) / nl), z = (pl - ph) / se;
+  const txt = Math.abs(z) < 1 ? 'about the same' : (z > 0 ? 'C/D ahead' : 'A/B ahead') + (Math.abs(z) >= 2 ? ', and that gap is solid' : ', but it could still be luck');
+  return `<p class="meta lr-gn">A/B ${Math.round(ph * 100)}% (${nh}) vs C/D ${Math.round(pl * 100)}% (${nl}): ${txt}. Most of these picks were graded by the model before the Dec 24 reweighting, so the grades mean a bit less now. Tap grades to choose which ones Best bets uses.</p>`;
+}
 $('#labPanel').addEventListener('click', e => {
+  const gg = e.target.closest('[data-lrgrade]'); if (gg) { const [sid, k] = gg.dataset.lrgrade.split('|'), sel = lrSel(sid); const i = sel.indexOf(k); if (i >= 0) { if (sel.length > 1) sel.splice(i, 1); } else sel.push(k); sel.sort(); renderLabRank(); return; }
+  const lu = e.target.closest('[data-lruse]'); if (lu) { const sid = lu.dataset.lruse, sel = lrSel(sid);
+    S.strat = sid; S.grades = sel.length === 4 ? ['A', 'B', 'C', 'D'] : sel.slice(); lsSet(LSP + 'strat', S.strat); pushSync(); lsSet(LSP + 'grades', S.grades);
+    try { renderLab(); renderStratSel(); } catch(err) {} toast(`Best bets now use ${filterLabel()}`); return; }
   const s2 = e.target.closest('[data-lrsort]'); if (s2) { S.labSort = s2.dataset.lrsort; renderLabRank(); return; }
   const o = e.target.closest('[data-lropen]'); if (o) { S.labOpen = S.labOpen === o.dataset.lropen ? '' : o.dataset.lropen; renderLabRank(); }
 });
