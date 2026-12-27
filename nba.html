@@ -4689,13 +4689,22 @@ function bgSportsNeeded(){
       if ((ungraded && s.status === 'pending') || noInfo) want.add(sp); }); });
   return [...want];
 }
+/* Strategy lab: each sport records the day's leans and grades yesterday's only when its page runs. So whichever sport page
+   you open also runs the other in-season sports quietly in the background, at most every 4 hours each. */
+const LAB_BG = ['nba', 'nfl', 'nhl'];
+function labBgSports(){
+  if (!viewerIsOwner) return [];
+  return LAB_BG.filter(sp => { if (sp === SPORT) return false; let t = 0; try { t = +(localStorage.getItem('pl-labbg-' + sp) || 0); } catch(e) {} return Date.now() - t > 4 * 3600e3; });
+}
 function bgHelpers(){
   if (!window.__WEBAPP || BG || !cloud || !slipsLoaded) return;
-  bgSportsNeeded().forEach(sp => {
+  const lab = labBgSports();
+  lab.forEach(sp => { try { localStorage.setItem('pl-labbg-' + sp, String(Date.now())); } catch(e) {} });
+  [...new Set([...bgSportsNeeded(), ...lab])].forEach(sp => {
     if (bgAsked[sp] && Date.now() - bgAsked[sp] < 10*60e3) return; bgAsked[sp] = Date.now();
     const f = document.createElement('iframe'); f.src = SPORT_FILE[sp] + '?bg=1'; f.dataset.bgsport = sp; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1;
     f.style.cssText = 'position:fixed;width:1px;height:1px;left:-9999px;top:0;border:0;opacity:0;pointer-events:none';
-    document.body.appendChild(f); setTimeout(() => f.remove(), 150e3);
+    document.body.appendChild(f); setTimeout(() => f.remove(), 240e3);
   });
 }
 window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.plBgDone) document.querySelectorAll(`iframe[data-bgsport="${e.data.plBgDone}"]`).forEach(f => setTimeout(() => f.remove(), 1500)); });
@@ -4705,6 +4714,7 @@ if (BG) (async () => {   // this page was opened in the background by another sp
   const t1 = Date.now(); while (Date.now() - t1 < 20e3 && (typeof labDocs === 'undefined' || !labDocs.length)) await wait(500);
   try { await autoGrade(); } catch(e){} while (grading) await wait(300);
   try { await cacheLegInfo(); } catch(e){}
+  try { await labSync(); } catch(e){} { const t3 = Date.now(); while (labBusy && Date.now() - t3 < 90e3) await wait(500); }   // record + grade this sport's Strategy lab
   try { parent.postMessage({plBgDone: SPORT}, location.origin); } catch(e){}
 })();
 async function autoGrade(){
@@ -5476,6 +5486,7 @@ async function labSync(){
     if (S.tab === 'tracker') renderLab();
     setTimeout(() => { labFillMissing().catch(() => {}); }, 4000);
     renderStratSel(); if (S.tab === 'analyzer') renderStratFit();
+    if (!BG) setTimeout(() => { try { bgHelpers(); } catch(e) {} }, 8000);   // keep the other sports' labs current too
   } finally { labBusy = false; }
 }
 let matchRows = [], matchesOpen = false;
