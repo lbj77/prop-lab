@@ -1680,7 +1680,7 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .gm-mt .o{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gm-mt .t{margin-top:6px;font-size:10.5px;font-weight:900;border-radius:8px;padding:3px 0;background:#12171E;color:var(--muted)}
 .gm-mt.gb .t{background:#2BFF88;color:#000}.gm-mt.gl .t{background:rgba(0,234,255,.16);color:#00EAFF}
-.gm-mt.gw .t{background:#2BFF88;color:#000}.gm-mt.gx .t{background:#FF4D6D;color:#fff}
+.gm-mt.gc .t{background:rgba(255,194,61,.16);color:#FFC23D}.gm-mt.gw .t{background:#2BFF88;color:#000}.gm-mt.gx .t{background:#FF4D6D;color:#fff}
 .gm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .gm-chip{font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:999px;background:#12171E;border:1px solid #1F2732;color:var(--ink)}
 .gm-chip.bad{border-color:rgba(255,77,109,.45);color:#FFB3C0}.gm-chip.good{border-color:rgba(43,255,136,.4);color:#B8FFD6}.gm-chip.ff{border-color:rgba(255,194,61,.5);color:#FFE2A0}
@@ -7836,7 +7836,7 @@ function gmPicks(G, odds, w, P){
     let best = null;
     sides.forEach(([side, pm, mk, px, book, line]) => { if (px == null || pm == null) return; const p = mix(pm, mk), e = p - gmImp(px);
       if (!best || e > best.edge) best = {mkt, side, pm, mk, p, edge: e, price: px, book, line}; });
-    if (best) best.tag = best.edge >= BEST ? 'best' : best.edge >= LEAN ? 'lean' : 'pass';
+    if (best) best.tag = best.edge > (T.check || .10) ? 'check' : best.edge >= BEST ? 'best' : best.edge >= LEAN ? 'lean' : 'pass';
     out[mkt] = best;
   };
   const pH = gmPhi(P.m / sd[0]);
@@ -7883,9 +7883,9 @@ function gmChips(g, G){
 }
 function gmTile(g, p, lbl, fin){
   if (!p) return `<div class="gm-mt"><h4>${lbl}</h4><div class="l">\u2014</div><div class="p"><small>no line yet</small></div></div>`;
-  let cls = {best: 'gb', lean: 'gl', pass: ''}[p.tag], res = '';
-  if (fin && p.tag !== 'pass') { const r = gmGrade(p, fin.hp, fin.ap); cls += r === 'W' ? ' gw' : r === 'L' ? ' gx' : ''; res = r; }
-  const t = p.tag === 'pass' ? 'PASS' : (res === 'W' ? '✓ WON' : res === 'L' ? '✗ LOST' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
+  let cls = {best: 'gb', lean: 'gl', pass: '', check: 'gc'}[p.tag], res = '';
+  if (fin && (p.tag === 'best' || p.tag === 'lean')) { const r = gmGrade(p, fin.hp, fin.ap); cls += r === 'W' ? ' gw' : r === 'L' ? ' gx' : ''; res = r; }
+  const t = p.tag === 'check' ? '⚠️ CHECK NEWS' : p.tag === 'pass' ? 'PASS' : (res === 'W' ? '✓ WON' : res === 'L' ? '✗ LOST' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
   return `<div class="gm-mt ${cls}"><h4>${lbl}</h4><div class="l">${esc(gmSideTxt(g, p))}</div>
     <div class="p">${pct(p.p)} <small>${p.mk != null ? 'mkt ' + pct(p.mk) : 'model'}</small></div><div class="o">${fmtOdds(p.price)} ${esc(bookName(p.book))}</div><div class="t">${t}</div></div>`;
 }
@@ -7919,7 +7919,7 @@ function gmWhy(g, G, P){
 }
 function gmCard(g, G, w){
   const K = gmPicks(G, g.odds, w), P = K.P, started = new Date(g.tip) <= new Date();
-  const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && p.tag !== 'pass');
+  const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean'));
   const nb = pk.filter(p => p.tag === 'best').length;
   const tm = new Date(g.tip).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
   const tag = started ? '<span class="gm-tag live">STARTED</span>' : nb ? `<span class="gm-tag gb">🔥 ${nb} BEST</span>` : pk.length ? `<span class="gm-tag gl">${pk.length} LEAN</span>` : '<span class="gm-tag">NO EDGE</span>';
@@ -7948,7 +7948,7 @@ function renderGm(){
   if (!T) { list.innerHTML = '<div class="gm-empty">No game data yet. It comes with the next PC run (nba_teams.py).</div>'; $('#gmSum').innerHTML = ''; ['#gmRec', '#gmW', '#gmHow'].forEach(s => $(s).innerHTML = ''); renderGmHow(); return; }
   $('#gmUpd').textContent = T.generated ? 'Updated ' + new Date(T.generated).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
   const w = gmW(), gs = gmGames();
-  let np = 0, nb = 0; const rows = gs.map(x => { const K = gmPicks(x.G, x.g.odds, w); const ps = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && p.tag !== 'pass'); np += ps.length; nb += ps.filter(p => p.tag === 'best').length; return {x, ps}; });
+  let np = 0, nb = 0; const rows = gs.map(x => { const K = gmPicks(x.G, x.g.odds, w); const ps = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean')); np += ps.length; nb += ps.filter(p => p.tag === 'best').length; return {x, ps}; });
   $('#gmN').textContent = gs.length || '';
   const R = (T.lab && T.lab.rec && T.lab.rec.all_all) || {w: 0, l: 0};
   $('#gmSum').innerHTML = `<div class="gm-sum"><div><b>${gs.length}</b><small>games</small></div><div class="c"><b>${np}</b><small>picks${gmCustom() ? ' · your weights' : ''}</small></div><div class="g"><b>${nb}</b><small>🔥 best</small></div></div>`;
@@ -7964,7 +7964,7 @@ function gmReplay(w){
   const T = gmT(); if (!T || !Array.isArray(T.snaps)) return [];
   const out = [];
   T.snaps.forEach(sn => { if (sn.hp == null) return; const G = {H: gmUnpack(sn.H), A: gmUnpack(sn.A), lg: sn.lg, alt: sn.alt}, K = gmPicks(G, sn.odds, w);
-    ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && p.tag !== 'pass') out.push(Object.assign({}, p, {res: gmGrade(p, sn.hp, sn.ap), date: sn.d, home: sn.h, away: sn.a, score: sn.ap + '-' + sn.hp})); }); });
+    ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && (p.tag === 'best' || p.tag === 'lean')) out.push(Object.assign({}, p, {res: gmGrade(p, sn.hp, sn.ap), date: sn.d, home: sn.h, away: sn.a, score: sn.ap + '-' + sn.hp})); }); });
   return out;
 }
 function renderGmRec(){
@@ -8036,6 +8036,7 @@ function renderGmHow(){
     <div class="gm-w"><b>3 · Travel</b><small>Miles flown since their last game, time zones crossed, and visiting Denver (5,280 ft) or Utah (4,226 ft).</small></div>
     <div class="gm-w"><b>4 · Who’s out</b><small>Regulars (5+ of the last 10 games, 18+ minutes) listed out, doubtful or questionable, weighted by what they put up.</small></div>
     <div class="gm-w"><b>5 · Market</b><small>The sharp price (Pinnacle when it’s there, otherwise the no-vig average) is blended with the model, then compared with the best price you can bet. A pick needs a 2% edge; 🔥 Best needs 4%.</small></div>
+    <div class="gm-w"><b>⚠️ Check news</b><small>When the model is more than 10% away from the market, it’s usually news it can’t see yet (a late scratch, a rest day), so it isn’t a pick and isn’t recorded.</small></div>
     <div class="gm-w"><b>6 · Records</b><small>Picks are saved until tipoff, then locked and graded from the final score every morning.</small></div></div>`;
 }
 document.addEventListener('click', e => {
@@ -8056,7 +8057,7 @@ function gmBanner(){   // Projections: a strip that points to tonight's game pic
   const v = $('#view-proj .panel'); if (!v) return; let b = $('#gmBan');
   const gs = gmGames(); if (!gs.length) { if (b) b.remove(); return; }
   const w = gmW(); let np = 0, nb = 0;
-  gs.forEach(x => { const K = gmPicks(x.G, x.g.odds, w); ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && p.tag !== 'pass') { np++; if (p.tag === 'best') nb++; } }); });
+  gs.forEach(x => { const K = gmPicks(x.G, x.g.odds, w); ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && (p.tag === 'best' || p.tag === 'lean')) { np++; if (p.tag === 'best') nb++; } }); });
   if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'gmBan'; b.className = 'gm-ban'; const top = v.querySelector('.pj-top'); top ? top.after(b) : v.prepend(b); }
   const html = `<span style="font-size:22px">🏀</span><span><b>Game bets · ${gs.length} game${gs.length > 1 ? 's' : ''}</b><small>${np} pick${np === 1 ? '' : 's'}${nb ? ` · 🔥 ${nb} best` : ''} on moneyline, spread and total</small></span><span class="go">›</span>`;
   if (b.innerHTML !== html) b.innerHTML = html;
