@@ -1724,6 +1724,16 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .tm2-gmw{font-size:12px;color:var(--muted);margin:8px 0 6px;line-height:1.45}.tm2-gmw b{color:var(--ink)}.tm2-gmw .pos,.tm2-gmw .neg{color:var(--ink);font-weight:700}
 .tm2-gmb{display:flex;justify-content:space-between;gap:8px;width:100%;border:1px solid rgba(43,255,136,.35);background:rgba(43,255,136,.07);color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;text-align:left}
 .tm2-gmb span{color:#2BFF88;white-space:nowrap}
+.gm-pk{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border-radius:14px;padding:10px 12px;margin-bottom:8px;border:1px solid rgba(0,234,255,.5);background:linear-gradient(90deg,rgba(0,234,255,.12),#000)}
+.gm-pk.gb{border:1.5px solid #2BFF88;background:linear-gradient(90deg,rgba(43,255,136,.22),rgba(43,255,136,.04));box-shadow:0 0 22px rgba(43,255,136,.18)}
+.gm-pk .tg{font-size:10.5px;font-weight:900;letter-spacing:.4px;padding:5px 8px;border-radius:8px;background:rgba(0,234,255,.18);color:#00EAFF;white-space:nowrap}.gm-pk.gb .tg{background:#2BFF88;color:#000}
+.gm-pk .bd b{font-family:var(--cond);font-size:24px;line-height:1;display:block}.gm-pk .bd small{color:var(--muted);font-size:11.5px;font-weight:700}
+.gm-pk .ai{text-align:right}.gm-pk .ai b{font-family:var(--cond);font-size:26px;line-height:1;color:#00EAFF;text-shadow:var(--glow)}.gm-pk.gb .ai b{color:#2BFF88;text-shadow:0 0 14px rgba(43,255,136,.45)}
+.gm-pk .ai small{display:block;color:var(--muted);font-size:10.5px;font-weight:800}
+.gm-mt .ai{font-family:var(--cond);font-size:24px;font-weight:800;line-height:1.1}.gm-mt .ai small{font-family:var(--body);font-size:10px;color:var(--muted);margin-left:3px;font-weight:800}
+.gm-mt.gb .ai{color:#2BFF88}.gm-mt.gl .ai{color:#00EAFF}.gm-mt.ps{opacity:.55}
+.gm-pks .hd2{font-size:10.5px;letter-spacing:.6px;font-weight:900;color:var(--muted);margin:10px 0 6px}
+
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -7889,11 +7899,11 @@ function gmChips(g, G){
 }
 function gmTile(g, p, lbl, fin){
   if (!p) return `<div class="gm-mt"><h4>${lbl}</h4><div class="l">\u2014</div><div class="p"><small>no line yet</small></div></div>`;
-  let cls = {best: 'gb', lean: 'gl', pass: '', check: 'gc'}[p.tag], res = '';
+  let cls = {best: 'gb', lean: 'gl', pass: 'ps', check: 'gc ps'}[p.tag], res = '';
   if (fin && (p.tag === 'best' || p.tag === 'lean')) { const r = gmGrade(p, fin.hp, fin.ap); cls += r === 'W' ? ' gw' : r === 'L' ? ' gx' : ''; res = r; }
   const t = p.tag === 'check' ? '⚠️ CHECK NEWS' : p.tag === 'pass' ? 'PASS' : (res === 'W' ? '✓ WON' : res === 'L' ? '✗ LOST' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
   return `<div class="gm-mt ${cls}"><h4>${lbl}</h4><div class="l">${esc(gmSideTxt(g, p))}</div>
-    <div class="p">${pct(p.p)} <small>${p.mk != null ? 'mkt ' + pct(p.mk) : 'model'}</small></div><div class="o">${fmtOdds(p.price)} ${esc(bookName(p.book))}</div><div class="t">${t}</div></div>`;
+    <div class="ai">${pct(p.p)}<small>AI</small></div><div class="p"><small>${p.mk != null ? 'market ' + pct(p.mk) : 'no sharp price'}</small></div><div class="o">${fmtOdds(p.price)} ${esc(bookName(p.book))}</div><div class="t">${t}</div></div>`;
 }
 function gmGrade(p, hp, ap){
   const m = hp - ap, tot = hp + ap;
@@ -7942,6 +7952,7 @@ function gmCard(g, G, w){
       <div class="gm-tm r"><div class="tm2-b h">${esc(g.home)}</div><div><b>${esc(g.home)}</b><small>Home · net ${net(G.H)}</small></div></div></div>
     <div class="gm-wp"><div class="gm-wpb"><i class="a" style="width:${ah}%"></i><i class="h" style="width:${hh}%"></i>${mk != null ? `<em style="left:calc(${(1 - mk) * 100}% - 1px)" title="Market"></em>` : ''}</div>
       <div class="gm-wpl"><span><b>${ah}%</b> win</span><span>${mk != null ? `▮ market: ${esc(g.home)} ${Math.round(mk * 100)}%` : ''}</span><span><b>${hh}%</b> win</span></div></div>
+    ${pk.length ? `<div class="gm-pks"><div class="hd2">THE PICK${pk.length > 1 ? 'S' : ''}</div>${[...pk].sort((a, b) => (b.tag === 'best') - (a.tag === 'best') || b.edge - a.edge).map(p => `<div class="gm-pk ${p.tag === 'best' ? 'gb' : ''}"><span class="tg">${p.tag === 'best' ? '🔥 BEST BET' : 'LEAN'}</span><div class="bd"><b>${esc(gmSideTxt(g, p))}</b><small>${{ml: 'Moneyline', spread: 'Spread', total: 'Total'}[p.mkt]} · ${fmtOdds(p.price)} ${esc(bookName(p.book))}</small></div><div class="ai"><b>${pct(p.p)}</b><small>AI · edge +${(p.edge * 100).toFixed(1)}%</small></div></div>`).join('')}</div>` : ''}
     <div class="gm-mk">${gmTile(g, K.ml, 'MONEYLINE', fin)}${gmTile(g, K.spread, 'SPREAD', fin)}${gmTile(g, K.total, 'TOTAL', fin)}</div>
     ${ch.length ? `<div class="gm-chips">${ch.map(([c, t]) => `<span class="gm-chip ${c}">${t}</span>`).join('')}</div>` : ''}
     ${gmWhy(g, G, P)}</div>`;
