@@ -7473,6 +7473,7 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => { if (e.target.id === 'tmQ') renderTeams(); });
 function setTab(t){
   S.tab = t;
+  try { if (!/[?&]bg=1/.test(location.search)) localStorage.setItem('proplab:lastTab', t); } catch(e) {}
   $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t || (t==='defense' && b.dataset.tab==='finder')));
   ['today','alerts','injuries','analyzer','finder','defense','parlay','tracker','bets','proj','teams'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v!==t; });
   if (t === 'tracker') matchesOpen = false;
@@ -8579,6 +8580,7 @@ try { const qb = document.getElementById('pjQuick'), es = document.getElementByI
   if (qb && es) { const sync = () => qb.querySelectorAll('[data-qe]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.qe === es.value)));
     qb.addEventListener('click', e => { const b = e.target.closest('[data-qe]'); if (!b) return; es.value = b.dataset.qe; es.dispatchEvent(new Event('change', {bubbles: true})); sync(); });
     es.addEventListener('change', sync); new MutationObserver(sync).observe(es, {attributes: true}); setTimeout(sync, 500); } } catch(e) {}
+(function(){ try { const t = localStorage.getItem('proplab:lastTab'); if (t && t !== 'proj' && !/[?&]bg=1/.test(location.search) && document.getElementById('view-' + t)) setTab(t); } catch(e) {} })();
 })();
 </script>
 </body>
