@@ -1742,6 +1742,9 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .gm-sp .nm{font-weight:800;font-size:13.5px}.gm-sp small{display:block;color:var(--muted);font-size:11px;font-weight:600}.gm-sp .r{text-align:right}.gm-sp .vs{font-family:var(--cond);color:var(--muted);font-size:16px}
 .gx-out{background:#FF4D6D;color:#fff;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:900}.gx-q{background:#FFC23D;color:#000;border-radius:6px;padding:1px 6px;font-size:10.5px;font-weight:900}
 .gm-wx{margin:6px 0 0;font-size:12px;font-weight:800;color:var(--ink);text-align:center}
+.gm-pk{grid-template-columns:minmax(0,1fr) auto!important}.gm-pk .tg{grid-column:1/-1;justify-self:start}.gm-pk .bd b{white-space:normal!important}.gm-pk .why{grid-column:1/-1;font-size:12px;color:#C7D0DC;line-height:1.45;border-top:1px dashed rgba(255,255,255,.12);padding-top:7px;margin-top:1px}.gm-pk .why b{color:var(--ink)}
+.gm-sc small,.tm2-gms .mid small{background:linear-gradient(90deg,#2BFF88,#00EAFF 50%,#7B8CFF);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:.8px}
+.gx-p{background:rgba(0,234,255,.14);color:#00EAFF;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -7839,11 +7842,12 @@ $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab))
 
 
 /* ---------- Game bets: ML / spread / total (data from nba_teams.py on the PC) ---------- */
-var GM_SCRIPT = 'nba_teams.py', GM_FORMK = ['w5', 'w10', 'wS'];
+var GM_SCRIPT = 'nba_teams.py', GM_FORMK = ['w5', 'w10', 'wS'], GM_DP = 0, GM_WD = 1, GM_SPN = 'Spread', GM_UNIT = 'pts';
+function gmProbs(P, sd){ return {pH: gmPhi(P.m / sd[0]), cov: l => gmPhi((P.m + l) / sd[0]), ov: l => 1 - gmPhi((l - P.tot) / sd[1])}; }
 var GM_DEF = {w5:.25, w10:.35, wS:.40, hca:2.4, b2b:1.6, t34:.8, rest:.5, travel:.7, tz:.5, alt:1.3, inj:1.0, sharp:.5};
-const GM_HIGH = new Set(['DEN','UTA']);
-const GM_CITY = {DEN:'Denver', UTA:'Salt Lake City'};
-const GM_ALT = {DEN:5280, UTA:4226};
+var GM_HIGH = new Set(['DEN','UTA']);
+var GM_CITY = {DEN:'Denver', UTA:'Salt Lake City'};
+var GM_ALT = {DEN:5280, UTA:4226};
 S.gmT = 'tonight'; S.gmF = lsGet(LSP + 'gmF') || 'all';
 function gmW(){ const w = lsGet(LSP + 'gmW'); return Object.assign({}, GM_DEF, w && typeof w === 'object' ? w : {}); }
 function gmCustom(){ const w = gmW(); return Object.keys(GM_DEF).some(k => Math.abs(w[k] - GM_DEF[k]) > 1e-9); }
@@ -7879,10 +7883,10 @@ function gmPicks(G, odds, w, P){
     if (best) best.tag = best.edge > (T.check || .10) ? 'check' : best.edge >= BEST ? 'best' : best.edge >= LEAN ? 'lean' : 'pass';
     out[mkt] = best;
   };
-  const pH = gmPhi(P.m / sd[0]);
+  const PR = gmProbs(P, sd), pH = PR.pH;
   if (o.ml) pick('ml', [['home', pH, o.ml.p_home, o.ml.home.price, o.ml.home.book, null], ['away', 1 - pH, o.ml.p_home == null ? null : 1 - o.ml.p_home, o.ml.away.price, o.ml.away.book, null]]);
-  if (o.spread) { const c = gmPhi((P.m + o.spread.line) / sd[0]); pick('spread', [['home', c, o.spread.p_home, o.spread.home.price, o.spread.home.book, o.spread.line], ['away', 1 - c, o.spread.p_home == null ? null : 1 - o.spread.p_home, o.spread.away.price, o.spread.away.book, -o.spread.line]]); }
-  if (o.total) { const ov = 1 - gmPhi((o.total.line - P.tot) / sd[1]); pick('total', [['over', ov, o.total.p_over, o.total.over.price, o.total.over.book, o.total.line], ['under', 1 - ov, o.total.p_over == null ? null : 1 - o.total.p_over, o.total.under.price, o.total.under.book, o.total.line]]); }
+  if (o.spread) { const c = PR.cov(o.spread.line); pick('spread', [['home', c, o.spread.p_home, o.spread.home.price, o.spread.home.book, o.spread.line], ['away', 1 - c, o.spread.p_home == null ? null : 1 - o.spread.p_home, o.spread.away.price, o.spread.away.book, -o.spread.line]]); }
+  if (o.total) { const ov = PR.ov(o.total.line); pick('total', [['over', ov, o.total.p_over, o.total.over.price, o.total.over.book, o.total.line], ['under', 1 - ov, o.total.p_over == null ? null : 1 - o.total.p_over, o.total.under.price, o.total.under.book, o.total.line]]); }
   out.pH = pH; out.P = P; return out;
 }
 function gmGames(){
@@ -7890,7 +7894,7 @@ function gmGames(){
   return T.games.map(g => { const H = Object.assign({}, g.feats.home), A = Object.assign({}, g.feats.away);
     return {g, G: {H, A, lg: g.lg, alt: GM_HIGH.has(g.home) && !GM_HIGH.has(A.from) ? 1 : 0}}; });
 }
-const gmSgn = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
+const gmSgn = (v, d = GM_WD) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
 const gmLn = v => v == null ? '' : (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v);
 function gmSideTxt(g, p){
   if (!p) return '\u2014';
@@ -7957,6 +7961,16 @@ function gmWhy(g, G, P){
       <div><small class="meta">${esc(aw)} per 100 (L10 / season)</small><b>${G.A.o10.toFixed(1)} / ${G.A.oS.toFixed(1)}</b><span class="meta">allows ${G.A.d10.toFixed(1)} / ${G.A.dS.toFixed(1)}</span></div>
       <div><small class="meta">${esc(hm)} per 100 (L10 / season)</small><b>${G.H.o10.toFixed(1)} / ${G.H.oS.toFixed(1)}</b><span class="meta">allows ${G.H.d10.toFixed(1)} / ${G.H.dS.toFixed(1)}</span></div></div></details>`;
 }
+
+function gmPickWhy(g, P, p){   // one plain sentence: why this side, at this price
+  const T = p.side === 'home' ? g.home : p.side === 'away' ? g.away : '', mT = p.side === 'home' ? P.m : -P.m, need = gmImp(p.price), u = GM_UNIT;
+  const d = v => Math.abs(v).toFixed(GM_DP ? 1 : 1);
+  const mk = p.mk != null ? `, market ${pct(p.mk)}` : '';
+  if (p.mkt === 'total') return `We project <b>${P.tot.toFixed(1)}</b> vs the line ${p.line}: ${p.side} ${pct(p.pm)} by us${mk}. ${fmtOdds(p.price)} only needs ${pct(need)}.`;
+  const how = mT >= 0 ? `winning by ${d(mT)}` : `losing by ${d(mT)}`;
+  if (p.mkt === 'spread') return `We have ${esc(T)} ${how} ${u}. ${p.line > 0 ? `Getting +${p.line}` : `Laying ${p.line}`}, they cover ${pct(p.pm)} by us${mk}; ${fmtOdds(p.price)} needs ${pct(need)}.`;
+  return `${esc(T)} win ${pct(p.pm)} by us${mk}. At ${fmtOdds(p.price)} they only need ${pct(need)}${p.price > 0 && p.p < .5 ? ': an underdog worth the price, not a pick to win' : ''}.`;
+}
 function gmCard(g, G, w){
   const K = gmPicks(G, g.odds, w), P = K.P, started = new Date(g.tip) <= new Date();
   const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean'));
@@ -7972,13 +7986,13 @@ function gmCard(g, G, w){
   return `<div class="gm-card${nb ? ' hot' : ''}">
     <div class="gm-top"><span>${esc(tm)}${g.odds && g.odds.spread ? ` · ${g.odds.spread.books} books` : ''}</span>${tag}</div>
     <div class="gm-hd"><div class="gm-tm">${tmBadge(g.away)}<div><b>${esc(g.away)}</b><small>Away · net ${net(G.A)}</small></div></div>
-      <div class="gm-sc"><b class="${P.sa > P.sh ? 'w' : ''}">${Math.round(P.sa)}</b><span>–</span><b class="${P.sh >= P.sa ? 'w' : ''}">${Math.round(P.sh)}</b><small>projected</small></div>
+      <div class="gm-sc"><b class="${P.sa > P.sh ? 'w' : ''}">${P.sa.toFixed(GM_DP)}</b><span>–</span><b class="${P.sh >= P.sa ? 'w' : ''}">${P.sh.toFixed(GM_DP)}</b><small>projected</small></div>
       <div class="gm-tm r">${tmBadge(g.home)}<div><b>${esc(g.home)}</b><small>Home · net ${net(G.H)}</small></div></div></div>
     ${gmExtra(g, G)}
     <div class="gm-wp"><div class="gm-wpb"><i class="a" style="width:${ah}%"></i><i class="h" style="width:${hh}%"></i>${mk != null ? `<em style="left:calc(${(1 - mk) * 100}% - 1px)" title="Market"></em>` : ''}</div>
       <div class="gm-wpl"><span><b>${ah}%</b> win</span><span>${mk != null ? `▮ market: ${esc(g.home)} ${Math.round(mk * 100)}%` : ''}</span><span><b>${hh}%</b> win</span></div></div>
-    ${pk.length ? `<div class="gm-pks"><div class="hd2">THE PICK${pk.length > 1 ? 'S' : ''}</div>${[...pk].sort((a, b) => (b.tag === 'best') - (a.tag === 'best') || b.edge - a.edge).map(p => `<div class="gm-pk ${p.tag === 'best' ? 'gb' : ''}"><span class="tg">${p.tag === 'best' ? '🔥 BEST BET' : 'LEAN'}</span><div class="bd"><b>${esc(gmSideTxt(g, p))}</b><small>${{ml: 'Moneyline', spread: 'Spread', total: 'Total'}[p.mkt]} · ${fmtOdds(p.price)} ${esc(bookName(p.book))}</small></div><div class="ai"><b>${pct(p.p)}</b><small>AI · edge +${(p.edge * 100).toFixed(1)}%</small></div></div>`).join('')}</div>` : ''}
-    <div class="gm-mk">${gmTile(g, K.ml, 'MONEYLINE', fin)}${gmTile(g, K.spread, 'SPREAD', fin)}${gmTile(g, K.total, 'TOTAL', fin)}</div>
+    ${pk.length ? `<div class="gm-pks"><div class="hd2">THE PICK${pk.length > 1 ? 'S' : ''}</div>${[...pk].sort((a, b) => (b.tag === 'best') - (a.tag === 'best') || b.edge - a.edge).map(p => `<div class="gm-pk ${p.tag === 'best' ? 'gb' : ''}"><span class="tg">${p.tag === 'best' ? '🔥 BEST BET' : 'LEAN'}</span><div class="bd"><b>${esc(gmSideTxt(g, p))}</b><small>${{ml: 'Moneyline', spread: GM_SPN, total: 'Total'}[p.mkt]} · ${fmtOdds(p.price)} ${esc(bookName(p.book))}</small></div><div class="ai"><b>${pct(p.p)}</b><small>AI · edge +${(p.edge * 100).toFixed(1)}%</small></div><div class="why">${gmPickWhy(g, P, p)}</div></div>`).join('')}</div>` : ''}
+    <div class="gm-mk">${gmTile(g, K.ml, 'MONEYLINE', fin)}${gmTile(g, K.spread, GM_SPN.toUpperCase(), fin)}${gmTile(g, K.total, 'TOTAL', fin)}</div>
     ${ch.length ? `<div class="gm-chips">${ch.map(([c, t]) => `<span class="gm-chip ${c}">${t}</span>`).join('')}</div>` : ''}
     ${gmWhy(g, G, P)}</div>`;
 }
@@ -8017,11 +8031,11 @@ function renderGmRec(){
   const card = (nm, xs) => { const t = gmTally(xs), n = t.w + t.l; return `<div class="gm-rc"><h4>${nm}</h4><b>${t.w}–${t.l}${t.p ? '–' + t.p : ''}</b> <span class="meta">${n ? pct(t.w / n) : ''}</span>
     <div class="pf ${t.prof > 0 ? 'pos' : t.prof < 0 ? 'neg' : ''}">${t.prof >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(t.prof))}</div><small>at $10 a pick</small></div>`; };
   let mine = '';
-  if (gmCustom()) { const R = gmReplay(gmW()); mine = `<h3 style="margin:16px 0 0">With your weights</h3><p class="meta">What your slider settings would have picked at tipoff on the same games.</p><div class="gm-rec">${card('ALL', R)}${card('MONEYLINE', R.filter(p => p.mkt === 'ml'))}${card('SPREAD', R.filter(p => p.mkt === 'spread'))}${card('TOTAL', R.filter(p => p.mkt === 'total'))}</div>`; }
+  if (gmCustom()) { const R = gmReplay(gmW()); mine = `<h3 style="margin:16px 0 0">With your weights</h3><p class="meta">What your slider settings would have picked at tipoff on the same games.</p><div class="gm-rec">${card('ALL', R)}${card('MONEYLINE', R.filter(p => p.mkt === 'ml'))}${card(GM_SPN.toUpperCase(), R.filter(p => p.mkt === 'spread'))}${card('TOTAL', R.filter(p => p.mkt === 'total'))}</div>`; }
   const recent = [...L].sort((a, b) => (b.tip || '') < (a.tip || '') ? -1 : 1).slice(0, 40);
   box.innerHTML = `<div class="gm-flt"><div class="seg" id="gmRecB"><button data-v="all" aria-pressed="${S.gmRecB === 'all'}">Every pick</button><button data-v="best" aria-pressed="${S.gmRecB === 'best'}">🔥 Best only</button></div></div>
     <p class="meta" style="margin:0">Official picks, saved before tipoff with the default weights and graded from the final score.</p>
-    <div class="gm-rec">${card('ALL', use)}${card('MONEYLINE', use.filter(p => p.mkt === 'ml'))}${card('SPREAD', use.filter(p => p.mkt === 'spread'))}${card('TOTAL', use.filter(p => p.mkt === 'total'))}</div>
+    <div class="gm-rec">${card('ALL', use)}${card('MONEYLINE', use.filter(p => p.mkt === 'ml'))}${card(GM_SPN.toUpperCase(), use.filter(p => p.mkt === 'spread'))}${card('TOTAL', use.filter(p => p.mkt === 'total'))}</div>
     ${mine}
     <h3 style="margin:16px 0 0">Recent picks</h3>
     ${recent.length ? `<div class="gm-hist">${recent.map(p => { const pl = p.res === 'W' ? 10 * (gmDec(p.price) - 1) : p.res === 'L' ? -10 : 0;
@@ -8122,10 +8136,11 @@ function gmStrip(home, away){
   const top = rs.filter(r => Math.abs(r[1]) >= .3).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
   const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean'));
   const fav = P.m >= 0 ? hm : aw;
-  return `<div class="tm2-gm"><div class="tm2-gms"><span><small>${esc(aw)}</small><b class="${P.sa > P.sh ? 'w' : ''}">${Math.round(P.sa)}</b></span><span class="mid"><small>PROJECTED</small>${esc(fav)} by ${Math.abs(P.m).toFixed(1)} · total ${P.tot.toFixed(0)}</span><span><small>${esc(hm)}</small><b class="${P.sh >= P.sa ? 'w' : ''}">${Math.round(P.sh)}</b></span></div>
+  return `<div class="tm2-gm"><div class="tm2-gms"><span><small>${esc(aw)}</small><b class="${P.sa > P.sh ? 'w' : ''}">${P.sa.toFixed(GM_DP)}</b></span><span class="mid"><small>PROJECTED</small>${esc(fav)} by ${Math.abs(P.m).toFixed(1)} · total ${P.tot.toFixed(GM_DP ? 1 : 0)}</span><span><small>${esc(hm)}</small><b class="${P.sh >= P.sa ? 'w' : ''}">${P.sh.toFixed(GM_DP)}</b></span></div>
     <div class="tm2-gmw"><b>Why:</b> ${top.map(([n, v]) => `<span class="${v >= 0 ? 'pos' : 'neg'}">${esc(n)} ${v >= 0 ? hm : aw} ${gmSgn(Math.abs(v))}</span>`).join(' · ')}${[hot(aw), hot(hm)].filter(Boolean).map(h => ` · <span>${h}</span>`).join('')}</div>
     <button class="tm2-gmb" type="button" data-gmgo="1">${pk.length ? `${pk.map(p => (p.tag === 'best' ? '🔥 ' : '') + esc(gmSideTxt(g, p)) + ' ' + fmtOdds(p.price)).join(' · ')}` : 'No game bet edge'} <span>Game bets ›</span></button></div>`;
 }
+
 /* ---------- Neon redesign: More sheet + filter drawer ---------- */
 (function(){
   const MORE = [['today','Today','Top picks for today'],['bets','Bets','Your slips and results'],['alerts','Alerts','Sharp line moves'],['finder','Odds','Odds board & finder'],
