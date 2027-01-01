@@ -1646,6 +1646,78 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .pfs-hb{position:relative;height:8px;border-radius:999px;background:#1A2029;overflow:hidden}.pfs-hb i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
 .pfs-sp{grid-template-columns:minmax(0,1.5fr) 1fr .8fr .8fr;cursor:default}
 .pfs-lg{grid-template-columns:.9fr minmax(0,1.2fr) .8fr .6fr .7fr;cursor:default}
+
+/* ---------- Game bets (NBA): ML / spread / total ---------- */
+#view-gm .gm-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#view-gm h2{margin:0;font-family:var(--cond);font-size:30px;letter-spacing:.3px}
+.gm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.gm-sum div{background:linear-gradient(160deg,#0B0E12,#000);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.gm-sum b{display:block;font-family:var(--cond);font-size:26px;line-height:1}.gm-sum small{color:var(--muted);font-size:11.5px;font-weight:700}
+.gm-sum .c b{color:#00EAFF;text-shadow:var(--glow)}.gm-sum .g b{color:var(--over)}
+.gm-card{position:relative;background:linear-gradient(180deg,#0B0E12,#05070A);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 0 14px;overflow:hidden}
+.gm-card.hot{border-color:rgba(43,255,136,.45);box-shadow:0 0 0 1px rgba(43,255,136,.15),0 0 26px rgba(43,255,136,.10)}
+.gm-card.hot::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#2BFF88,#00EAFF)}
+.gm-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:var(--muted);font-weight:800}
+.gm-tag{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.3px;background:#12171E;color:var(--muted)}
+.gm-tag.gb{background:#2BFF88;color:#000}.gm-tag.gl{background:rgba(0,234,255,.14);color:#00EAFF}.gm-tag.live{background:#FF4D6D;color:#fff}
+.gm-hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.gm-tm{display:flex;align-items:center;gap:9px;min-width:0}.gm-tm.r{flex-direction:row-reverse;text-align:right}
+.gm-tm b{font-family:var(--cond);font-size:22px;display:block;line-height:1}.gm-tm small{color:var(--muted);font-size:11px;font-weight:700}
+.gm-tm .tm2-b.h{background:linear-gradient(135deg,#2BFF88,#00B8D9)}
+.gm-sc{text-align:center;font-family:var(--cond)}.gm-sc b{font-size:30px;line-height:1}.gm-sc span{color:var(--muted);font-size:22px;margin:0 4px}
+.gm-sc small{display:block;font-family:var(--body);color:var(--muted);font-size:10.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+.gm-sc .w{color:#00EAFF;text-shadow:var(--glow)}
+.gm-wp{margin:12px 0 4px}.gm-wpb{position:relative;height:12px;border-radius:999px;background:#12171E;overflow:visible;display:flex}
+.gm-wpb i{display:block;height:100%}.gm-wpb i.a{background:linear-gradient(90deg,#024BEA,#06BCFF);border-radius:999px 0 0 999px}.gm-wpb i.h{background:linear-gradient(90deg,#00B8D9,#2BFF88);border-radius:0 999px 999px 0}
+.gm-wpb em{position:absolute;top:-4px;width:3px;height:20px;background:#fff;border-radius:2px;box-shadow:0 0 8px rgba(255,255,255,.6)}
+.gm-wpl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;margin-top:5px;color:var(--muted)}.gm-wpl b{color:var(--ink)}
+.gm-mk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+.gm-mt{background:#000;border:1px solid var(--line);border-radius:14px;padding:9px 8px;text-align:center;min-width:0}
+.gm-mt.gb{border-color:#2BFF88;background:linear-gradient(180deg,rgba(43,255,136,.10),#000)}.gm-mt.gl{border-color:rgba(0,234,255,.55)}
+.gm-mt h4{margin:0;font-size:10.5px;letter-spacing:.6px;color:var(--muted);font-weight:900}
+.gm-mt .l{font-family:var(--cond);font-size:18px;font-weight:800;margin:3px 0 1px;line-height:1.05;min-height:19px}
+.gm-mt .p{font-size:12px;font-weight:800}.gm-mt .p small{color:var(--muted);font-weight:700}
+.gm-mt .o{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gm-mt .t{margin-top:6px;font-size:10.5px;font-weight:900;border-radius:8px;padding:3px 0;background:#12171E;color:var(--muted)}
+.gm-mt.gb .t{background:#2BFF88;color:#000}.gm-mt.gl .t{background:rgba(0,234,255,.16);color:#00EAFF}
+.gm-mt.gw .t{background:#2BFF88;color:#000}.gm-mt.gx .t{background:#FF4D6D;color:#fff}
+.gm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.gm-chip{font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:999px;background:#12171E;border:1px solid #1F2732;color:var(--ink)}
+.gm-chip.bad{border-color:rgba(255,77,109,.45);color:#FFB3C0}.gm-chip.good{border-color:rgba(43,255,136,.4);color:#B8FFD6}.gm-chip.ff{border-color:rgba(255,194,61,.5);color:#FFE2A0}
+.gm-why{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}.gm-why summary{cursor:pointer;font-size:12.5px;font-weight:800;color:#00EAFF;list-style:none;padding:6px 0}
+.gm-why summary::-webkit-details-marker{display:none}
+.gm-wf{display:grid;grid-template-columns:minmax(0,1.5fr) 56px minmax(0,1fr);gap:6px 10px;align-items:center;font-size:12.5px;margin:6px 0}
+.gm-wf .n{color:var(--ink);font-weight:700;overflow:hidden;text-overflow:ellipsis}.gm-wf .n small{display:block;color:var(--muted);font-weight:600;font-size:11px}
+.gm-wf .v{font-family:var(--cond);font-size:17px;font-weight:800;text-align:right}.gm-wf .v.pos{color:var(--over)}.gm-wf .v.neg{color:var(--under)}
+.gm-wf .bar{position:relative;height:8px;background:#12171E;border-radius:99px}.gm-wf .bar i{position:absolute;top:0;height:100%;border-radius:99px}
+.gm-wf .bar::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:14px;background:#2A3442}
+.gm-wf .tot{border-top:1px solid var(--line);padding-top:6px}
+.gm-tt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.gm-tt div{background:#000;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px}
+.gm-tt b{font-family:var(--cond);font-size:18px;display:block}
+.gm-flt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.gm-rec{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+.gm-rc{background:linear-gradient(160deg,#0B0E12,#000);border:1px solid var(--line);border-radius:16px;padding:12px}
+.gm-rc h4{margin:0 0 4px;font-size:11px;letter-spacing:.6px;color:var(--muted)}.gm-rc b{font-family:var(--cond);font-size:28px;line-height:1}
+.gm-rc .pf{font-family:var(--cond);font-size:20px;font-weight:800}.gm-rc .pf.pos{color:var(--over)}.gm-rc .pf.neg{color:var(--under)}
+.gm-rc small{display:block;color:var(--muted);font-size:11.5px;font-weight:700;margin-top:3px}
+.gm-hist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.gm-hr{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;background:#0B0E12;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12.5px}
+.gm-hr .r{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:12px;background:#12171E;color:var(--muted)}
+.gm-hr .r.W{background:#2BFF88;color:#000}.gm-hr .r.L{background:#FF4D6D;color:#fff}.gm-hr small{color:var(--muted);display:block;font-size:11px}
+.gm-hr .pl{font-family:var(--cond);font-size:16px;font-weight:800}.gm-hr .pl.pos{color:var(--over)}.gm-hr .pl.neg{color:var(--under)}
+.gm-ws{display:grid;gap:12px;margin:10px 0}.gm-w{background:#0B0E12;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.gm-w label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800}.gm-w label span{font-family:var(--cond);font-size:17px;color:#00EAFF}
+.gm-w small{display:block;color:var(--muted);font-size:11.5px;margin:2px 0 6px}.gm-w input[type=range]{width:100%;accent-color:#00EAFF}
+.gm-wg{font-size:11px;letter-spacing:.6px;color:var(--muted);font-weight:900;margin:10px 0 -4px}
+.gm-test{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.gm-test div{background:#000;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:center}
+.gm-test b{font-family:var(--cond);font-size:22px;display:block}.gm-test small{color:var(--muted);font-size:11px;font-weight:700}.gm-test small{display:block}.gm-test em{display:block;font-style:normal;font-size:11px;font-weight:800;margin-top:2px}
+.gm-test em.up{color:var(--over)}.gm-test em.dn{color:var(--under)}
+.gm-btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.gm-ban{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 12px;padding:11px 14px;border-radius:16px;border:1px solid rgba(43,255,136,.35);
+  background:linear-gradient(90deg,rgba(43,255,136,.10),rgba(0,234,255,.06) 60%,#000);color:var(--ink);cursor:pointer;font:inherit}
+.gm-ban b{font-family:var(--cond);font-size:18px}.gm-ban small{color:var(--muted);font-weight:700;display:block;font-size:11.5px}.gm-ban .go{margin-left:auto;color:#2BFF88;font-weight:900;font-size:20px}
+.gm-empty{padding:26px 14px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
+@media (max-width:420px){.gm-sc b{font-size:25px}.gm-tm b{font-size:19px}.gm-mt .l{font-size:17px}.gm-hd .tm2-b{width:34px;height:34px;flex-basis:34px;font-size:13px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -2067,6 +2139,19 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
       <h2>Every team, every stat</h2>
       <p class="sub">Find the row for the team a player is <b>playing against</b>, then read across. Example: for Kawhi’s points, use the <b>LAL</b> row if he plays LAL. <b>Over</b> means players usually beat their normal against that team; <b>Under</b> means they fall short. Tap a column to sort.</p>
       <div class="tbl-wrap"><table id="defTbl" class="heat"></table></div>
+    </div>
+  </section>
+
+
+  <!-- GAME BETS -->
+  <section class="view" id="view-gm" hidden>
+    <div class="panel">
+      <div class="gm-hero"><div><h2>Game bets</h2><p class="sub" style="margin:2px 0 0">Moneyline · spread · total, from team form, matchups, rest, travel, altitude and who’s out.</p></div><span class="meta" id="gmUpd"></span></div>
+      <div class="x2-tabs" role="tablist" id="gmTabs"><button data-gmt="tonight" aria-pressed="true">Tonight <span class="x2-n" id="gmN"></span></button><button data-gmt="rec" aria-pressed="false">Record</button><button data-gmt="w" aria-pressed="false">Weights</button><button data-gmt="how" aria-pressed="false">How it works</button></div>
+      <div data-gmp="tonight"><div id="gmSum"></div><div class="gm-flt"><div class="seg" id="gmF"><button data-v="all">All games</button><button data-v="picks">Picks</button><button data-v="best">Best only</button></div></div><div id="gmList"></div></div>
+      <div data-gmp="rec" hidden><div id="gmRec"></div></div>
+      <div data-gmp="w" hidden><div id="gmW"></div></div>
+      <div data-gmp="how" hidden><div id="gmHow"></div></div>
     </div>
   </section>
 
@@ -2593,7 +2678,7 @@ function validate(d){
   if (!players.length) throw new Error('No players with game logs in that file.');
   // keep the extra blocks the scripts send (shot zones, play types) or the Shooting tab has nothing to show
   return {generated:d.generated||null, season:d.season||'', sample:!!d.sample, diag: d.diag && typeof d.diag === 'object' ? d.diag : null, players,
-    ...(d.zones && typeof d.zones === 'object' ? {zones: d.zones} : {}), ...(d.playtypes && typeof d.playtypes === 'object' ? {playtypes: d.playtypes} : {})};
+    ...(d.zones && typeof d.zones === 'object' ? {zones: d.zones} : {}), ...(d.teams && typeof d.teams === 'object' && Array.isArray(d.teams.games) ? {teams: d.teams} : {}), ...(d.playtypes && typeof d.playtypes === 'object' ? {playtypes: d.playtypes} : {})};
 }
 function setData(d, source, importedAt){
   S.data = d; S.source = source; S.importedAt = importedAt || null;
@@ -7683,7 +7768,7 @@ document.addEventListener('input', e => { if (e.target.id === 'tmQ') renderTeams
 function setTab(t){
   S.tab = t;
   $$('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab===t || (t==='defense' && b.dataset.tab==='finder')));
-  ['today','alerts','injuries','analyzer','finder','defense','games','parlay','tracker','bets','proj','teams'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v!==t; });
+  ['today','alerts','injuries','analyzer','finder','defense','games','parlay','tracker','bets','proj','teams','gm'].forEach(v => { const el = $('#view-'+v); if (el) el.hidden = v!==t; });
   if (t === 'tracker') matchesOpen = false;
   renderAll(); renderAlerts(); window.scrollTo({top:0});
   try { window.__moreSync && window.__moreSync(t); } catch(e) {}
@@ -7701,7 +7786,8 @@ function renderAll(){
   if (S.tab==='parlay') renderParlay();
   if (S.tab==='bets') renderTracker();
   if (S.tab==='tracker') renderLab();
-  if (S.tab==='proj') renderProj();
+  if (S.tab==='proj') { renderProj(); try { gmBanner(); } catch(e) {} }
+  if (S.tab==='gm') { try { renderGm(); } catch(e) { console.error('Games:', e); } }
   if (S.tab==='teams') { try { renderTeams(); } catch(e) { console.error('Teams:', e); $('#tmList').innerHTML = '<p class="meta">Couldn\u2019t build the team view: ' + esc(e.message) + '</p>'; } }
   renderSlipBadges();
 }
@@ -7715,9 +7801,270 @@ $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab))
   apply();
 })();
 
+
+/* ---------- Game bets: ML / spread / total (data from nba_teams.py on the PC) ---------- */
+const GM_DEF = {w5:.25, w10:.35, wS:.40, hca:2.4, b2b:1.6, t34:.8, rest:.5, travel:.7, tz:.5, alt:1.3, inj:1.0, sharp:.5};
+const GM_HIGH = new Set(['DEN','UTA']);
+const GM_CITY = {DEN:'Denver', UTA:'Salt Lake City'};
+const GM_ALT = {DEN:5280, UTA:4226};
+S.gmT = 'tonight'; S.gmF = lsGet(LSP + 'gmF') || 'all';
+function gmW(){ const w = lsGet(LSP + 'gmW'); return Object.assign({}, GM_DEF, w && typeof w === 'object' ? w : {}); }
+function gmCustom(){ const w = gmW(); return Object.keys(GM_DEF).some(k => Math.abs(w[k] - GM_DEF[k]) > 1e-9); }
+const gmPhi = x => { const t = 1 / (1 + .2316419 * Math.abs(x)), d = .3989423 * Math.exp(-x * x / 2), p = d * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return x > 0 ? 1 - p : p; };
+const gmDec = a => a > 0 ? 1 + a / 100 : 1 + 100 / Math.abs(a);
+const gmImp = a => 1 / gmDec(a);
+function gmT(){ return (S.data && S.data.teams) || null; }
+function gmUnpack(arr){ const fk = (gmT() || {}).fk || []; const o = {}; fk.forEach((k, i) => o[k] = +arr[i] || 0); return o; }
+function gmBlend(x, k, w){ if (w.w5 + w.w10 + w.wS < .05) w = {w5: 1, w10: 1, wS: 1}; const t = w.w5 + w.w10 + w.wS; return (w.w5 * x[k + '5'] + w.w10 * x[k + '10'] + w.wS * x[k + 'S']) / t; }
+/* same math as nba_teams.py; returns the score and every piece of it */
+function gmProject(G, w){
+  const H = G.H, A = G.A, lg = G.lg;
+  const pace = (H.p10 + H.pS + A.p10 + A.pS) / 4;
+  const sh0 = pace * (gmBlend(H, 'o', w) + gmBlend(A, 'd', w) - lg) / 100, sa0 = pace * (gmBlend(A, 'o', w) + gmBlend(H, 'd', w) - lg) / 100;
+  const part = (x, away) => ({b2b: w.b2b * x.b2b, t34: w.t34 * x.t34, rest: -w.rest * (x.rest >= 2 ? 1 : 0), travel: w.travel * Math.min(1.5, x.miles / 1500),
+    tz: w.tz * (Math.abs(x.tz) >= 2 ? 1 : 0), alt: away && G.alt ? w.alt : 0});
+  const ph = part(H, false), pa = part(A, true), sum = o => Object.values(o).reduce((s, v) => s + v, 0);
+  const adj = w.hca + sum(pa) - sum(ph);
+  const ih = w.inj * (H.injPts || 0), ia = w.inj * (A.injPts || 0);
+  const sh = sh0 + adj / 2 - ih, sa = sa0 - adj / 2 - ia;
+  return {sh, sa, m: sh - sa, tot: sh + sa, pace, base: sh0 - sa0, baseTot: sh0 + sa0, ph, pa, ih, ia};
+}
+function gmPicks(G, odds, w, P){
+  P = P || gmProject(G, w); const o = odds || {}, T = gmT() || {}, sd = T.sd || [12.5, 17.5], LEAN = T.lean || .02, BEST = T.best || .04, out = {};
+  const mix = (pm, mk) => mk == null ? pm : w.sharp * mk + (1 - w.sharp) * pm;
+  const pick = (mkt, sides) => {
+    let best = null;
+    sides.forEach(([side, pm, mk, px, book, line]) => { if (px == null || pm == null) return; const p = mix(pm, mk), e = p - gmImp(px);
+      if (!best || e > best.edge) best = {mkt, side, pm, mk, p, edge: e, price: px, book, line}; });
+    if (best) best.tag = best.edge >= BEST ? 'best' : best.edge >= LEAN ? 'lean' : 'pass';
+    out[mkt] = best;
+  };
+  const pH = gmPhi(P.m / sd[0]);
+  if (o.ml) pick('ml', [['home', pH, o.ml.p_home, o.ml.home.price, o.ml.home.book, null], ['away', 1 - pH, o.ml.p_home == null ? null : 1 - o.ml.p_home, o.ml.away.price, o.ml.away.book, null]]);
+  if (o.spread) { const c = gmPhi((P.m + o.spread.line) / sd[0]); pick('spread', [['home', c, o.spread.p_home, o.spread.home.price, o.spread.home.book, o.spread.line], ['away', 1 - c, o.spread.p_home == null ? null : 1 - o.spread.p_home, o.spread.away.price, o.spread.away.book, -o.spread.line]]); }
+  if (o.total) { const ov = 1 - gmPhi((o.total.line - P.tot) / sd[1]); pick('total', [['over', ov, o.total.p_over, o.total.over.price, o.total.over.book, o.total.line], ['under', 1 - ov, o.total.p_over == null ? null : 1 - o.total.p_over, o.total.under.price, o.total.under.book, o.total.line]]); }
+  out.pH = pH; out.P = P; return out;
+}
+function gmGames(){
+  const T = gmT(); if (!T || !Array.isArray(T.games)) return [];
+  return T.games.map(g => { const H = Object.assign({}, g.feats.home), A = Object.assign({}, g.feats.away);
+    return {g, G: {H, A, lg: g.lg, alt: GM_HIGH.has(g.home) && !GM_HIGH.has(A.from) ? 1 : 0}}; });
+}
+const gmSgn = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(d);
+const gmLn = v => v == null ? '' : (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v);
+function gmSideTxt(g, p){
+  if (!p) return '\u2014';
+  if (p.mkt === 'total') return (p.side === 'over' ? 'Over ' : 'Under ') + p.line;
+  const t = p.side === 'home' ? g.home : g.away;
+  return p.mkt === 'ml' ? t + ' ML' : t + ' ' + (p.line === 0 ? 'PK' : gmLn(p.line));
+}
+function gmFF(g, p){   // does the Four Factors game model agree? (only when its games_log has this game)
+  try { if (typeof gameFor !== 'function' || !p) return null; const f = gameFor(g.home, g.date); if (!f) return null;
+    if (p.mkt === 'spread' && f.spread_play && f.spread_play !== 'NO PLAY') return teamAbbr(f.spread_play) === (p.side === 'home' ? g.home : g.away);
+    if (p.mkt === 'total' && f.total_play && f.total_play !== 'NO PLAY') return f.total_play.toLowerCase() === p.side;
+  } catch(e) {}
+  return null;
+}
+function gmChips(g, G){
+  const c = [], nm = {home: g.home, away: g.away};
+  ['away', 'home'].forEach(sd => { const x = sd === 'home' ? G.H : G.A, t = nm[sd], raw = g.feats[sd];
+    if (x.b2b) c.push(['bad', `😴 ${t} back-to-back`]); else if (x.t34) c.push(['bad', `🥱 ${t} 3rd game in 4 nights`]);
+    if (!x.b2b && x.rest >= 2) c.push(['good', `🔋 ${t} ${x.rest} days rest`]);
+    if (x.miles >= 900) c.push(['bad', `✈️ ${t} flew ${Math.round(x.miles).toLocaleString()} mi`]);
+    if (Math.abs(x.tz) >= 2) c.push(['bad', `🕐 ${t} ${Math.abs(x.tz)} time zones ${x.tz > 0 ? 'east' : 'west'}`]);
+    if ((raw.g7 || 0) >= 4) c.push(['bad', `📅 ${t} ${raw.g7} games in 7 days`]);
+    const hot = (x.o5 - x.d5) - (x.oS - x.dS);
+    if (hot >= 5) c.push(['good', `🔥 ${t} hot: last 5 ${gmSgn(x.o5 - x.d5)} per 100`]); else if (hot <= -5) c.push(['bad', `🧊 ${t} cold: last 5 ${gmSgn(x.o5 - x.d5)} per 100`]);
+    const inj = (raw.inj || []).filter(i => i.val >= .4);
+    if (inj.length) c.push(['bad', `🚑 ${t} without ${inj.slice(0, 3).map(i => esc(i.name.split(' ').slice(-1)[0]) + (/out/i.test(i.st) ? '' : ' (' + esc(i.st.replace('Day-To-Day', 'DTD')) + ')')).join(', ')}${inj.length > 3 ? ' +' + (inj.length - 3) : ''}`]);
+  });
+  if (G.alt) c.push(['bad', `🏔️ ${GM_CITY[g.home]} altitude ${GM_ALT[g.home].toLocaleString()} ft`]);
+  return c;
+}
+function gmTile(g, p, lbl, fin){
+  if (!p) return `<div class="gm-mt"><h4>${lbl}</h4><div class="l">\u2014</div><div class="p"><small>no line yet</small></div></div>`;
+  let cls = {best: 'gb', lean: 'gl', pass: ''}[p.tag], res = '';
+  if (fin && p.tag !== 'pass') { const r = gmGrade(p, fin.hp, fin.ap); cls += r === 'W' ? ' gw' : r === 'L' ? ' gx' : ''; res = r; }
+  const t = p.tag === 'pass' ? 'PASS' : (res === 'W' ? '✓ WON' : res === 'L' ? '✗ LOST' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
+  return `<div class="gm-mt ${cls}"><h4>${lbl}</h4><div class="l">${esc(gmSideTxt(g, p))}</div>
+    <div class="p">${pct(p.p)} <small>${p.mk != null ? 'mkt ' + pct(p.mk) : 'model'}</small></div><div class="o">${fmtOdds(p.price)} ${esc(bookName(p.book))}</div><div class="t">${t}</div></div>`;
+}
+function gmGrade(p, hp, ap){
+  const m = hp - ap, tot = hp + ap;
+  if (p.mkt === 'ml') return (m > 0) === (p.side === 'home') ? 'W' : 'L';
+  if (p.mkt === 'spread') { const v = p.side === 'home' ? m + p.line : -m + p.line; return v === 0 ? 'P' : v > 0 ? 'W' : 'L'; }
+  const v = tot - p.line; return v === 0 ? 'P' : (v > 0) === (p.side === 'over') ? 'W' : 'L';
+}
+function gmWhy(g, G, P){
+  const hm = g.home, aw = g.away, rows = [];
+  const lead = P.base >= 0 ? hm : aw;
+  rows.push([`Matchup: offense vs defense`, `Form blend (last 5 / 10 / season), adjusted for who they played`, P.base]);
+  const w = gmW(); rows.push([`${hm} home court`, '', w.hca]);
+  const lbl = {b2b: 'back-to-back', t34: '3 games in 4 nights', rest: 'extra rest', travel: 'travel', tz: 'time zones', alt: 'altitude'};
+  Object.keys(lbl).forEach(k => { if (P.pa[k]) rows.push([`${aw} ${lbl[k]}`, '', P.pa[k]]); if (P.ph[k]) rows.push([`${hm} ${lbl[k]}`, '', -P.ph[k]]); });
+  if (P.ih) rows.push([`${hm} players out`, (g.feats.home.inj || []).slice(0, 4).map(i => esc(i.name)).join(', '), -P.ih]);
+  if (P.ia) rows.push([`${aw} players out`, (g.feats.away.inj || []).slice(0, 4).map(i => esc(i.name)).join(', '), P.ia]);
+  const mx = Math.max(4, ...rows.map(r => Math.abs(r[2])), Math.abs(P.m));
+  const bar = v => { const wd = Math.min(50, Math.abs(v) / mx * 50); return `<div class="bar"><i style="${v >= 0 ? `left:50%;width:${wd}%;background:#2BFF88` : `left:${50 - wd}%;width:${wd}%;background:#FF4D6D`}"></i></div>`; };
+  const body = rows.map(([n, sm, v]) => `<div class="n">${esc(n)}${sm ? `<small>${sm}</small>` : ''}</div><div class="v ${v > 0 ? 'pos' : v < 0 ? 'neg' : ''}">${gmSgn(v)}</div>${bar(v)}`).join('');
+  const fin = P.m >= 0 ? `${hm} by ${Math.abs(P.m).toFixed(1)}` : `${aw} by ${Math.abs(P.m).toFixed(1)}`;
+  const ol = g.odds && g.odds.total ? g.odds.total.line : null;
+  return `<details class="gm-why"><summary>Why ${esc(fin)} ▾</summary>
+    <div class="meta" style="margin:2px 0 6px">Points toward <b style="color:#2BFF88">${esc(hm)}</b> (green) or <b style="color:#FF4D6D">${esc(aw)}</b> (red).</div>
+    <div class="gm-wf">${body}<div class="n tot"><b>Projected margin</b></div><div class="v tot ${P.m >= 0 ? 'pos' : 'neg'}">${gmSgn(P.m)}</div><div class="tot">${bar(P.m)}</div></div>
+    <div class="gm-tt"><div><small class="meta">Pace</small><b>${P.pace.toFixed(1)}</b><span class="meta">possessions each</span></div>
+      <div><small class="meta">Total</small><b>${P.tot.toFixed(1)}</b><span class="meta">${ol != null ? `line ${ol} · ${gmSgn(P.tot - ol)}` : 'no line yet'}</span></div>
+      <div><small class="meta">${esc(aw)} per 100 (L10 / season)</small><b>${G.A.o10.toFixed(1)} / ${G.A.oS.toFixed(1)}</b><span class="meta">allows ${G.A.d10.toFixed(1)} / ${G.A.dS.toFixed(1)}</span></div>
+      <div><small class="meta">${esc(hm)} per 100 (L10 / season)</small><b>${G.H.o10.toFixed(1)} / ${G.H.oS.toFixed(1)}</b><span class="meta">allows ${G.H.d10.toFixed(1)} / ${G.H.dS.toFixed(1)}</span></div></div></details>`;
+}
+function gmCard(g, G, w){
+  const K = gmPicks(G, g.odds, w), P = K.P, started = new Date(g.tip) <= new Date();
+  const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && p.tag !== 'pass');
+  const nb = pk.filter(p => p.tag === 'best').length;
+  const tm = new Date(g.tip).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+  const tag = started ? '<span class="gm-tag live">STARTED</span>' : nb ? `<span class="gm-tag gb">🔥 ${nb} BEST</span>` : pk.length ? `<span class="gm-tag gl">${pk.length} LEAN</span>` : '<span class="gm-tag">NO EDGE</span>';
+  const mk = g.odds && g.odds.ml && g.odds.ml.p_home != null ? g.odds.ml.p_home : null;
+  const ah = Math.round((1 - K.pH) * 100), hh = 100 - ah;
+  const net = x => gmSgn(gmBlend(x, 'o', w) - gmBlend(x, 'd', w));
+  const ff = pk.map(p => gmFF(g, p)).filter(v => v != null);
+  const ch = gmChips(g, G); if (ff.length) ch.push(['ff', ff.every(Boolean) ? '🤝 Four Factors model agrees' : '⚠️ Four Factors model disagrees']);
+  const fin = S.gmFin && S.gmFin[g.id];
+  return `<div class="gm-card${nb ? ' hot' : ''}">
+    <div class="gm-top"><span>${esc(tm)}${g.odds && g.odds.spread ? ` · ${g.odds.spread.books} books` : ''}</span>${tag}</div>
+    <div class="gm-hd"><div class="gm-tm"><div class="tm2-b">${esc(g.away)}</div><div><b>${esc(g.away)}</b><small>Away · net ${net(G.A)}</small></div></div>
+      <div class="gm-sc"><b class="${P.sa > P.sh ? 'w' : ''}">${Math.round(P.sa)}</b><span>–</span><b class="${P.sh >= P.sa ? 'w' : ''}">${Math.round(P.sh)}</b><small>projected</small></div>
+      <div class="gm-tm r"><div class="tm2-b h">${esc(g.home)}</div><div><b>${esc(g.home)}</b><small>Home · net ${net(G.H)}</small></div></div></div>
+    <div class="gm-wp"><div class="gm-wpb"><i class="a" style="width:${ah}%"></i><i class="h" style="width:${hh}%"></i>${mk != null ? `<em style="left:calc(${(1 - mk) * 100}% - 1px)" title="Market"></em>` : ''}</div>
+      <div class="gm-wpl"><span><b>${ah}%</b> win</span><span>${mk != null ? `▮ market: ${esc(g.home)} ${Math.round(mk * 100)}%` : ''}</span><span><b>${hh}%</b> win</span></div></div>
+    <div class="gm-mk">${gmTile(g, K.ml, 'MONEYLINE', fin)}${gmTile(g, K.spread, 'SPREAD', fin)}${gmTile(g, K.total, 'TOTAL', fin)}</div>
+    ${ch.length ? `<div class="gm-chips">${ch.map(([c, t]) => `<span class="gm-chip ${c}">${t}</span>`).join('')}</div>` : ''}
+    ${gmWhy(g, G, P)}</div>`;
+}
+function renderGm(){
+  const T = gmT(), list = $('#gmList'); if (!list) return;
+  $$('#gmTabs [data-gmt]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gmt === S.gmT));
+  $$('#view-gm [data-gmp]').forEach(p => p.hidden = p.dataset.gmp !== S.gmT);
+  $$('#gmF button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.gmF));
+  if (!T) { list.innerHTML = '<div class="gm-empty">No game data yet. It comes with the next PC run (nba_teams.py).</div>'; $('#gmSum').innerHTML = ''; ['#gmRec', '#gmW', '#gmHow'].forEach(s => $(s).innerHTML = ''); renderGmHow(); return; }
+  $('#gmUpd').textContent = T.generated ? 'Updated ' + new Date(T.generated).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
+  const w = gmW(), gs = gmGames();
+  let np = 0, nb = 0; const rows = gs.map(x => { const K = gmPicks(x.G, x.g.odds, w); const ps = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && p.tag !== 'pass'); np += ps.length; nb += ps.filter(p => p.tag === 'best').length; return {x, ps}; });
+  $('#gmN').textContent = gs.length || '';
+  const R = (T.lab && T.lab.rec && T.lab.rec.all_all) || {w: 0, l: 0};
+  $('#gmSum').innerHTML = `<div class="gm-sum"><div><b>${gs.length}</b><small>games</small></div><div class="c"><b>${np}</b><small>picks${gmCustom() ? ' · your weights' : ''}</small></div><div class="g"><b>${nb}</b><small>🔥 best</small></div></div>`;
+  const vis = rows.filter(r => S.gmF === 'all' || (S.gmF === 'picks' ? r.ps.length : r.ps.some(p => p.tag === 'best')));
+  list.innerHTML = vis.length ? vis.map(r => gmCard(r.x.g, r.x.G, w)).join('') : `<div class="gm-empty">${gs.length ? 'No games match that filter.' : 'No NBA games with lines in the next day and a half.'}</div>`;
+  if (S.gmT === 'rec') renderGmRec();
+  if (S.gmT === 'w') renderGmW();
+  if (S.gmT === 'how') renderGmHow();
+}
+function gmTally(L){ const o = {w: 0, l: 0, p: 0, prof: 0}; L.forEach(p => { if (p.res === 'W') { o.w++; o.prof += 10 * (gmDec(p.price) - 1); } else if (p.res === 'L') { o.l++; o.prof -= 10; } else if (p.res === 'P') o.p++; }); return o; }
+/* what your weights would have picked at tipoff on every game we saved, graded by the final score */
+function gmReplay(w){
+  const T = gmT(); if (!T || !Array.isArray(T.snaps)) return [];
+  const out = [];
+  T.snaps.forEach(sn => { if (sn.hp == null) return; const G = {H: gmUnpack(sn.H), A: gmUnpack(sn.A), lg: sn.lg, alt: sn.alt}, K = gmPicks(G, sn.odds, w);
+    ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && p.tag !== 'pass') out.push(Object.assign({}, p, {res: gmGrade(p, sn.hp, sn.ap), date: sn.d, home: sn.h, away: sn.a, score: sn.ap + '-' + sn.hp})); }); });
+  return out;
+}
+function renderGmRec(){
+  const T = gmT(), box = $('#gmRec'); if (!T || !box) return;
+  const L = ((T.lab || {}).picks || []).filter(p => p.res);
+  S.gmRecB = S.gmRecB || 'all';
+  const use = S.gmRecB === 'best' ? L.filter(p => p.tag === 'best') : L;
+  const card = (nm, xs) => { const t = gmTally(xs), n = t.w + t.l; return `<div class="gm-rc"><h4>${nm}</h4><b>${t.w}–${t.l}${t.p ? '–' + t.p : ''}</b> <span class="meta">${n ? pct(t.w / n) : ''}</span>
+    <div class="pf ${t.prof > 0 ? 'pos' : t.prof < 0 ? 'neg' : ''}">${t.prof >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(t.prof))}</div><small>at $10 a pick</small></div>`; };
+  let mine = '';
+  if (gmCustom()) { const R = gmReplay(gmW()); mine = `<h3 style="margin:16px 0 0">With your weights</h3><p class="meta">What your slider settings would have picked at tipoff on the same games.</p><div class="gm-rec">${card('ALL', R)}${card('MONEYLINE', R.filter(p => p.mkt === 'ml'))}${card('SPREAD', R.filter(p => p.mkt === 'spread'))}${card('TOTAL', R.filter(p => p.mkt === 'total'))}</div>`; }
+  const recent = [...L].sort((a, b) => (b.tip || '') < (a.tip || '') ? -1 : 1).slice(0, 40);
+  box.innerHTML = `<div class="gm-flt"><div class="seg" id="gmRecB"><button data-v="all" aria-pressed="${S.gmRecB === 'all'}">Every pick</button><button data-v="best" aria-pressed="${S.gmRecB === 'best'}">🔥 Best only</button></div></div>
+    <p class="meta" style="margin:0">Official picks, saved before tipoff with the default weights and graded from the final score.</p>
+    <div class="gm-rec">${card('ALL', use)}${card('MONEYLINE', use.filter(p => p.mkt === 'ml'))}${card('SPREAD', use.filter(p => p.mkt === 'spread'))}${card('TOTAL', use.filter(p => p.mkt === 'total'))}</div>
+    ${mine}
+    <h3 style="margin:16px 0 0">Recent picks</h3>
+    ${recent.length ? `<div class="gm-hist">${recent.map(p => { const pl = p.res === 'W' ? 10 * (gmDec(p.price) - 1) : p.res === 'L' ? -10 : 0;
+      return `<div class="gm-hr"><span class="r ${p.res}">${p.res}</span><div><b>${esc(gmSideTxt(p, p))}</b> ${p.tag === 'best' ? '🔥' : ''}<small>${esc(p.away)} @ ${esc(p.home)} · ${esc(p.date)} · final ${esc(p.score || '')}</small></div>
+        <span class="meta">${fmtOdds(p.price)}</span><span class="pl ${pl > 0 ? 'pos' : pl < 0 ? 'neg' : ''}">${pl >= 0 ? '+' : '\u2212'}$${Math.abs(pl).toFixed(0)}</span></div>`; }).join('')}</div>`
+      : '<div class="gm-empty">No graded picks yet. The first ones grade the morning after tonight’s games.</div>'}`;
+}
+const GM_SL = [
+  ['FORM', 'w5', 'Last 5 games', 'How much the last 5 games count', 0, 1, .05, ''],
+  ['FORM', 'w10', 'Last 10 games', '', 0, 1, .05, ''],
+  ['FORM', 'wS', 'Whole season', '', 0, 1, .05, ''],
+  ['COURT & SCHEDULE', 'hca', 'Home court', 'Points for the home team', 0, 5, .1, ' pts'],
+  ['COURT & SCHEDULE', 'b2b', 'Back-to-back', 'Points lost on the 2nd night in a row', 0, 4, .1, ' pts'],
+  ['COURT & SCHEDULE', 't34', '3 games in 4 nights', '', 0, 3, .1, ' pts'],
+  ['COURT & SCHEDULE', 'rest', 'Extra rest (2+ days off)', 'Points gained', 0, 2, .1, ' pts'],
+  ['TRAVEL', 'travel', 'Travel', 'Points lost per 1,500 miles since their last game', 0, 2, .1, ' pts'],
+  ['TRAVEL', 'tz', 'Time zones (2+)', '', 0, 2, .1, ' pts'],
+  ['TRAVEL', 'alt', 'Altitude (Denver, Utah)', 'Points lost by visitors', 0, 3, .1, ' pts'],
+  ['PLAYERS', 'inj', 'Players out', 'How much missing regulars count (1 = full)', 0, 2, .05, '×'],
+  ['MARKET', 'sharp', 'Trust the sharp price', '0 = model only, 1 = market only', 0, 1, .05, ''],
+];
+function gmTest(w){   // every finished game this season: winner picked, average miss on margin and total
+  const T = gmT(); if (!T || !Array.isArray(T.hist) || !T.hist.length) return null;
+  let ok = 0, n = 0, em = 0, et = 0;
+  T.hist.forEach(r => { const G = {H: gmUnpack(r[4]), A: gmUnpack(r[5]), lg: r[3], alt: r[8]}, P = gmProject(G, w), m = r[6] - r[7];
+    if (m !== 0) { n++; if ((P.m > 0) === (m > 0)) ok++; } em += Math.abs(P.m - m); et += Math.abs(P.tot - (r[6] + r[7])); });
+  return {n: T.hist.length, win: n ? ok / n : 0, em: em / T.hist.length, et: et / T.hist.length};
+}
+function gmTune(){   // nudge each weight up/down while the margin gets more accurate on this season's games
+  const T = gmT(); if (!T || !T.hist || T.hist.length < 60) { toast('Need more finished games to tune'); return; }
+  const w = gmW(), err = w => { let e = 0; T.hist.forEach(r => { const P = gmProject({H: gmUnpack(r[4]), A: gmUnpack(r[5]), lg: r[3], alt: r[8]}, w); e += (P.m - (r[6] - r[7])) ** 2; }); return e / T.hist.length; };
+  let best = err(w);
+  for (let pass = 0; pass < 4; pass++) GM_SL.forEach(([, k, , , lo, hi, st]) => { if (k === 'sharp' || k === 'inj') return; const fk = ['w5', 'w10', 'wS'].includes(k);
+    for (const d of [st * 2, -st * 2, st, -st]) { const v = Math.min(hi, Math.max(lo, +(w[k] + d).toFixed(3))); if (v === w[k] || (fk && w.w5 + w.w10 + w.wS - w[k] + v < .2)) continue; const t = Object.assign({}, w, {[k]: v}), e = err(t); if (e < best - 1e-6) { best = e; w[k] = v; } } });
+  lsSet(LSP + 'gmW', w); toast('Tuned on ' + T.hist.length + ' games'); renderGm();
+}
+function renderGmW(){
+  const box = $('#gmW'); if (!box) return; const w = gmW(), t = gmTest(w), t0 = gmTest(GM_DEF);
+  let grp = '';
+  const sl = GM_SL.map(([g, k, n, sm, lo, hi, st, u]) => { const h = g !== grp ? `<div class="gm-wg">${g}</div>` : ''; grp = g;
+    return h + `<div class="gm-w"><label for="gmw-${k}">${n}<span id="gmwv-${k}">${(+w[k]).toFixed(st < .1 ? 2 : 1)}${u}</span></label>${sm ? `<small>${sm}</small>` : ''}<input type="range" id="gmw-${k}" data-gmw="${k}" min="${lo}" max="${hi}" step="${st}" value="${w[k]}"></div>`; }).join('');
+  const cmp = (a, b, lowGood, f) => { if (!t0 || a == null) return ''; const d = a - b; if (Math.abs(d) < 1e-4) return '<em>same as default</em>'; const good = lowGood ? d < 0 : d > 0; return `<em class="${good ? 'up' : 'dn'}">${f(d)} vs default</em>`; };
+  box.innerHTML = `<p class="meta" style="margin:0">Move a slider and every card, pick and chance updates right away. Saved on this device. Official records always use the defaults, so they stay comparable.</p>
+    ${t ? `<div class="gm-test" id="gmTest"><div><b>${pct(t.win, 1)}</b><small>winners picked</small>${cmp(t.win, t0.win, false, d => gmSgn(d * 100) + '%')}</div><div><b>${t.em.toFixed(1)}</b><small>avg miss, margin</small>${cmp(t.em, t0.em, true, d => gmSgn(d))}</div><div><b>${t.et.toFixed(1)}</b><small>avg miss, total</small>${cmp(t.et, t0.et, true, d => gmSgn(d))}</div></div>
+      <p class="meta" style="margin:-2px 0 6px">Tested on ${t.n} finished games this season, using each team’s form as it was before the game (no injuries in this test).</p>` : ''}
+    <div class="gm-btns"><button class="ghost" id="gmTune">✨ Auto-tune on this season</button><button class="ghost" id="gmReset">Reset to defaults</button></div>
+    <div class="gm-ws">${sl}</div>`;
+}
+function renderGmHow(){
+  const b = $('#gmHow'); if (!b || b.innerHTML) return;
+  b.innerHTML = `<div class="gm-ws">
+    <div class="gm-w"><b>1 · Matchup</b><small>Each team’s points scored and allowed per 100 possessions, over the last 5, last 10 and the whole season, adjusted for how good the teams they played were. Their offense meets the other team’s defense at the pace both teams play.</small></div>
+    <div class="gm-w"><b>2 · Schedule</b><small>Home court, back-to-backs, 3 games in 4 nights, extra days off, games in the last 7 days.</small></div>
+    <div class="gm-w"><b>3 · Travel</b><small>Miles flown since their last game, time zones crossed, and visiting Denver (5,280 ft) or Utah (4,226 ft).</small></div>
+    <div class="gm-w"><b>4 · Who’s out</b><small>Regulars (5+ of the last 10 games, 18+ minutes) listed out, doubtful or questionable, weighted by what they put up.</small></div>
+    <div class="gm-w"><b>5 · Market</b><small>The sharp price (Pinnacle when it’s there, otherwise the no-vig average) is blended with the model, then compared with the best price you can bet. A pick needs a 2% edge; 🔥 Best needs 4%.</small></div>
+    <div class="gm-w"><b>6 · Records</b><small>Picks are saved until tipoff, then locked and graded from the final score every morning.</small></div></div>`;
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-gmt]'); if (t) { S.gmT = t.dataset.gmt; renderGm(); return; }
+  const f = e.target.closest('#gmF [data-v]'); if (f) { S.gmF = f.dataset.v; lsSet(LSP + 'gmF', S.gmF); renderGm(); return; }
+  const rb = e.target.closest('#gmRecB [data-v]'); if (rb) { S.gmRecB = rb.dataset.v; renderGmRec(); return; }
+  if (e.target.closest('#gmTune')) { gmTune(); return; }
+  if (e.target.closest('#gmReset')) { try { localStorage.removeItem(LSP + 'gmW'); } catch(x) {} renderGm(); return; }
+  if (e.target.closest('#gmBan')) { setTab('gm'); }
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.gmw; if (!k) return;
+  const w = gmW(); w[k] = +e.target.value; lsSet(LSP + 'gmW', w);
+  const d = GM_SL.find(x => x[1] === k); $('#gmwv-' + k).textContent = (+w[k]).toFixed(d[6] < .1 ? 2 : 1) + d[7];
+  clearTimeout(S._gmT); S._gmT = setTimeout(() => { const y = window.scrollY; renderGm(); window.scrollTo(0, y); }, 120);
+});
+function gmBanner(){   // Projections: a strip that points to tonight's game picks
+  const v = $('#view-proj .panel'); if (!v) return; let b = $('#gmBan');
+  const gs = gmGames(); if (!gs.length) { if (b) b.remove(); return; }
+  const w = gmW(); let np = 0, nb = 0;
+  gs.forEach(x => { const K = gmPicks(x.G, x.g.odds, w); ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && p.tag !== 'pass') { np++; if (p.tag === 'best') nb++; } }); });
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.id = 'gmBan'; b.className = 'gm-ban'; const top = v.querySelector('.pj-top'); top ? top.after(b) : v.prepend(b); }
+  const html = `<span style="font-size:22px">🏀</span><span><b>Game bets · ${gs.length} game${gs.length > 1 ? 's' : ''}</b><small>${np} pick${np === 1 ? '' : 's'}${nb ? ` · 🔥 ${nb} best` : ''} on moneyline, spread and total</small></span><span class="go">›</span>`;
+  if (b.innerHTML !== html) b.innerHTML = html;
+}
+
 /* ---------- Neon redesign: More sheet + filter drawer ---------- */
 (function(){
-  const MORE = [['today','Today','Top picks for today'],['bets','Bets','Your slips and results'],['alerts','Alerts','Sharp line moves'],['finder','Odds','Odds board & finder'],
+  const MORE = [['gm','Game bets','ML · spread · total'],['today','Today','Top picks for today'],['bets','Bets','Your slips and results'],['alerts','Alerts','Sharp line moves'],['finder','Odds','Odds board & finder'],
                 ['defense','Defense','Matchups vs each team'],['parlay','Parlay','Build a parlay']];
   const bar = document.querySelector('.tabs'); if (!bar) return;
   const icon = t => { const b = bar.querySelector(`.tab[data-tab="${t}"] svg`); return b ? b.outerHTML : ''; };
@@ -7732,7 +8079,7 @@ $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab))
   const draw = () => {
     sh.innerHTML = '<div class="grab"></div><h3>More</h3><div class="more-grid">' + items().map(([t, n, d]) => {
       const dot = t === 'alerts' ? (bar.querySelector('.tab[data-tab="alerts"] .adot') || {}).textContent : '';
-      return `<button class="more-it${S.tab === t ? ' on' : ''}" data-go="${t}">${icon(t) || icon('finder')}<span><b>${n}</b><small>${d}</small></span>${dot ? `<span class="count adot">${dot}</span>` : ''}</button>`;
+      return `<button class="more-it${S.tab === t ? ' on' : ''}" data-go="${t}">${t === 'gm' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3.5 3 3.5 9.8 0 12.8M18.4 5.6c-3.5 3-3.5 9.8 0 12.8"/></svg>' : (icon(t) || icon('finder'))}<span><b>${n}</b><small>${d}</small></span>${dot ? `<span class="count adot">${dot}</span>` : ''}</button>`;
     }).join('') + '</div>';
   };
   const open = () => { draw(); ov.classList.add('on'); sh.classList.add('on'); };
