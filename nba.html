@@ -1747,6 +1747,7 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .gx-p{background:rgba(0,234,255,.14);color:#00EAFF;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800}
 .gm-live{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 10px;padding:8px 11px;border-radius:12px;background:rgba(255,77,109,.10);border:1px solid rgba(255,77,109,.45);font-size:12px;font-weight:800}
 .gm-live b{font-family:var(--cond);font-size:20px}.gm-live.post{background:#0B0E12;border-color:var(--line);color:var(--muted)}.gm-live.post b{color:var(--ink)}
+.gm-risk{margin:10px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,194,61,.10);border:1px solid rgba(255,194,61,.5);color:#FFE2A0;font-size:12px;font-weight:700;line-height:1.4}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -7975,6 +7976,33 @@ function gmPickWhy(g, P, p){   // one plain sentence: why this side, at this pri
   if (p.mkt === 'spread') return `We have ${esc(T)} ${how} ${u}. ${p.line > 0 ? `Getting +${p.line}` : `Laying ${p.line}`}, they cover ${pct(p.pm)} by us${mk}; ${fmtOdds(p.price)} needs ${pct(need)}.`;
   return `${esc(T)} win ${pct(p.pm)} by us${mk}. At ${fmtOdds(p.price)} they only need ${pct(need)}${p.price > 0 && p.p < .5 ? ': an underdog worth the price, not a pick to win' : ''}.`;
 }
+
+/* playoff picture: who's locked in (may rest players), who's out (spoiler / young guys), who must win */
+function gmTeamStat(t){
+  const st = S.data && S.data.standings && S.data.standings[t];
+  if (st) return {c: st.c || '', seed: st.seed ? +st.seed : null};
+  const c = {}; (S.players || []).forEach(p => { if (p.team === t && p.tstat) c[p.tstat] = (c[p.tstat] || 0) + 1; });
+  return {c: Object.keys(c).sort((a, b) => c[b] - c[a])[0] || '', seed: null};
+}
+function gmStakesOn(){   // only late in a season, once the standings start deciding things
+  if (S._gmStk && S._gmStk.d === S.data) return S._gmStk.on;
+  const ts = new Set(); if (S.data && S.data.standings) Object.entries(S.data.standings).forEach(([t, v]) => { if (v.c) ts.add(t); });
+  (S.players || []).forEach(p => { if (p.tstat) ts.add(p.team); });
+  S._gmStk = {d: S.data, on: ts.size >= 4}; return S._gmStk.on;
+}
+function gmStakes(g){
+  if (!gmStakesOn()) return {chips: [], risk: ''};
+  const A = gmTeamStat(g.away), H = gmTeamStat(g.home), out = [], risk = [];
+  [[A, g.away, H, g.home], [H, g.home, A, g.away]].forEach(([x, t, o, ot]) => {
+    if (x.c === 'e') { out.push(['bad', `🏳️ ${t} eliminated: young players may get more time, vets may sit`]);
+      if (!o.c) out.push(['ff', `👀 ${t} could play spoiler: ${ot} still needs wins`]); risk.push(`${t} is out of it`); }
+    else if (x.c === 'z' || x.c === '*') { out.push(['bad', `😴 ${t} has a top seed locked: starters may rest or play less`]); risk.push(`${t} may rest starters`); }
+    else if (x.c === 'y') { out.push(['ff', `✅ ${t} clinched the division: watch for rest`]); risk.push(`${t} may rest some starters`); }
+    else if (x.c === 'x') out.push(['ff', `✅ ${t} clinched a playoff spot: seeding still in play`]);
+    else out.push(['good', `🎯 ${t} still fighting for a spot${x.seed ? ` (seed ${x.seed} now)` : ''}: must-win`]);
+  });
+  return {chips: out, risk: risk.length ? `⚠️ Rest / motivation risk: ${risk.join(', ')}. The model doesn’t know who sits, so check the injury report close to game time.` : ''};
+}
 function gmCard(g, G, w){
   const K = gmPicks(G, g.odds, w), P = K.P, started = new Date(g.tip) <= new Date();
   const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean'));
@@ -7986,7 +8014,7 @@ function gmCard(g, G, w){
   const ah = Math.round((1 - K.pH) * 100), hh = 100 - ah;
   const net = x => gmSgn(gmBlend(x, 'o', w) - gmBlend(x, 'd', w));
   const ff = pk.map(p => gmFF(g, p)).filter(v => v != null);
-  const ch = gmChips(g, G); if (ff.length) ch.push(['ff', ff.every(Boolean) ? '🤝 Four Factors model agrees' : '⚠️ Four Factors model disagrees']);
+  const stk = gmStakes(g), ch = [...stk.chips, ...gmChips(g, G)]; if (ff.length) ch.push(['ff', ff.every(Boolean) ? '🤝 Four Factors model agrees' : '⚠️ Four Factors model disagrees']);
   const fin = S.gmFin && S.gmFin[g.id];
   return `<div class="gm-card${nb ? ' hot' : ''}">
     <div class="gm-top"><span>${esc(tm)}${g.locked ? ' · 🔒 lines locked at the start' : g.odds && g.odds.spread ? ` · ${g.odds.spread.books} books` : ''}</span>${tag}</div>
@@ -7995,6 +8023,7 @@ function gmCard(g, G, w){
       <div class="gm-sc"><b class="${P.sa > P.sh ? 'w' : ''}">${P.sa.toFixed(GM_DP)}</b><span>–</span><b class="${P.sh >= P.sa ? 'w' : ''}">${P.sh.toFixed(GM_DP)}</b><small>projected</small></div>
       <div class="gm-tm r">${tmBadge(g.home)}<div><b>${esc(g.home)}</b><small>Home · net ${net(G.H)}</small></div></div></div>
     ${gmExtra(g, G)}
+    ${stk.risk ? `<div class="gm-risk">${stk.risk}</div>` : ''}
     <div class="gm-wp"><div class="gm-wpb"><i class="a" style="width:${ah}%"></i><i class="h" style="width:${hh}%"></i>${mk != null ? `<em style="left:calc(${(1 - mk) * 100}% - 1px)" title="Market"></em>` : ''}</div>
       <div class="gm-wpl"><span><b>${ah}%</b> win</span><span>${mk != null ? `▮ market: ${esc(g.home)} ${Math.round(mk * 100)}%` : ''}</span><span><b>${hh}%</b> win</span></div></div>
     ${pk.length ? `<div class="gm-pks"><div class="hd2">THE PICK${pk.length > 1 ? 'S' : ''}</div>${[...pk].sort((a, b) => (b.tag === 'best') - (a.tag === 'best') || b.edge - a.edge).map(p => `<div class="gm-pk ${p.tag === 'best' ? 'gb' : ''}"><span class="tg">${p.tag === 'best' ? '🔥 BEST BET' : 'LEAN'}</span><div class="bd"><b>${esc(gmSideTxt(g, p))}</b><small>${{ml: 'Moneyline', spread: GM_SPN, total: 'Total'}[p.mkt]} · ${fmtOdds(p.price)} ${esc(bookName(p.book))}</small></div><div class="ai"><b>${pct(p.p)}</b><small>AI · edge +${(p.edge * 100).toFixed(1)}%</small></div><div class="why">${gmPickWhy(g, P, p)}</div></div>`).join('')}</div>` : ''}
