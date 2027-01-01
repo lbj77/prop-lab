@@ -7989,7 +7989,7 @@ function gmCard(g, G, w){
   const ch = gmChips(g, G); if (ff.length) ch.push(['ff', ff.every(Boolean) ? '🤝 Four Factors model agrees' : '⚠️ Four Factors model disagrees']);
   const fin = S.gmFin && S.gmFin[g.id];
   return `<div class="gm-card${nb ? ' hot' : ''}">
-    <div class="gm-top"><span>${esc(tm)}${g.odds && g.odds.spread ? ` · ${g.odds.spread.books} books` : ''}</span>${tag}</div>
+    <div class="gm-top"><span>${esc(tm)}${g.locked ? ' · 🔒 lines locked at the start' : g.odds && g.odds.spread ? ` · ${g.odds.spread.books} books` : ''}</span>${tag}</div>
     ${lv ? `<div class="gm-live ${lv.st}"><span>${lv.st === 'in' ? '🔴 ' + esc(lv.det) : 'FINAL' + (lv.det && !/^final$/i.test(lv.det) ? ' · ' + esc(lv.det.replace(/^Final\/?/i, '')) : '')}</span><b>${esc(g.away)} ${lv.ap} – ${lv.hp} ${esc(g.home)}</b></div>` : ''}
     <div class="gm-hd"><div class="gm-tm">${tmBadge(g.away)}<div><b>${esc(g.away)}</b><small>Away · net ${net(G.A)}</small></div></div>
       <div class="gm-sc"><b class="${P.sa > P.sh ? 'w' : ''}">${P.sa.toFixed(GM_DP)}</b><span>–</span><b class="${P.sh >= P.sa ? 'w' : ''}">${P.sh.toFixed(GM_DP)}</b><small>projected</small></div>
@@ -8027,6 +8027,7 @@ async function gmLivePoll(force){
         const o = S.gmFin[g.id]; if (!o || o.hp !== v.hp || o.ap !== v.ap || o.st !== v.st || o.det !== v.det) { S.gmFin[g.id] = v; changed = true; } });
     }
   } catch(e) {} finally { S._gmBusy = false; }
+  if (changed && S.tab === 'gm' && S.gmT === 'rec') renderGmRec();
   if (changed && S.tab === 'gm' && S.gmT === 'tonight') { const y = window.scrollY, op = [...document.querySelectorAll('#gmList details[open]')].map(d => d.closest('.gm-card') && [...document.querySelectorAll('#gmList .gm-card')].indexOf(d.closest('.gm-card')));
     renderGm(); op.forEach(i => { const c = document.querySelectorAll('#gmList .gm-card')[i]; const d = c && c.querySelector('details'); if (d) d.open = true; }); window.scrollTo(0, y); }
 }
@@ -8035,7 +8036,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && S.
 /* every game we saved before it started, with the projection vs the final score */
 function gmEvery(){
   const T = gmT(); if (!T || !Array.isArray(T.snaps)) return [];
-  return T.snaps.filter(sn => sn.hp != null).map(sn => { const P = gmProject(gmSG(sn), GM_DEF), m = sn.hp - sn.ap, tot = sn.hp + sn.ap;
+  return T.snaps.map(sn => { if (sn.hp != null) return sn; const f = S.gmFin && S.gmFin[`${sn.d}-${sn.a}@${sn.h}`]; return f && f.st === 'post' ? Object.assign({}, sn, {hp: f.hp, ap: f.ap}) : sn; }).filter(sn => sn.hp != null).map(sn => { const P = gmProject(gmSG(sn), GM_DEF), m = sn.hp - sn.ap, tot = sn.hp + sn.ap;
     return {sn, P, m, tot, ok: m !== 0 && (P.m > 0) === (m > 0)}; }).reverse();
 }
 function renderGm(){
@@ -8068,7 +8069,9 @@ function gmReplay(w){
 }
 function renderGmRec(){
   const T = gmT(), box = $('#gmRec'); if (!T || !box) return;
-  const L = ((T.lab || {}).picks || []).filter(p => p.res);
+  const fz = id => { const f = S.gmFin && S.gmFin[id]; return f && f.st === 'post' ? f : null; };   // finished tonight: graded right away from the live score
+  const L = ((T.lab || {}).picks || []).map(p => { if (p.res) return p; const f = fz(p.gid); return f ? Object.assign({}, p, {res: gmGrade(p, f.hp, f.ap), score: f.ap + '-' + f.hp, live: 1}) : p; }).filter(p => p.res);
+  if (S.gmT === 'rec') setTimeout(() => gmLivePoll(), 50);
   S.gmRecB = S.gmRecB || 'all';
   const use = S.gmRecB === 'best' ? L.filter(p => p.tag === 'best') : L;
   const card = (nm, xs) => { const t = gmTally(xs), n = t.w + t.l; return `<div class="gm-rc"><h4>${nm}</h4><b>${t.w}–${t.l}${t.p ? '–' + t.p : ''}</b> <span class="meta">${n ? pct(t.w / n) : ''}</span>
