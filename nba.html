@@ -1745,6 +1745,8 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .gm-pk{grid-template-columns:minmax(0,1fr) auto!important}.gm-pk .tg{grid-column:1/-1;justify-self:start}.gm-pk .bd b{white-space:normal!important}.gm-pk .why{grid-column:1/-1;font-size:12px;color:#C7D0DC;line-height:1.45;border-top:1px dashed rgba(255,255,255,.12);padding-top:7px;margin-top:1px}.gm-pk .why b{color:var(--ink)}
 .gm-sc small,.tm2-gms .mid small{background:linear-gradient(90deg,#2BFF88,#00EAFF 50%,#7B8CFF);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:.8px}
 .gx-p{background:rgba(0,234,255,.14);color:#00EAFF;border-radius:6px;padding:1px 6px;font-size:10px;font-weight:800}
+.gm-live{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 10px;padding:8px 11px;border-radius:12px;background:rgba(255,77,109,.10);border:1px solid rgba(255,77,109,.45);font-size:12px;font-weight:800}
+.gm-live b{font-family:var(--cond);font-size:20px}.gm-live.post{background:#0B0E12;border-color:var(--line);color:var(--muted)}.gm-live.post b{color:var(--ink)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -7930,7 +7932,8 @@ function gmTile(g, p, lbl, fin){
   if (!p) { const st = new Date(g.tip) <= new Date(); return `<div class="gm-mt ps"><h4>${lbl}</h4><div class="l">\u2014</div><div class="p"><small>${st ? 'off the board (game started)' : 'not posted yet: books usually add it the day before'}</small></div></div>`; }
   let cls = {best: 'gb', lean: 'gl', pass: 'ps', check: 'gc ps'}[p.tag], res = '';
   if (fin && (p.tag === 'best' || p.tag === 'lean')) { const r = gmGrade(p, fin.hp, fin.ap); cls += r === 'W' ? ' gw' : r === 'L' ? ' gx' : ''; res = r; }
-  const t = p.tag === 'check' ? '⚠️ CHECK NEWS' : p.tag === 'pass' ? 'PASS' : (res === 'W' ? '✓ WON' : res === 'L' ? '✗ LOST' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
+  const live = fin && fin.st === 'in';
+  const t = p.tag === 'check' ? '⚠️ CHECK NEWS' : p.tag === 'pass' ? 'PASS' : (res === 'W' ? (live ? '● WINNING' : '✓ WON') : res === 'L' ? (live ? '● LOSING' : '✗ LOST') : res === 'P' ? 'PUSH' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
   return `<div class="gm-mt ${cls}"><h4>${lbl}</h4><div class="l">${esc(gmSideTxt(g, p))}</div>
     <div class="ai">${pct(p.p)}<small>AI</small></div><div class="p"><small>${p.mk != null ? 'market ' + pct(p.mk) : 'no sharp price'}</small></div><div class="o">${fmtOdds(p.price)} ${esc(bookName(p.book))}</div><div class="t">${t}</div></div>`;
 }
@@ -7977,7 +7980,8 @@ function gmCard(g, G, w){
   const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean'));
   const nb = pk.filter(p => p.tag === 'best').length;
   const tm = new Date(g.tip).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
-  const tag = started ? '<span class="gm-tag live">STARTED</span>' : nb ? `<span class="gm-tag gb">🔥 ${nb} BEST</span>` : pk.length ? `<span class="gm-tag gl">${pk.length} LEAN</span>` : '<span class="gm-tag">NO EDGE</span>';
+  const lv = S.gmFin && S.gmFin[g.id];
+  const tag = lv && lv.st === 'post' ? '<span class="gm-tag">FINAL</span>' : lv && lv.st === 'in' ? '<span class="gm-tag live">● LIVE</span>' : started ? '<span class="gm-tag live">STARTED</span>' : nb ? `<span class="gm-tag gb">🔥 ${nb} BEST</span>` : pk.length ? `<span class="gm-tag gl">${pk.length} LEAN</span>` : '<span class="gm-tag">NO EDGE</span>';
   const mk = g.odds && g.odds.ml && g.odds.ml.p_home != null ? g.odds.ml.p_home : null;
   const ah = Math.round((1 - K.pH) * 100), hh = 100 - ah;
   const net = x => gmSgn(gmBlend(x, 'o', w) - gmBlend(x, 'd', w));
@@ -7986,6 +7990,7 @@ function gmCard(g, G, w){
   const fin = S.gmFin && S.gmFin[g.id];
   return `<div class="gm-card${nb ? ' hot' : ''}">
     <div class="gm-top"><span>${esc(tm)}${g.odds && g.odds.spread ? ` · ${g.odds.spread.books} books` : ''}</span>${tag}</div>
+    ${lv ? `<div class="gm-live ${lv.st}"><span>${lv.st === 'in' ? '🔴 ' + esc(lv.det) : 'FINAL' + (lv.det && !/^final$/i.test(lv.det) ? ' · ' + esc(lv.det.replace(/^Final\/?/i, '')) : '')}</span><b>${esc(g.away)} ${lv.ap} – ${lv.hp} ${esc(g.home)}</b></div>` : ''}
     <div class="gm-hd"><div class="gm-tm">${tmBadge(g.away)}<div><b>${esc(g.away)}</b><small>Away · net ${net(G.A)}</small></div></div>
       <div class="gm-sc"><b class="${P.sa > P.sh ? 'w' : ''}">${P.sa.toFixed(GM_DP)}</b><span>–</span><b class="${P.sh >= P.sa ? 'w' : ''}">${P.sh.toFixed(GM_DP)}</b><small>projected</small></div>
       <div class="gm-tm r">${tmBadge(g.home)}<div><b>${esc(g.home)}</b><small>Home · net ${net(G.H)}</small></div></div></div>
@@ -7996,6 +8001,42 @@ function gmCard(g, G, w){
     <div class="gm-mk">${gmTile(g, K.ml, 'MONEYLINE', fin)}${gmTile(g, K.spread, GM_SPN.toUpperCase(), fin)}${gmTile(g, K.total, 'TOTAL', fin)}</div>
     ${ch.length ? `<div class="gm-chips">${ch.map(([c, t]) => `<span class="gm-chip ${c}">${t}</span>`).join('')}</div>` : ''}
     ${gmWhy(g, G, P)}</div>`;
+}
+
+/* live scores: one ESPN scoreboard call per game day, every 90 seconds, only while Games is open */
+var GM_EAB = {nba: {NYK: 'NY', GSW: 'GS', NOP: 'NO', SAS: 'SA', UTA: 'UTAH', WAS: 'WSH'}, nhl: {NJD: 'NJ', TBL: 'TB', SJS: 'SJ', LAK: 'LA', UTA: 'UTAH'}, nfl: {WAS: 'WSH', LA: 'LAR'}};
+var GM_ESP = {nba: 'basketball/nba', nfl: 'football/nfl', nhl: 'hockey/nhl', mlb: 'baseball/mlb'};
+S.gmFin = S.gmFin || {}; S.gmLiveAt = 0;
+async function gmLivePoll(force){
+  const T = gmT(), sp = String(SPORT).toLowerCase(); if (!T || !GM_ESP[sp] || S._gmBusy) return;
+  const now = Date.now(), gs = (T.games || []).filter(g => { const t = new Date(g.tip).getTime(); return now >= t - 10 * 60000 && now <= t + 6 * 3600000; });
+  if (!gs.length || (!force && now - S.gmLiveAt < 85000)) return;
+  if (gs.every(g => S.gmFin[g.id] && S.gmFin[g.id].st === 'post')) return;
+  S._gmBusy = true; S.gmLiveAt = now;
+  const al = t => (GM_EAB[sp] || {})[t] || t;
+  let changed = false;
+  try {
+    const days = [...new Set(gs.map(g => new Date(new Date(g.tip).getTime() - 5 * 3600000).toISOString().slice(0, 10)))];
+    for (const d of days) {
+      const j = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/${GM_ESP[sp]}/scoreboard?dates=${d.replace(/-/g, '')}`)).json();
+      (j.events || []).forEach(e => { const c = (e.competitions || [])[0]; if (!c) return;
+        const h = (c.competitors || []).find(x => x.homeAway === 'home'), a = (c.competitors || []).find(x => x.homeAway === 'away'); if (!h || !a) return;
+        const g = gs.find(g => al(g.home) === h.team.abbreviation && al(g.away) === a.team.abbreviation); if (!g) return;
+        const st = e.status.type.state; if (st === 'pre') return;
+        const v = {st, hp: +h.score || 0, ap: +a.score || 0, det: e.status.type.shortDetail || ''};
+        const o = S.gmFin[g.id]; if (!o || o.hp !== v.hp || o.ap !== v.ap || o.st !== v.st || o.det !== v.det) { S.gmFin[g.id] = v; changed = true; } });
+    }
+  } catch(e) {} finally { S._gmBusy = false; }
+  if (changed && S.tab === 'gm' && S.gmT === 'tonight') { const y = window.scrollY, op = [...document.querySelectorAll('#gmList details[open]')].map(d => d.closest('.gm-card') && [...document.querySelectorAll('#gmList .gm-card')].indexOf(d.closest('.gm-card')));
+    renderGm(); op.forEach(i => { const c = document.querySelectorAll('#gmList .gm-card')[i]; const d = c && c.querySelector('details'); if (d) d.open = true; }); window.scrollTo(0, y); }
+}
+setInterval(() => { if (S.tab === 'gm' && !document.hidden) gmLivePoll(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.tab === 'gm') gmLivePoll(true); });
+/* every game we saved before it started, with the projection vs the final score */
+function gmEvery(){
+  const T = gmT(); if (!T || !Array.isArray(T.snaps)) return [];
+  return T.snaps.filter(sn => sn.hp != null).map(sn => { const P = gmProject(gmSG(sn), GM_DEF), m = sn.hp - sn.ap, tot = sn.hp + sn.ap;
+    return {sn, P, m, tot, ok: m !== 0 && (P.m > 0) === (m > 0)}; }).reverse();
 }
 function renderGm(){
   const T = gmT(), list = $('#gmList'); if (!list) return;
@@ -8011,6 +8052,7 @@ function renderGm(){
   $('#gmSum').innerHTML = `<div class="gm-sum"><div><b>${gs.length}</b><small>games</small></div><div class="c"><b>${np}</b><small>picks${gmCustom() ? ' · your weights' : ''}</small></div><div class="g"><b>${nb}</b><small>🔥 best</small></div></div>`;
   const vis = rows.filter(r => S.gmF === 'all' || (S.gmF === 'picks' ? r.ps.length : r.ps.some(p => p.tag === 'best')));
   list.innerHTML = vis.length ? vis.map(r => gmCard(r.x.g, r.x.G, w)).join('') : `<div class="gm-empty">${gs.length ? 'No games match that filter.' : 'No games with lines coming up.'}</div>`;
+  if (S.gmT === 'tonight') setTimeout(() => gmLivePoll(), 50);
   if (S.gmT === 'rec') renderGmRec();
   if (S.gmT === 'w') renderGmW();
   if (S.gmT === 'how') renderGmHow();
@@ -8038,6 +8080,9 @@ function renderGmRec(){
     <p class="meta" style="margin:0">Official picks, saved before tipoff with the default weights and graded from the final score.</p>
     <div class="gm-rec">${card('ALL', use)}${card('MONEYLINE', use.filter(p => p.mkt === 'ml'))}${card(GM_SPN.toUpperCase(), use.filter(p => p.mkt === 'spread'))}${card('TOTAL', use.filter(p => p.mkt === 'total'))}</div>
     ${mine}
+    ${(() => { const E = gmEvery(); if (!E.length) return ''; const ok = E.filter(x => x.ok).length, n = E.filter(x => x.m !== 0).length, mm = E.reduce((s, x) => s + Math.abs(x.P.m - x.m), 0) / E.length, mt = E.reduce((s, x) => s + Math.abs(x.P.tot - x.tot), 0) / E.length;
+      return `<h3 style="margin:16px 0 0">Every game</h3><p class="meta">Every game is saved before it starts, pick or not, and checked against the final score.</p><div class="gm-test"><div><b>${pct(ok / Math.max(1, n), 1)}</b><small>winners picked</small></div><div><b>${mm.toFixed(1)}</b><small>avg miss, margin</small></div><div><b>${mt.toFixed(1)}</b><small>avg miss, total</small></div></div>
+      <div class="gm-hist">${E.slice(0, 25).map(x => { const sn = x.sn, fav = x.P.m >= 0 ? sn.h : sn.a; return `<div class="gm-hr"><span class="r ${x.ok ? 'W' : 'L'}">${x.ok ? '✓' : '✗'}</span><div><b>${esc(sn.a)} ${sn.ap} – ${sn.hp} ${esc(sn.h)}</b><small>${esc(sn.d)} · we had ${esc(fav)} by ${Math.abs(x.P.m).toFixed(1)}, total ${x.P.tot.toFixed(1)}</small></div><span></span><span class="meta">${x.tot > x.P.tot ? 'over' : 'under'} us</span></div>`; }).join('')}</div>`; })()}
     <h3 style="margin:16px 0 0">Recent picks</h3>
     ${recent.length ? `<div class="gm-hist">${recent.map(p => { const pl = p.res === 'W' ? 10 * (gmDec(p.price) - 1) : p.res === 'L' ? -10 : 0;
       return `<div class="gm-hr"><span class="r ${p.res}">${p.res}</span><div><b>${esc(gmSideTxt(p, p))}</b> ${p.tag === 'best' ? '🔥' : ''}<small>${esc(p.away)} @ ${esc(p.home)} · ${esc(p.date)} · final ${esc(p.score || '')}</small></div>
