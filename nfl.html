@@ -7618,7 +7618,7 @@ $$('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab))
 /* ---------- Game bets: ML / spread / total (data from nba_teams.py on the PC) ---------- */
 var GM_SCRIPT = 'nba_teams.py', GM_FORMK = ['w5', 'w10', 'wS'], GM_DP = 0, GM_WD = 1, GM_SPN = 'Spread', GM_UNIT = 'pts';
 function gmProbs(P, sd){ return {pH: gmPhi(P.m / sd[0]), cov: l => gmPhi((P.m + l) / sd[0]), ov: l => 1 - gmPhi((l - P.tot) / sd[1])}; }
-var GM_DEF = {w5:.25, w10:.35, wS:.40, hca:2.4, b2b:1.6, t34:.8, rest:.5, travel:.7, tz:.5, alt:1.3, inj:1.0, sharp:.5};
+var GM_DEF = {w5:.15, w10:.175, wS:.525, hca:1.7, b2b:2.0, t34:.6, rest:1.15, travel:.45, tz:.55, alt:.7, inj:1.0, sharp:.5};
 var GM_HIGH = new Set(['DEN','UTA']);
 var GM_CITY = {DEN:'Denver', UTA:'Salt Lake City'};
 var GM_ALT = {DEN:5280, UTA:4226};
