@@ -1711,6 +1711,9 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .gm-live{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:-2px 0 10px;padding:8px 11px;border-radius:12px;background:rgba(255,77,109,.10);border:1px solid rgba(255,77,109,.45);font-size:12px;font-weight:800}
 .gm-live b{font-family:var(--cond);font-size:20px}.gm-live.post{background:#0B0E12;border-color:var(--line);color:var(--muted)}.gm-live.post b{color:var(--ink)}
 .gm-risk{margin:10px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,194,61,.10);border:1px solid rgba(255,194,61,.5);color:#FFE2A0;font-size:12px;font-weight:700;line-height:1.4}
+.gm-splits{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gm-sr{display:grid;grid-template-columns:1fr auto 52px 56px;gap:8px;align-items:center;background:#0B0E12;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px}
+.gm-sr span{font-weight:700}.gm-sr small{display:block;color:var(--muted);font-size:10.5px;font-weight:600}.gm-sr b{font-family:var(--cond);font-size:16px}.gm-sr em{font-style:normal;color:var(--muted);font-weight:800;text-align:right}
+.gm-sr i{font-style:normal;font-family:var(--cond);font-size:15px;font-weight:800;text-align:right}.gm-sr i.pos,.meta b.pos{color:var(--over)}.gm-sr i.neg,.meta b.neg{color:var(--under)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -7867,6 +7870,25 @@ function gmReplay(w){
     ['ml', 'spread', 'total'].forEach(k => { const p = K[k]; if (p && (p.tag === 'best' || p.tag === 'lean')) out.push(Object.assign({}, p, {res: gmGrade(p, sn.hp, sn.ap), date: sn.d, home: sn.h, away: sn.a, score: sn.ap + '-' + sn.hp})); }); });
   return out;
 }
+
+/* what actually wins: beating the closing line, line movement, edge size, early vs closing price */
+function gmSplits(L){
+  if (L.length < 1) return '';
+  const row = (nm, xs, note) => { const t = gmTally(xs), n = t.w + t.l; return `<div class="gm-sr"><span>${nm}${note ? `<small>${note}</small>` : ''}</span><b>${n ? `${t.w}–${t.l}` : '—'}</b><em>${n ? pct(t.w / n) : ''}</em><i class="${t.prof > 0 ? 'pos' : t.prof < 0 ? 'neg' : ''}">${n ? (t.prof >= 0 ? '+' : '\u2212') + '$' + Math.abs(Math.round(t.prof)) : ''}</i></div>`; };
+  const C = L.filter(p => p.beat != null), beat = C.filter(p => p.beat), avg = C.length ? C.reduce((s, p) => s + p.clv, 0) / C.length : 0;
+  const open = L.filter(p => p.pl_open != null), po = open.reduce((s, p) => s + p.pl_open, 0), pc = open.reduce((s, p) => s + (p.pl || 0), 0);
+  const eb = (lo, hi) => L.filter(p => p.edge >= lo && p.edge < hi);
+  return `<h3 style="margin:16px 0 0">What’s working</h3>
+    ${C.length ? `<div class="gm-test"><div><b>${pct(beat.length / C.length)}</b><small>beat the closing line</small></div><div><b>${gmSgn(avg * 100, 1)}%</b><small>avg closing line value</small></div><div><b>${C.length}</b><small>picks checked</small></div></div>
+      <p class="meta" style="margin:-2px 0 6px">Beating the close is the best early sign a model is sharp: over time it predicts profit better than a few weeks of wins and losses.</p>` : '<p class="meta">Closing line value starts with picks made from now on (flagged early, checked against the line at the start).</p>'}
+    <div class="gm-splits">
+      ${C.length ? row('Beat the close', beat) + row('Didn’t beat it', C.filter(p => !p.beat)) : ''}
+      ${row('Line moved our way', L.filter(p => p.move > 0), 'after we flagged it') + row('Line moved against us', L.filter(p => p.move < 0)) + row('Line didn’t move', L.filter(p => p.move === 0))}
+      ${row('Edge 2–4%', eb(.02, .04)) + row('Edge 4–6%', eb(.04, .06)) + row('Edge 6%+', eb(.06, 1))}
+      ${row('Favorites', L.filter(p => p.price < 0)) + row('Underdogs', L.filter(p => p.price > 0))}
+    </div>
+    ${open.length ? `<p class="meta" style="margin:8px 0 0">Bet when first flagged: <b class="${po >= 0 ? 'pos' : 'neg'}">${po >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(po))}</b> · bet at the start: <b class="${pc >= 0 ? 'pos' : 'neg'}">${pc >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(pc))}</b> (same ${open.length} picks, $10 each)</p>` : ''}`;
+}
 function renderGmRec(){
   const T = gmT(), box = $('#gmRec'); if (!T || !box) return;
   const fz = id => { const f = S.gmFin && S.gmFin[id]; return f && f.st === 'post' ? f : null; };   // finished tonight: graded right away from the live score
@@ -7882,10 +7904,11 @@ function renderGmRec(){
   box.innerHTML = `<div class="gm-flt"><div class="seg" id="gmRecB"><button data-v="all" aria-pressed="${S.gmRecB === 'all'}">Every pick</button><button data-v="best" aria-pressed="${S.gmRecB === 'best'}">🔥 Best only</button></div></div>
     <p class="meta" style="margin:0">Official picks, saved before tipoff with the default weights and graded from the final score.</p>
     <div class="gm-rec">${card('ALL', use)}${card('MONEYLINE', use.filter(p => p.mkt === 'ml'))}${card(GM_SPN.toUpperCase(), use.filter(p => p.mkt === 'spread'))}${card('TOTAL', use.filter(p => p.mkt === 'total'))}</div>
+    ${gmSplits(use)}
     ${mine}
     ${(() => { const E = gmEvery(); if (!E.length) return ''; const ok = E.filter(x => x.ok).length, n = E.filter(x => x.m !== 0).length, mm = E.reduce((s, x) => s + Math.abs(x.P.m - x.m), 0) / E.length, mt = E.reduce((s, x) => s + Math.abs(x.P.tot - x.tot), 0) / E.length;
       return `<h3 style="margin:16px 0 0">Every game</h3><p class="meta">Every game is saved before it starts, pick or not, and checked against the final score.</p><div class="gm-test"><div><b>${pct(ok / Math.max(1, n), 1)}</b><small>winners picked</small></div><div><b>${mm.toFixed(1)}</b><small>avg miss, margin</small></div><div><b>${mt.toFixed(1)}</b><small>avg miss, total</small></div></div>
-      <div class="gm-hist">${E.slice(0, 25).map(x => { const sn = x.sn, fav = x.P.m >= 0 ? sn.h : sn.a; return `<div class="gm-hr"><span class="r ${x.ok ? 'W' : 'L'}">${x.ok ? '✓' : '✗'}</span><div><b>${esc(sn.a)} ${sn.ap} – ${sn.hp} ${esc(sn.h)}</b><small>${esc(sn.d)} · we had ${esc(fav)} by ${Math.abs(x.P.m).toFixed(1)}, total ${x.P.tot.toFixed(1)}</small></div><span></span><span class="meta">${x.tot > x.P.tot ? 'over' : 'under'} us</span></div>`; }).join('')}</div>`; })()}
+      <div class="gm-hist">${E.slice(0, 25).map(x => { const sn = x.sn, fav = x.P.m >= 0 ? sn.h : sn.a, pj = sn.proj ? `we had ${esc(sn.a)} ${(+sn.proj[0]).toFixed(GM_DP)} – ${(+sn.proj[1]).toFixed(GM_DP)} ${esc(sn.h)}` : ''; return `<div class="gm-hr"><span class="r ${x.ok ? 'W' : 'L'}">${x.ok ? '✓' : '✗'}</span><div><b>${esc(sn.a)} ${sn.ap} – ${sn.hp} ${esc(sn.h)}</b><small>${esc(sn.d)} · ${pj || `we had ${esc(fav)} by ${Math.abs(x.P.m).toFixed(1)}, total ${x.P.tot.toFixed(1)}`}</small></div><span></span><span class="meta">${x.tot > x.P.tot ? 'over' : 'under'} us</span></div>`; }).join('')}</div>`; })()}
     <h3 style="margin:16px 0 0">Recent picks</h3>
     ${recent.length ? `<div class="gm-hist">${recent.map(p => { const pl = p.res === 'W' ? 10 * (gmDec(p.price) - 1) : p.res === 'L' ? -10 : 0;
       return `<div class="gm-hr"><span class="r ${p.res}">${p.res}</span><div><b>${esc(gmSideTxt(p, p))}</b> ${p.tag === 'best' ? '🔥' : ''}<small>${esc(p.away)} @ ${esc(p.home)} · ${esc(p.date)} · final ${esc(p.score || '')}</small></div>
