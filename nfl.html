@@ -7644,7 +7644,7 @@ function gmProject(G, w){
   const ph = part(H, false), pa = part(A, true), sum = o => Object.values(o).reduce((s, v) => s + v, 0);
   const adj = w.hca + sum(pa) - sum(ph);
   const ih = w.inj * (H.injPts || 0), ia = w.inj * (A.injPts || 0);
-  const sh = sh0 + adj / 2 - ih, sa = sa0 - adj / 2 - ia;
+  const sh = sh0 + adj / 2 - .75 * ih + .25 * ia, sa = sa0 - adj / 2 - .75 * ia + .25 * ih;   // full cost on the margin, half on the total
   return {sh, sa, m: sh - sa, tot: sh + sa, pace, base: sh0 - sa0, baseTot: sh0 + sa0, ph, pa, ih, ia};
 }
 function gmPicks(G, odds, w, P){
@@ -7654,7 +7654,8 @@ function gmPicks(G, odds, w, P){
     let best = null;
     sides.forEach(([side, pm, mk, px, book, line]) => { if (px == null || pm == null) return; const p = mix(pm, mk), e = p - gmImp(px);
       if (!best || e > best.edge) best = {mkt, side, pm, mk, p, edge: e, price: px, book, line}; });
-    if (best) best.tag = best.edge > (T.check || .10) ? 'check' : best.edge >= BEST ? 'best' : best.edge >= LEAN ? 'lean' : 'pass';
+    if (best && mkt === 'ml' && best.price > 300) best.tag = 'long';
+    else if (best) best.tag = best.edge > (T.check || .10) ? 'check' : best.edge >= BEST ? 'best' : best.edge >= LEAN ? 'lean' : 'pass';
     out[mkt] = best;
   };
   const PR = gmProbs(P, sd), pH = PR.pH;
@@ -7701,10 +7702,10 @@ function gmChips(g, G){
 }
 function gmTile(g, p, lbl, fin){
   if (!p) { const st = new Date(g.tip) <= new Date(); return `<div class="gm-mt ps"><h4>${lbl}</h4><div class="l">\u2014</div><div class="p"><small>${st ? 'off the board (game started)' : 'not posted yet: books usually add it the day before'}</small></div></div>`; }
-  let cls = {best: 'gb', lean: 'gl', pass: 'ps', check: 'gc ps'}[p.tag], res = '';
+  let cls = {best: 'gb', lean: 'gl', pass: 'ps', check: 'gc ps', long: 'ps'}[p.tag], res = '';
   if (fin && (p.tag === 'best' || p.tag === 'lean')) { const r = gmGrade(p, fin.hp, fin.ap); cls += r === 'W' ? ' gw' : r === 'L' ? ' gx' : ''; res = r; }
   const live = fin && fin.st === 'in';
-  const t = p.tag === 'check' ? '⚠️ CHECK NEWS' : p.tag === 'pass' ? 'PASS' : (res === 'W' ? (live ? '● WINNING' : '✓ WON') : res === 'L' ? (live ? '● LOSING' : '✗ LOST') : res === 'P' ? 'PUSH' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
+  const t = p.tag === 'long' ? 'PASS · long shot' : p.tag === 'check' ? '⚠️ CHECK NEWS' : p.tag === 'pass' ? 'PASS' : (res === 'W' ? (live ? '● WINNING' : '✓ WON') : res === 'L' ? (live ? '● LOSING' : '✗ LOST') : res === 'P' ? 'PUSH' : (p.tag === 'best' ? '🔥 BEST ' : 'LEAN ') + '+' + (p.edge * 100).toFixed(1) + '%');
   return `<div class="gm-mt ${cls}"><h4>${lbl}</h4><div class="l">${esc(gmSideTxt(g, p))}</div>
     <div class="ai">${pct(p.p)}<small>AI</small></div><div class="p"><small>${p.mk != null ? 'market ' + pct(p.mk) : 'no sharp price'}</small></div><div class="o">${fmtOdds(p.price)} ${esc(bookName(p.book))}</div><div class="t">${t}</div></div>`;
 }
@@ -8033,8 +8034,8 @@ function gmProject(G, w){
   if (ia) rows.push([`${aw} starters out`, (A.inj || []).filter(i => i.pos !== 'QB').slice(0, 3).map(i => esc(i.name)).join(', '), ia]);
   let m = rows.reduce((s, r) => s + r[2], 0);
   if (G.div && w.div) { const dv = -Math.sign(m) * Math.min(Math.abs(m), w.div); if (dv) { rows.push(['Division game', 'rivals play closer', dv]); m += dv; } }
-  let tot = sh0 + sa0 - qh - qa - ih - ia;
-  if (qh + qa + ih + ia) trows.push(['Players out', '', -(qh + qa + ih + ia)]);
+  let tot = sh0 + sa0 - .5 * (qh + qa + ih + ia);   // backups take the snaps: the total drops by about half
+  if (qh + qa + ih + ia) trows.push(['Players out', '', -.5 * (qh + qa + ih + ia)]);
   const wx = G.wx;
   if (wx && wx.wind != null) { const v = -w.wind * Math.max(0, wx.wind - 10) / 5; if (v) { trows.push([`Wind ${wx.wind} mph`, '', v]); tot += v; } }
   if (wx && wx.temp != null && wx.temp <= 25 && w.cold) { trows.push([`Cold ${wx.temp}°F`, '', -w.cold]); tot -= w.cold; }
