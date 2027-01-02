@@ -1714,6 +1714,12 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
 .gm-splits{display:flex;flex-direction:column;gap:4px;margin-top:6px}.gm-sr{display:grid;grid-template-columns:1fr auto 52px 56px;gap:8px;align-items:center;background:#0B0E12;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px}
 .gm-sr span{font-weight:700}.gm-sr small{display:block;color:var(--muted);font-size:10.5px;font-weight:600}.gm-sr b{font-family:var(--cond);font-size:16px}.gm-sr em{font-style:normal;color:var(--muted);font-weight:800;text-align:right}
 .gm-sr i{font-style:normal;font-family:var(--cond);font-size:15px;font-weight:800;text-align:right}.gm-sr i.pos,.meta b.pos{color:var(--over)}.gm-sr i.neg,.meta b.neg{color:var(--under)}
+.gs-list{display:flex;flex-direction:column;gap:6px}.gs-r{display:grid;grid-template-columns:26px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:#0B0E12;border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.gs-r.on{border-color:#2BFF88;background:linear-gradient(90deg,rgba(43,255,136,.10),#0B0E12)}.gs-r .rk{font-family:var(--cond);font-size:18px;color:var(--muted);text-align:center}
+.gs-r .nm b{font-size:13px;display:block}.gs-r .nm small{color:var(--muted);font-size:11.5px;font-weight:700}.gs-r .pf{font-family:var(--cond);font-size:18px;font-weight:800;text-align:right}.gs-r .pf small{display:block;font-family:var(--body);font-size:10.5px;color:var(--muted)}
+.gs-r .pf.pos{color:var(--over)}.gs-r .pf.neg{color:var(--under)}.gs-use{padding:6px 10px!important;font-size:12px!important}
+.gs-cur{margin:8px 0;padding:8px 11px;border-radius:12px;border:1px solid rgba(43,255,136,.45);background:rgba(43,255,136,.08);font-size:12.5px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gm-test b.pos{color:var(--over)}.gm-test b.neg{color:var(--under)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#05070A">
@@ -2141,9 +2147,10 @@ span.tm2-hc{cursor:default}.tm2-hc small{font-family:Inter,system-ui,sans-serif;
   <section class="view" id="view-gm" hidden>
     <div class="panel">
       <div class="gm-hero"><div><h2>Game bets</h2><p class="sub" style="margin:2px 0 0">Moneyline · spread · total, from team form, QBs, rest, travel, weather and who’s out.</p></div><span class="meta" id="gmUpd"></span></div>
-      <div class="x2-tabs" role="tablist" id="gmTabs"><button data-gmt="tonight" aria-pressed="true">Tonight <span class="x2-n" id="gmN"></span></button><button data-gmt="rec" aria-pressed="false">Record</button><button data-gmt="w" aria-pressed="false">Weights</button><button data-gmt="how" aria-pressed="false">How it works</button></div>
+      <div class="x2-tabs" role="tablist" id="gmTabs"><button data-gmt="tonight" aria-pressed="true">Tonight <span class="x2-n" id="gmN"></span></button><button data-gmt="rec" aria-pressed="false">Record</button><button data-gmt="strat" aria-pressed="false">Strategies</button><button data-gmt="w" aria-pressed="false">Weights</button><button data-gmt="how" aria-pressed="false">How it works</button></div>
       <div data-gmp="tonight"><div id="gmSum"></div><div class="gm-flt"><div class="seg" id="gmF"><button data-v="all">All games</button><button data-v="picks">Picks</button><button data-v="best">Best only</button></div></div><div id="gmList"></div></div>
       <div data-gmp="rec" hidden><div id="gmRec"></div></div>
+      <div data-gmp="strat" hidden><div id="gmStrat"></div></div>
       <div data-gmp="w" hidden><div id="gmW"></div></div>
       <div data-gmp="how" hidden><div id="gmHow"></div></div>
     </div>
@@ -7779,7 +7786,7 @@ function gmStakes(g){
 }
 function gmCard(g, G, w){
   const K = gmPicks(G, g.odds, w), P = K.P, started = new Date(g.tip) <= new Date();
-  const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean'));
+  const pk = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean') && gmFits(g, G, p));
   const nb = pk.filter(p => p.tag === 'best').length;
   const tm = new Date(g.tip).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
   const lv = S.gmFin && S.gmFin[g.id];
@@ -7850,15 +7857,17 @@ function renderGm(){
   if (!T) { list.innerHTML = `<div class="gm-empty">No game data yet. It comes with the next PC run (${GM_SCRIPT}).</div>`; $('#gmSum').innerHTML = ''; ['#gmRec', '#gmW', '#gmHow'].forEach(s => $(s).innerHTML = ''); renderGmHow(); return; }
   $('#gmUpd').textContent = T.generated ? 'Updated ' + new Date(T.generated).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) : '';
   const w = gmW(), gs = gmGames();
-  let np = 0, nb = 0; const rows = gs.map(x => { const K = gmPicks(x.G, x.g.odds, w); const ps = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean')); np += ps.length; nb += ps.filter(p => p.tag === 'best').length; return {x, ps}; });
+  let np = 0, nb = 0; const rows = gs.map(x => { const K = gmPicks(x.G, x.g.odds, w); const ps = ['ml', 'spread', 'total'].map(k => K[k]).filter(p => p && (p.tag === 'best' || p.tag === 'lean') && gmFits(x.g, x.G, p)); np += ps.length; nb += ps.filter(p => p.tag === 'best').length; return {x, ps}; });
   $('#gmN').textContent = gs.length || '';
   const R = (T.lab && T.lab.rec && T.lab.rec.all_all) || {w: 0, l: 0};
   $('#gmSum').innerHTML = `<div class="gm-sum"><div><b>${gs.length}</b><small>games</small></div><div class="c"><b>${np}</b><small>picks${gmCustom() ? ' · your weights' : ''}</small></div><div class="g"><b>${nb}</b><small>🔥 best</small></div></div>`;
-  const vis = rows.filter(r => S.gmF === 'all' || (S.gmF === 'picks' ? r.ps.length : r.ps.some(p => p.tag === 'best')));
+  if (S.gmRule) $('#gmSum').insertAdjacentHTML('beforeend', `<div class="gs-cur">Strategy: <b>${esc(gmRuleName(S.gmRule))}</b> <button class="ghost" data-gmuse="${S.gmRule}">Turn off</button></div>`);
+  const vis = rows.filter(r => (!S.gmRule || r.ps.length) && S.gmF === 'all' || (S.gmF === 'picks' ? r.ps.length : r.ps.some(p => p.tag === 'best')));
   list.innerHTML = vis.length ? vis.map(r => gmCard(r.x.g, r.x.G, w)).join('') : `<div class="gm-empty">${gs.length ? 'No games match that filter.' : 'No games with lines coming up.'}</div>`;
   if (S.gmT === 'tonight') setTimeout(() => gmLivePoll(), 50);
   if (S.gmT === 'rec') renderGmRec();
   if (S.gmT === 'w') renderGmW();
+  if (S.gmT === 'strat') renderGmStrat();
   if (S.gmT === 'how') renderGmHow();
 }
 function gmTally(L){ const o = {w: 0, l: 0, p: 0, prof: 0}; L.forEach(p => { if (p.res === 'W') { o.w++; o.prof += 10 * (gmDec(p.price) - 1); } else if (p.res === 'L') { o.l++; o.prof -= 10; } else if (p.res === 'P') o.p++; }); return o; }
@@ -8131,6 +8140,102 @@ function renderGmHow(){
     <div class="gm-w"><b>⚠️ Check news</b><small>More than 10% away from the market usually means news the model can’t see, so it isn’t a pick.</small></div>
     <div class="gm-w"><b>7 · Records</b><small>Picks are saved until kickoff, then locked and graded from the final score. The Weights tab also tests your sliders against the closing spread and total on every game of the last two seasons.</small></div></div>`;
 }
+
+
+/* ---------- Game bets: strategies (which situations actually win) ---------- */
+S.gmRule = lsGet(LSP + 'gmRule') || ''; S.gmSrc = S.gmSrc || 'live';
+function gmSp(){ return String(typeof SPORT !== 'undefined' ? SPORT : '').toLowerCase(); }
+function gmHot(x){ if (!x) return 0; const sp = gmSp();
+  if (sp === 'nfl') return x.gp >= 6 ? (x.o4 - x.d4) - (x.oS - x.dS) >= 7 ? 1 : (x.o4 - x.d4) - (x.oS - x.dS) <= -7 ? -1 : 0 : 0;
+  if (sp === 'nhl') return x.gp >= 10 ? (x.g5 - x.a5) - (x.gS - x.aS) >= .9 ? 1 : (x.g5 - x.a5) - (x.gS - x.aS) <= -.9 ? -1 : 0 : 0;
+  const d = (x.o5 - x.d5) - (x.oS - x.dS); return d >= 5 ? 1 : d <= -5 ? -1 : 0; }
+const gmTired = x => x && (gmSp() === 'nfl' ? x.rest <= 5 : x.b2b);
+/* one bet, described by its situation */
+function gmItem(p, G, extra){
+  const side = p.side, tm = side === 'home' || side === 'away';
+  const T = tm ? (side === 'home' ? G.H : G.A) : G.H, O = tm ? (side === 'home' ? G.A : G.H) : G.A;
+  return Object.assign({mkt: p.mkt, side, price: p.price, line: p.line, edge: p.edge, pm: p.pm != null ? p.pm : p.model, res: p.res, beat: p.beat, move: p.move,
+    T, O, home: tm ? side === 'home' : null, fav: p.mkt === 'ml' ? p.price < 0 : p.mkt === 'spread' ? p.line < 0 : null, G}, extra || {});
+}
+function gmRules(){
+  const sp = gmSp(), tm = x => x.home != null;
+  const R = [
+    ['ml', 'Moneylines', x => x.mkt === 'ml'], ['sp', GM_SPN + 's', x => x.mkt === 'spread'], ['tot', 'Totals', x => x.mkt === 'total'],
+    ['ov', 'Overs', x => x.side === 'over'], ['un', 'Unders', x => x.side === 'under'],
+    ['fav', 'Favorites', x => x.fav === true], ['dog', 'Underdogs', x => x.fav === false],
+    ['hm', 'Home teams', x => x.home === true], ['rd', 'Road teams', x => x.home === false],
+    ['e4', 'Edge 4%+', x => x.edge >= .04], ['e6', 'Edge 6%+', x => x.edge >= .06], ['e24', 'Edge 2–4% only', x => x.edge < .04],
+    ['hot', '🔥 Our team is hot', x => tm(x) && gmHot(x.T) > 0], ['cold', '🧊 Our team is cold', x => tm(x) && gmHot(x.T) < 0],
+    ['vhot', 'Against a hot team', x => tm(x) && gmHot(x.O) > 0], ['vcold', 'Against a cold team', x => tm(x) && gmHot(x.O) < 0],
+    ['ob2b', sp === 'nfl' ? '😴 Opponent on a short week' : '😴 Opponent on a back-to-back', x => tm(x) && gmTired(x.O) && !gmTired(x.T)],
+    ['tb2b', sp === 'nfl' ? 'Our team on a short week' : 'Our team on a back-to-back', x => tm(x) && gmTired(x.T)],
+    ['rest', '🔋 More rest than the opponent', x => tm(x) && x.T.rest > x.O.rest],
+    ['hs', '🏠 Home stand (3rd game or later)', x => x.home === true && x.T.hs >= 3],
+    ['ort', '✈️ Opponent deep in a road trip (3rd+)', x => tm(x) && x.O.rt >= 3],
+    ['trt', 'Our team deep in a road trip (3rd+)', x => x.home === false && x.T.rt >= 3],
+    ['omi', 'Opponent flew 1,000+ miles', x => tm(x) && x.O.miles >= 1000],
+    ['tb', 'Totals with a tired team', x => x.mkt === 'total' && (gmTired(x.T) || gmTired(x.O))],
+    ['beat', '📈 Beat the closing line', x => x.beat === 1], ['mv', 'Line moved our way', x => x.move > 0], ['mva', 'Line moved against us', x => x.move < 0],
+  ];
+  if (sp === 'nfl') R.push(['div', '🏆 Division games', x => x.G && x.G.div], ['wind', '🌬️ Wind 15+ mph', x => x.G && x.G.wx && x.G.wx.wind >= 15],
+    ['bye', '🛏️ Our team off a bye', x => tm(x) && x.T.rest >= 13], ['vbye', 'Against a team off a bye', x => tm(x) && x.O.rest >= 13]);
+  if (sp === 'nhl') R.push(['og', '🥅 Their goalie worse than usual', x => tm(x) && x.O.gAdj < -.003], ['tg', '🥅 Our goalie better than usual', x => tm(x) && x.T.gAdj > .003]);
+  if (sp === 'nba' || sp === 'nhl') R.push(['alt', '🏔️ Visitors at altitude', x => x.G && x.G.alt && x.home === true]);
+  return R;
+}
+/* bets to test: graded picks (live), or for NFL the model vs the closing line on every past game */
+function gmPool(src){
+  const T = gmT(); if (!T) return [];
+  if (src === 'test') {
+    const out = [], sd = T.sd || [13.5, 13];
+    (T.hist || []).forEach(r => { const sl = r[9], tl = r[10]; if (sl == null && tl == null) return;
+      const G = gmHG(r), P = gmProject(G, GM_DEF), PR = gmProbs(P, sd), m = r[6] - r[7], tot = r[6] + r[7];
+      if (sl != null) { const c = PR.cov(-sl), side = c >= .5 ? 'home' : 'away', pm = Math.max(c, 1 - c), e = pm - gmImp(-110);
+        if (e >= .02) { const line = side === 'home' ? -sl : sl, v = (side === 'home' ? m : -m) + line;
+          out.push(gmItem({mkt: 'spread', side, price: -110, line, edge: e, pm, res: v === 0 ? 'P' : v > 0 ? 'W' : 'L'}, G)); } }
+      if (tl != null) { const o = PR.ov(tl), side = o >= .5 ? 'over' : 'under', pm = Math.max(o, 1 - o), e = pm - gmImp(-110);
+        if (e >= .02) { const v = tot - tl; out.push(gmItem({mkt: 'total', side, price: -110, line: tl, edge: e, pm, res: v === 0 ? 'P' : (v > 0) === (side === 'over') ? 'W' : 'L'}, G)); } } });
+    return out;
+  }
+  const snaps = {}; (T.snaps || []).forEach(sn => { snaps[`${sn.d}-${sn.a}@${sn.h}`] = sn; });
+  const fz = id => { const f = S.gmFin && S.gmFin[id]; return f && f.st === 'post' ? f : null; };
+  return ((T.lab || {}).picks || []).map(p => { if (p.res) return p; const f = fz(p.gid); return f ? Object.assign({}, p, {res: gmGrade(p, f.hp, f.ap)}) : p; })
+    .filter(p => p.res && snaps[p.gid]).map(p => gmItem(p, gmSG(snaps[p.gid])));
+}
+function gmRuleFn(key){ const R = gmRules(), ks = String(key || '').split('+'); const fs = ks.map(k => (R.find(r => r[0] === k) || [])[2]).filter(Boolean);
+  return fs.length === ks.length ? x => fs.every(f => f(x)) : null; }
+function gmRuleName(key){ const R = gmRules(); return String(key || '').split('+').map(k => (R.find(r => r[0] === k) || [, k])[1]).join(' + '); }
+function renderGmStrat(){
+  const box = $('#gmStrat'); if (!box) return;
+  const T = gmT(), hasTest = gmSp() === 'nfl' && T && (T.hist || []).some(r => r[9] != null);   // only NFL history carries the closing lines
+  if (!hasTest && S.gmSrc === 'test') S.gmSrc = 'live';
+  const pool = gmPool(S.gmSrc), R = gmRules(), min = S.gmSrc === 'test' ? 20 : 5;
+  const score = xs => { const t = gmTally(xs), n = t.w + t.l; return {t, n, hit: n ? t.w / n : 0, roi: n ? t.prof / (10 * n) : 0}; };
+  const singles = R.map(([k, nm, f]) => ({k, nm, ...score(pool.filter(f))})).filter(r => r.n >= min).sort((a, b) => b.roi - a.roi);
+  const combos = [];
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+    const xs = pool.filter(x => R[i][2](x) && R[j][2](x)), s = score(xs);
+    if (s.n >= Math.max(min, 8)) combos.push({k: R[i][0] + '+' + R[j][0], nm: R[i][1] + ' + ' + R[j][1], ...s}); }
+  combos.sort((a, b) => b.roi - a.roi);
+  const all = score(pool);
+  const row = (r, i) => `<div class="gs-r${S.gmRule === r.k ? ' on' : ''}"><span class="rk">${i + 1}</span><div class="nm"><b>${esc(r.nm)}</b><small>${r.t.w}–${r.t.l}${r.t.p ? '–' + r.t.p : ''} · ${pct(r.hit)} hit</small></div>
+    <div class="pf ${r.t.prof > 0 ? 'pos' : r.t.prof < 0 ? 'neg' : ''}">${r.t.prof >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(r.t.prof))}<small>${gmSgn(r.roi * 100, 1)}% ROI</small></div>
+    <button class="ghost gs-use" data-gmuse="${r.k}">${S.gmRule === r.k ? '✓ On' : 'Use'}</button></div>`;
+  box.innerHTML = `${hasTest ? `<div class="gm-flt"><div class="seg" id="gmSrc"><button data-v="live" aria-pressed="${S.gmSrc === 'live'}">Our picks</button><button data-v="test" aria-pressed="${S.gmSrc === 'test'}">Past games vs the closing line</button></div></div>` : ''}
+    <p class="meta" style="margin:0 0 8px">${S.gmSrc === 'test' ? `Every game of the last two seasons: the model’s side against the closing line at −110, whenever it was 2%+ off the line (${pool.length} bets). Break-even is 52.4%.` : `Every graded pick (${pool.length} so far), split by situation. A rule needs ${min}+ bets to show; trust it more past 50.`}</p>
+    <div class="gm-test"><div><b>${all.n ? pct(all.hit) : '—'}</b><small>all bets hit</small></div><div><b class="${all.t.prof >= 0 ? 'pos' : 'neg'}">${all.t.prof >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(all.t.prof))}</b><small>profit at $10</small></div><div><b>${all.n}</b><small>bets</small></div></div>
+    ${S.gmRule ? `<div class="gs-cur">Using: <b>${esc(gmRuleName(S.gmRule))}</b> on tonight’s picks <button class="ghost" data-gmuse="">Turn off</button></div>` : ''}
+    <h3 style="margin:14px 0 6px">Best situations</h3>
+    ${singles.length ? `<div class="gs-list">${singles.map(row).join('')}</div>` : `<div class="gm-empty">Not enough graded picks yet. Each situation needs ${min}+ bets; the list fills in over the next couple of weeks.</div>`}
+    ${combos.length ? `<h3 style="margin:16px 0 6px">Best combos</h3><div class="gs-list">${combos.slice(0, 10).map(row).join('')}</div>` : ''}`;
+}
+document.addEventListener('click', e => {
+  const s = e.target.closest('#gmSrc [data-v]'); if (s) { S.gmSrc = s.dataset.v; renderGmStrat(); return; }
+  const u = e.target.closest('[data-gmuse]'); if (u) { const k = u.dataset.gmuse; S.gmRule = S.gmRule === k ? '' : k; lsSet(LSP + 'gmRule', S.gmRule);
+    if (S.gmRule) { toast('Tonight: only ' + gmRuleName(S.gmRule)); S.gmT = 'tonight'; } renderGm(); }
+});
+/* does a pick on tonight's board fit the rule in use? */
+function gmFits(g, G, p){ if (!S.gmRule) return true; const f = gmRuleFn(S.gmRule); return !f || f(gmItem(p, G)); }
 
 /* ---------- Neon redesign: More sheet + filter drawer ---------- */
 (function(){
